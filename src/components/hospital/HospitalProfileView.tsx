@@ -27,7 +27,7 @@ const HospitalProfileView = ({ profile, onEdit }: HospitalProfileViewProps) => {
     { title: "Accreditations", items: profile.accreditations, icon: Award },
   ]
 
-  const cover = profile.photos[0]
+  const cover = profile.photos[0]?.url // CHANGED: photos are { id, url } now
 
   return (
     <div className="flex flex-col gap-6">
@@ -103,7 +103,7 @@ const HospitalProfileView = ({ profile, onEdit }: HospitalProfileViewProps) => {
           <h2 className="mb-3 text-lg font-bold text-hospital-navy">Photos</h2>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             {profile.photos.map((photo) => (
-              <img key={photo} src={photo} alt="Hospital" className="h-32 w-full rounded-xl object-cover" />
+              <img key={photo.id} src={photo.url} alt="Hospital" className="h-32 w-full rounded-xl object-cover" /> // CHANGED
             ))}
           </div>
         </section>

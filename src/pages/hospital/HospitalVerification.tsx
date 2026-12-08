@@ -5,7 +5,7 @@ import VerificationStatusBanner from "../../components/hospital/VerificationStat
 import VerificationSummary from "../../components/hospital/VerificationSummary"
 import { canEditVerification } from "../../services/helper/hospitalHelper/hospitalVerification.helper"
 import type { HospitalOutletContext } from "../../types/interface/hospitalInterface/HospitalDashboard.interface"
-import type { VerificationDocuments, VerificationFormValues } from "../../types/type/hospitalType/HospitalVerification.type"
+import type { VerificationDocuments, VerificationFormValues } from "../../types/type/hospitalType/HospitalVerification.type" // CHANGED
 
 const HospitalVerification = () => {
   const { hospital, onSubmitVerification } = useOutletContext<HospitalOutletContext>()
@@ -18,8 +18,10 @@ const HospitalVerification = () => {
   // A new hospital sees the form straight away; a rejected one opens it with "Edit and resubmit"
   const showForm = verification.status === "not-submitted" || (editing && canEditVerification(verification.status))
 
-  const submit = (details: VerificationFormValues, documents: VerificationDocuments) => {
-    onSubmitVerification(details, documents)
+  // CHANGED: documents are sent too
+  const submit = async (details: VerificationFormValues, documents: VerificationDocuments) => {
+    const saved = await onSubmitVerification(details, documents)
+    if (!saved) return // error toast already shown by the layout
     setEditing(false)
     setMessage("Details sent. The admin will verify your hospital. Other sections open after approval.")
   }

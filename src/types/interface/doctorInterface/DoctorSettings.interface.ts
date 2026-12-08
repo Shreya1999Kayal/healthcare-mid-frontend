@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import type { NotificationPreferences, PracticeSettings } from "../../type/doctorType/DoctorSettings.type"
+import type { ChangePasswordRequest, DoctorSettings, SettingsUpdateRequest } from "../../type/doctorType/DoctorSettings.type"
 
 export interface SettingsSectionProps {
   title: string
@@ -7,12 +7,15 @@ export interface SettingsSectionProps {
   children: ReactNode
 }
 
-export interface NotificationPreferencesFormProps {
-  preferences: NotificationPreferences
-  onSave: (preferences: NotificationPreferences) => void
+// CHANGED: practice form gets the saved settings and sends back only the changed fields
+export interface PracticeSettingsFormProps {
+  settings: DoctorSettings
+  isSaving: boolean
+  onSave: (changed: SettingsUpdateRequest) => void
 }
 
-export interface PracticeSettingsFormProps {
-  settings: PracticeSettings
-  onSave: (settings: PracticeSettings) => void
+// CHANGED: password form calls the API through the page
+export interface PasswordFormProps {
+  isSaving: boolean
+  onSubmit: (values: ChangePasswordRequest) => void
 }

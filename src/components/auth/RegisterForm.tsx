@@ -1,4 +1,6 @@
-import { Box, Button, CircularProgress, Typography } from "@mui/material"
+import { useReducer } from "react" // CHANGED: useReducer for show / hide password
+import { Box, Button, CircularProgress, IconButton, InputAdornment, TextField, Typography } from "@mui/material" // CHANGED: IconButton, InputAdornment, TextField for the eye button
+import { Eye, EyeOff } from "lucide-react" // CHANGED: eye icons, same as ResetPasswordForm
 import { yupResolver } from "@hookform/resolvers/yup"
 import { useForm } from "react-hook-form"
 import { toast } from "sonner"
@@ -25,6 +27,12 @@ const RegisterForm = () => {
     defaultValues: { role: "patient" },
   })
 
+  // CHANGED: which password fields are visible, e.g. { password: true }; clicking an eye flips only that field
+  const [shownPasswords, togglePassword] = useReducer(
+    (shown: Record<string, boolean>, fieldName: string) => ({ ...shown, [fieldName]: !shown[fieldName] }),
+    {},
+  )
+
   const selectedRole = watch("role")
   const selectedOption = SignupRoleOptions.find((option) => option.value === selectedRole)
 
@@ -43,7 +51,8 @@ const RegisterForm = () => {
     console.log("Response in registerform.tsx - ", response)
 
     if (registerUseThunk.fulfilled.match(response)) {
-      toast.success("OTP sent to your email")
+      // backend may say "couldn't send OTP" or "please wait", so show its real message
+      toast.success(response.payload.message || "OTP sent to your email")
       reset() // the slice switches the dialog to VerifyEmail
     }
   }
@@ -52,7 +61,7 @@ const RegisterForm = () => {
     <Box component="form" onSubmit={handleSubmit(onSubmit)} sx={{ display: "flex", flexDirection: "column", gap: 2, width: "100%", pt: 1 }}>
       {/* Role picker */}
       <div>
-        <Typography variant="body2" fontWeight={600} mb={1}>
+        <Typography variant="body2" sx={{ fontWeight: 600, mb: 1 }}>
           I am registering as
         </Typography>
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
@@ -75,17 +84,46 @@ const RegisterForm = () => {
         {errors.role && <p className="mt-1 text-xs text-red-600">{errors.role.message}</p>}
       </div>
 
-      {SignupInputData.map((input) => (
-        <DynamicInput
-          key={input.name}
-          label={input.name === "name" ? SignupNameLabels[selectedRole] : input.label}
-          type={input.type}
-          placeholder={input.placeholder}
-          error={!!errors[input.name]}
-          helperText={errors[input.name]?.message}
-          register={register(input.name)}
-        />
-      ))}
+      {SignupInputData.map((input) =>
+        // CHANGED: Password and Confirm Password get the eye button; other fields still use DynamicInput
+        input.type === "password" ? (
+          <TextField
+            key={input.name}
+            type={shownPasswords[input.name] ? "text" : "password"}
+            label={input.label}
+            placeholder={input.placeholder}
+            {...register(input.name)}
+            error={!!errors[input.name]}
+            helperText={errors[input.name]?.message}
+            fullWidth
+            slotProps={{
+              input: {
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton
+                      onClick={() => togglePassword(input.name)}
+                      edge="end"
+                      aria-label={shownPasswords[input.name] ? "Hide password" : "Show password"}
+                    >
+                      {shownPasswords[input.name] ? <EyeOff size={20} /> : <Eye size={20} />}
+                    </IconButton>
+                  </InputAdornment>
+                ),
+              },
+            }}
+          />
+        ) : (
+          <DynamicInput
+            key={input.name}
+            label={input.name === "name" ? SignupNameLabels[selectedRole] : input.label}
+            type={input.type}
+            placeholder={input.placeholder}
+            error={!!errors[input.name]}
+            helperText={errors[input.name]?.message}
+            register={register(input.name)}
+          />
+        ),
+      )}
 
       {isError && (
         <Typography color="error" variant="body2">

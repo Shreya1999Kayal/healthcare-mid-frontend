@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react"
-import type { DoctorProfileDetails } from "../../type/doctorType/DoctorProfile.type"
+import type { DoctorProfileDetails, ProfileFormValues } from "../../type/doctorType/DoctorProfile.type"
 
 export interface ProfileListSectionProps {
   title: string
@@ -12,8 +12,13 @@ export interface ProfileViewProps {
   onEdit: () => void
 }
 
+// CHANGED: form sends form values; photo has its own API
 export interface ProfileFormProps {
   profile: DoctorProfileDetails
-  onSave: (profile: DoctorProfileDetails) => void
+  isSaving: boolean
+  isPhotoLoading: boolean
+  onSave: (values: ProfileFormValues) => void
+  onPhotoUpload: (file: File) => void
+  onPhotoDelete: () => void
   onCancel: () => void
 }

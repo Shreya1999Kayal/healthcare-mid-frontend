@@ -1,67 +1,91 @@
-import { useState } from "react"
-import { useOutletContext, useSearchParams } from "react-router-dom"
+import { useEffect } from "react"
+
+import { toast } from "sonner"
 import ConsultationForm from "../../components/doctor/ConsultationForm"
 import ConsultationPatientList from "../../components/doctor/ConsultationPatientList"
 import DoctorEmptyState from "../../components/doctor/DoctorEmptyState"
 import PastConsultations from "../../components/doctor/PastConsultations"
 import PatientSummary from "../../components/doctor/PatientSummary"
-import { doctorAppointments, doctorChambers } from "../../constants/doctorConstants/doctorDashboard.constants"
-import { doctorConsultations } from "../../constants/doctorConstants/doctorConsultations.constants"
-import { doctorPatients } from "../../constants/doctorConstants/doctorPatients.constants"
-import { filterByChamber, formatIsoDate } from "../../services/helper/doctorHelper/doctorDashboard.helper"
-import { getConsultableAppointments, getPatientConsultations, splitList } from "../../services/helper/doctorHelper/doctorConsultations.helper"
+import { useAppDispatch, useAppSelector } from "../../hooks/useRedux"
+import { filterConsultationsByChamber, splitList } from "../../services/helper/doctorHelper/doctorConsultations.helper"
+import {
+  clearConsultationDetail,
+  completeConsultationThunk,
+  getConsultationDetailThunk,
+  getPastConsultationsThunk,
+  getTodayConsultationsThunk,
+  startConsultationThunk,
+} from "../../store/slice/doctorConsultation.slice"
 import type { DoctorOutletContext } from "../../types/interface/doctorInterface/DoctorDashboard.interface"
-import type { DoctorAppointment } from "../../types/type/doctorType/DoctorDashboard.type"
-import type { ConsultationFormValues, DoctorConsultation } from "../../types/type/doctorType/DoctorConsultations.type"
+import type { ConsultationFormValues } from "../../types/type/doctorType/DoctorConsultations.type"
+import { useNavigate, useOutletContext, useParams, useSearchParams } from "react-router-dom" // CHANGED: + useNavigate, useParams
+import { doctorPath } from "../../services/helper/doctorHelper/doctorDashboard.helper" // CHANGED
 
+// CHANGED: real bookings from the API, no mock data and no useState
 const DoctorConsultations = () => {
   const { chamberId } = useOutletContext<DoctorOutletContext>()
-  // ?appointment=a3 opens that patient (used by "Start consultation" on the dashboard)
+  // ?appointment=<id> opens that patient
   const [searchParams, setSearchParams] = useSearchParams()
 
-  // Local copies (UI only, nothing is saved)
-  const [appointments, setAppointments] = useState<DoctorAppointment[]>(doctorAppointments)
-  const [consultations, setConsultations] = useState<DoctorConsultation[]>(doctorConsultations)
-  const [message, setMessage] = useState("")
+  const navigate = useNavigate() // CHANGED
+  const { id = "" } = useParams() // CHANGED: doctor user id in the URL
 
-  const todayPatients = getConsultableAppointments(appointments, chamberId)
-  const selected = todayPatients.find((appointment) => appointment.id === searchParams.get("appointment")) ?? todayPatients[0]
-  const patient = doctorPatients.find((item) => item.id === selected?.patientId)
+  const dispatch = useAppDispatch()
+  const { today, past, detail, isLoading, detailLoading, isSaving, error } = useAppSelector(
+    (state) => state.doctorConsultation,
+  )
+
+  const todayPatients = filterConsultationsByChamber(today, chamberId)
+  const pastList = filterConsultationsByChamber(past, chamberId)
+  const selected = todayPatients.find((item) => item.id === searchParams.get("appointment")) ?? todayPatients[0]
+  const selectedId = selected?.id
+
+  // CHANGED: load today's list + past table once
+  useEffect(() => {
+    dispatch(getTodayConsultationsThunk())
+    dispatch(getPastConsultationsThunk())
+  }, [dispatch])
+
+  // CHANGED: load patient profile + past visits when another patient is picked
+  useEffect(() => {
+    if (selectedId) {
+      dispatch(getConsultationDetailThunk(selectedId))
+    } else {
+      dispatch(clearConsultationDetail())
+    }
+  }, [dispatch, selectedId])
 
   const selectAppointment = (appointmentId: string) => {
-    setMessage("")
     setSearchParams({ appointment: appointmentId }, { replace: true })
   }
 
-  const completeConsultation = (values: ConsultationFormValues) => {
-    if (!selected) return
-
-    const record: DoctorConsultation = {
-      id: `c-${Date.now()}`,
-      patientId: selected.patientId,
-      patient: selected.patient,
-      chamberId: selected.chamberId,
-      date: selected.date,
-      symptoms: values.symptoms,
-      observations: values.observations,
-      notes: values.notes,
-      diagnosis: values.diagnosis,
-      testsAdvised: splitList(values.testsAdvised),
-      followUpDate: values.followUpDate,
+  // CHANGED: patient goes inside (same as Queue "Call next" for this one patient)
+  const handleStart = async () => {
+    if (!selectedId) return
+    const response = await dispatch(startConsultationThunk(selectedId))
+    if (startConsultationThunk.fulfilled.match(response)) {
+      toast.success(response.payload.message)
+      dispatch(getTodayConsultationsThunk())
+      dispatch(getConsultationDetailThunk(selectedId))
+    } else {
+      toast.error(response.payload?.message ?? "Could not start the consultation.")
     }
+  }
 
-    setConsultations((prev) => [record, ...prev])
-    setAppointments((prev) =>
-      prev.map((appointment): DoctorAppointment =>
-        appointment.id === selected.id ? { ...appointment, status: "completed" } : appointment,
-      ),
-    )
-    setMessage(
-      `Consultation for ${selected.patient} completed${
-        values.followUpDate ? `, follow-up on ${formatIsoDate(values.followUpDate)}` : ""
-      }.`,
-    )
-    setSearchParams({}, { replace: true }) // moves on to the next patient
+  // CHANGED: save notes on the API, then move on to the next patient
+  const handleComplete = async (values: ConsultationFormValues) => {
+    if (!selectedId) return
+    const data = { ...values, testsAdvised: splitList(values.testsAdvised) }
+    const response = await dispatch(completeConsultationThunk({ id: selectedId, data }))
+    if (completeConsultationThunk.fulfilled.match(response)) {
+      toast.success(response.payload.message)
+      dispatch(getTodayConsultationsThunk())
+      dispatch(getPastConsultationsThunk())
+      // CHANGED: visit is completed now -> write its prescription
+      navigate(`${doctorPath("prescriptions", id)}?appointment=${selectedId}`)
+    } else {
+      toast.error(response.payload?.message ?? "Could not complete the consultation.")
+    }
   }
 
   return (
@@ -71,39 +95,37 @@ const DoctorConsultations = () => {
         <p className="text-sm text-doctor-muted">Pick a patient, write your notes, then complete the visit.</p>
       </div>
 
-      {message && (
-        <p className="rounded-md bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700" role="status">
-          {message}
-        </p>
+      {error && <p className="rounded-md bg-red-50 px-4 py-2 text-sm text-red-600">{error}</p>}
+
+      {isLoading ? (
+        <p className="text-sm text-doctor-muted">Loading today's patients...</p>
+      ) : (
+        <div className="grid gap-6 xl:grid-cols-3">
+          <ConsultationPatientList appointments={todayPatients} selectedId={selectedId} onSelect={selectAppointment} />
+
+          <div className="flex flex-col gap-6 xl:col-span-2">
+            {!selected ? (
+              <DoctorEmptyState title="No consultation open" message="Today's confirmed patients will show up here." />
+            ) : detailLoading || !detail ? (
+              <p className="text-sm text-doctor-muted">Loading patient...</p>
+            ) : (
+              <>
+                <PatientSummary detail={detail} />
+                {/* key resets the form when another patient is picked */}
+                <ConsultationForm
+                  key={selected.id}
+                  appointment={selected}
+                  isSaving={isSaving}
+                  onStart={handleStart}
+                  onComplete={handleComplete}
+                />
+              </>
+            )}
+          </div>
+        </div>
       )}
 
-      <div className="grid gap-6 xl:grid-cols-3">
-        <ConsultationPatientList
-          appointments={todayPatients}
-          chambers={doctorChambers}
-          selectedId={selected?.id}
-          onSelect={selectAppointment}
-        />
-
-        <div className="flex flex-col gap-6 xl:col-span-2">
-          {selected && patient ? (
-            <>
-              <PatientSummary
-                patient={patient}
-                appointment={selected}
-                chambers={doctorChambers}
-                consultations={getPatientConsultations(consultations, patient.id)}
-              />
-              {/* key resets the form when another patient is picked */}
-              <ConsultationForm key={selected.id} patientId={patient.id} onComplete={completeConsultation} />
-            </>
-          ) : (
-            <DoctorEmptyState title="No consultation open" message="All of today's patients are done for this chamber." />
-          )}
-        </div>
-      </div>
-
-      <PastConsultations consultations={filterByChamber(consultations, chamberId)} chambers={doctorChambers} />
+      <PastConsultations consultations={pastList} />
     </div>
   )
 }

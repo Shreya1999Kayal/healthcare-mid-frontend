@@ -2,37 +2,25 @@ import type { ReactNode } from "react"
 import type { LucideIcon } from "lucide-react"
 import type {
   PatientAccount,
-  PatientNotification,
-  PatientProfileValues,
+  PatientDashboardStats, // CHANGED
   PatientStatusStyle,
-} from "../../type/patientType/PatientDashboard.type"
+} from "../../type/patientType/PatientDashboard.type" //  PatientNotification removed
 import type {
   PatientAppointment,
   PatientBloodRequest,
   PatientBloodRequestValues,
-  PatientBookingValues,
-  PatientFavorite,
   PatientPrescription,
-  PatientRecordValues,
   PatientReviewOption,
   PatientReviewValues,
-} from "../../type/patientType/PatientCare.type"
+} from "../../type/patientType/PatientCare.type" // PatientBookingValues removed
 
 export interface PatientOutletContext {
   patient: PatientAccount // current patient (from :id) with the live profile
-  appointments: PatientAppointment[]
+  //appointments + onBook/onReschedule/onCancel removed (My Appointments uses Redux now)
   bloodRequests: PatientBloodRequest[]
-  favorites: PatientFavorite[]
-  notifications: PatientNotification[]
-  onSaveProfile: (profile: PatientProfileValues) => void
-  onBookAppointment: (values: PatientBookingValues) => void
-  onRescheduleAppointment: (appointmentId: string, values: PatientBookingValues) => void
-  onCancelAppointment: (appointmentId: string) => void
+  // CHANGED: notifications, onMarkRead, onMarkAllRead removed (Notifications uses Redux now)
   onRequestBlood: (values: PatientBloodRequestValues) => void
   onCancelBloodRequest: (requestId: string) => void
-  onRemoveFavorite: (favoriteId: string) => void
-  onMarkRead: (notificationId: string) => void
-  onMarkAllRead: () => void
 }
 
 export interface PatientSidebarProps {
@@ -75,23 +63,22 @@ export interface PatientFormFieldProps {
   children: ReactNode
 }
 
+// CHANGED: reschedule only, form values live in Redux
 export interface PatientBookingFormProps {
-  title: string
-  appointments: PatientAppointment[] // used to stop double booking of a slot
-  initial?: PatientBookingValues
-  editingId?: string // set when rescheduling
-  lockDoctor?: boolean
-  onSave: (values: PatientBookingValues) => void
+  appointment: PatientAppointment
+  onSave: () => void
   onCancel: () => void
+}
+
+// CHANGED: new, cancel dialog
+export interface PatientCancelDialogProps {
+  appointment: PatientAppointment
+  onConfirm: () => void
+  onClose: () => void
 }
 
 export interface PatientBloodRequestFormProps {
   onSave: (values: PatientBloodRequestValues) => void
-  onCancel: () => void
-}
-
-export interface PatientRecordFormProps {
-  onSave: (values: PatientRecordValues) => void
   onCancel: () => void
 }
 
@@ -104,4 +91,13 @@ export interface PatientReviewFormProps {
 export interface PatientPrescriptionModalProps {
   prescription: PatientPrescription
   onClose: () => void
+}
+
+// CHANGED: new, Dashboard state (everything in Redux, no useState)
+export interface PatientDashboardState {
+  stats: PatientDashboardStats
+  nextAppointment: PatientAppointment | null
+  recentAppointments: PatientAppointment[]
+  isLoading: boolean
+  error: string | null
 }

@@ -1,21 +1,35 @@
-import { useState } from "react"
+import { useEffect, useState } from "react" // CHANGED: useEffect to load from the API
 import { BedDouble, CircleCheck, GitBranch, Plus, Search } from "lucide-react"
+import { toast } from "sonner" // CHANGED
 import BranchCard from "../../components/hospital/BranchCard"
 import BranchForm from "../../components/hospital/BranchForm"
 import HospitalSummaryCard from "../../components/hospital/HospitalSummaryCard"
 import { hospitalCardClass, hospitalFieldClass } from "../../constants/hospitalConstants/hospitalDashboard.constants"
-import { branchFilters, hospitalBranches } from "../../constants/hospitalConstants/hospitalBranch.constants"
-import { filterBranches, fromBranchForm } from "../../services/helper/hospitalHelper/hospitalBranch.helper"
+import { branchFilters } from "../../constants/hospitalConstants/hospitalBranch.constants" // CHANGED: hospitalBranches removed
+import { filterBranches } from "../../services/helper/hospitalHelper/hospitalBranch.helper" // CHANGED: fromBranchForm removed
+import { useAppDispatch, useAppSelector } from "../../hooks/useRedux" // CHANGED
+import {
+  deleteBranchThunk,
+  getBranchesThunk,
+  saveBranchThunk,
+  updateBranchStatusThunk,
+} from "../../store/slice/hospital.slice" // CHANGED
 import type { BranchFilter, BranchFormValues, HospitalBranch } from "../../types/type/hospitalType/HospitalBranch.type"
 
 const Branches = () => {
-  // Local copy (UI only, nothing is saved)
-  const [branches, setBranches] = useState<HospitalBranch[]>(hospitalBranches)
+  const dispatch = useAppDispatch() // CHANGED
+  const { branches, isLoading } = useAppSelector((state) => state.hospital) // CHANGED: real branches from the API
+
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<HospitalBranch | undefined>()
   const [search, setSearch] = useState("")
   const [filter, setFilter] = useState<BranchFilter>("all")
   const [message, setMessage] = useState("")
+
+  // CHANGED: load when the page opens (first time also creates the main branch)
+  useEffect(() => {
+    dispatch(getBranchesThunk())
+  }, [dispatch])
 
   const shownBranches = filterBranches(branches, search, filter)
   const activeCount = branches.filter((branch) => branch.status === "active").length
@@ -39,29 +53,44 @@ const Branches = () => {
     setEditing(undefined)
   }
 
-  const saveBranch = (values: BranchFormValues) => {
-    if (editing) {
-      setBranches((prev) => prev.map((branch) => (branch.id === editing.id ? fromBranchForm(values, branch) : branch)))
-      setMessage(`${values.name} updated.`)
+  // CHANGED: saves on the backend (add or edit)
+  const saveBranch = async (values: BranchFormValues) => {
+    const response = await dispatch(saveBranchThunk({ id: editing?.id, values }))
+
+    if (saveBranchThunk.fulfilled.match(response)) {
+      setMessage(response.payload.message)
+      closeForm()
     } else {
-      setBranches((prev) => [...prev, fromBranchForm(values)])
-      setMessage(`${values.name} added.`)
+      toast.error(response.payload?.message ?? "Could not save the branch.")
     }
-    closeForm()
   }
 
-  const deleteBranch = (branch: HospitalBranch) => {
+  // CHANGED: deletes on the backend
+  const deleteBranch = async (branch: HospitalBranch) => {
     if (!window.confirm(`Delete ${branch.name}?`)) return
-    setBranches((prev) => prev.filter((item) => item.id !== branch.id))
-    setMessage(`${branch.name} deleted.`)
+
+    const response = await dispatch(deleteBranchThunk(branch.id))
+
+    if (deleteBranchThunk.fulfilled.match(response)) {
+      setMessage(response.payload.message)
+    } else {
+      toast.error(response.payload?.message ?? "Could not delete the branch.")
+    }
   }
 
-  const toggleStatus = (branchId: string) => {
-    setBranches((prev) =>
-      prev.map((branch) =>
-        branch.id === branchId ? { ...branch, status: branch.status === "active" ? "inactive" : "active" } : branch,
-      ),
-    )
+  // CHANGED: turns on / off on the backend
+  const toggleStatus = async (branchId: string) => {
+    const branch = branches.find((item) => item.id === branchId)
+    if (!branch) return
+
+    const next = branch.status === "active" ? "inactive" : "active"
+    const response = await dispatch(updateBranchStatusThunk({ id: branchId, status: next }))
+
+    if (updateBranchStatusThunk.fulfilled.match(response)) {
+      setMessage(response.payload.message)
+    } else {
+      toast.error(response.payload?.message ?? "Could not change the branch status.")
+    }
   }
 
   return (
@@ -125,7 +154,10 @@ const Branches = () => {
         </div>
       </div>
 
-      {shownBranches.length === 0 ? (
+      {/* CHANGED: loading text while the first request runs */}
+      {isLoading && branches.length === 0 ? (
+        <p className={`${hospitalCardClass} text-center text-sm text-hospital-muted`}>Loading branches...</p>
+      ) : shownBranches.length === 0 ? (
         <p className={`${hospitalCardClass} text-center text-sm text-hospital-muted`}>No branches match your search.</p>
       ) : (
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">

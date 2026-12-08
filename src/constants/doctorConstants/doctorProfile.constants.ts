@@ -24,3 +24,8 @@ export const doctorProfileDetails: DoctorProfileDetails = {
   certifications: ["Certificate in Diabetes Management (2017)", "Basic Life Support (BLS), renewed 2025"],
   consultationType: "both",
 }
+
+// CHANGED: same limits as the backend (validator + uploadMiddleware)
+export const DOCTOR_FEE_MAX = 100000
+export const PROFILE_PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"]
+export const PROFILE_PHOTO_MAX_SIZE = 5 * 1024 * 1024 // 5 MB

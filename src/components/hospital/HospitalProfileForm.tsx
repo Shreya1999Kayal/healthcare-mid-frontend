@@ -4,7 +4,8 @@ import { ImagePlus, X } from "lucide-react"
 import HospitalFormField from "./HospitalFormField"
 import { hospitalCardClass, hospitalFieldClass } from "../../constants/hospitalConstants/hospitalDashboard.constants"
 import { hospitalTypeOptions, ownershipOptions } from "../../constants/hospitalConstants/hospitalVerification.constants"
-import { fromHospitalProfileForm, toHospitalProfileForm } from "../../services/helper/hospitalHelper/hospitalProfile.helper"
+import { HOSPITAL_PHOTO_LIMIT } from "../../constants/hospitalConstants/hospitalProfile.constants" // CHANGED: max photos
+import { toHospitalProfileForm, toHospitalProfilePayload } from "../../services/helper/hospitalHelper/hospitalProfile.helper" // CHANGED: fromHospitalProfileForm -> toHospitalProfilePayload
 import type { HospitalProfileFormProps } from "../../types/interface/hospitalInterface/HospitalProfile.interface"
 import type { HospitalProfileFormValues } from "../../types/type/hospitalType/HospitalProfile.type"
 
@@ -18,27 +19,25 @@ const listFields: { name: keyof HospitalProfileFormValues; label: string }[] = [
   { name: "accreditations", label: "Accreditations" },
 ]
 
-const HospitalProfileForm = ({ profile, onSave, onCancel }: HospitalProfileFormProps) => {
+const HospitalProfileForm = ({ profile, onSave, onCancel, onAddPhotos, onDeletePhoto }: HospitalProfileFormProps) => { // CHANGED: new photo props
   const [form, setForm] = useState<HospitalProfileFormValues>(() => toHospitalProfileForm(profile))
   const [emergency24x7, setEmergency24x7] = useState(profile.emergency24x7)
-  const [photos, setPhotos] = useState<string[]>(profile.photos)
+  // CHANGED: photos useState removed - photos come from Redux (profile.photos)
 
   const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
     setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }))
   }
 
-  // UI only: shows the picked photos, nothing is uploaded
+  // CHANGED: uploads straight away (no more createObjectURL preview)
   const addPhotos = (e: ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files ?? [])
-    setPhotos((prev) => [...prev, ...files.map((file) => URL.createObjectURL(file))])
+    if (files.length > 0) onAddPhotos(files)
     e.target.value = ""
   }
 
-  const removePhoto = (photo: string) => setPhotos((prev) => prev.filter((item) => item !== photo))
-
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    onSave({ ...fromHospitalProfileForm(form, profile), emergency24x7, photos })
+    onSave(toHospitalProfilePayload(form, emergency24x7)) // CHANGED: API body (photos are saved separately)
   }
 
   return (
@@ -46,15 +45,16 @@ const HospitalProfileForm = ({ profile, onSave, onCancel }: HospitalProfileFormP
       <section className={`${hospitalCardClass} flex flex-col gap-4`}>
         <div>
           <h2 className="text-lg font-bold text-hospital-navy">Photos</h2>
-          <p className="text-sm text-hospital-muted">The first photo is used as the cover.</p>
+          {/* CHANGED: tells the limit */}
+          <p className="text-sm text-hospital-muted">The first photo is used as the cover. Up to {HOSPITAL_PHOTO_LIMIT} photos.</p>
         </div>
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-          {photos.map((photo) => (
-            <div key={photo} className="relative">
-              <img src={photo} alt="Hospital" className="h-28 w-full rounded-xl object-cover" />
+          {profile.photos.map((photo) => ( // CHANGED: profile.photos from the API
+            <div key={photo.id} className="relative">
+              <img src={photo.url} alt="Hospital" className="h-28 w-full rounded-xl object-cover" />
               <button
                 type="button"
-                onClick={() => removePhoto(photo)}
+                onClick={() => onDeletePhoto(photo.id)} // CHANGED: deletes on the backend
                 aria-label="Remove photo"
                 className="absolute right-2 top-2 rounded-full bg-white p-1 text-red-600 shadow"
               >
@@ -62,10 +62,13 @@ const HospitalProfileForm = ({ profile, onSave, onCancel }: HospitalProfileFormP
               </button>
             </div>
           ))}
-          <label className="flex h-28 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-hospital-primary text-sm font-semibold text-hospital-primary-dark hover:bg-hospital-bg-soft">
-            <ImagePlus size={20} /> Add photos
-            <input type="file" accept="image/*" multiple onChange={addPhotos} className="sr-only" />
-          </label>
+          {/* CHANGED: hide "Add photos" once the limit is reached */}
+          {profile.photos.length < HOSPITAL_PHOTO_LIMIT && (
+            <label className="flex h-28 cursor-pointer flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-hospital-primary text-sm font-semibold text-hospital-primary-dark hover:bg-hospital-bg-soft">
+              <ImagePlus size={20} /> Add photos
+              <input type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={addPhotos} className="sr-only" /> {/* CHANGED: same types as the backend */}
+            </label>
+          )}
         </div>
       </section>
 

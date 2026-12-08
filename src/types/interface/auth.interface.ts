@@ -1,10 +1,10 @@
-import type { AuthMode, UserRole } from "../type/auth.type"
+import type { AuthMode, AuthRole, UserRole } from "../type/auth.type"
 
 export interface AuthUser {
   id: string
   name: string
   email: string
-  role: UserRole
+  role: AuthRole 
 }
 
 export interface AuthState {
@@ -15,7 +15,7 @@ export interface AuthState {
   verifyEmail: string | undefined // email entered in register, reused in verify email
   resetEmail: string | undefined // email entered in forgot password, reused in reset password
   isAuthenticate: boolean
-  role: UserRole | null
+  role: AuthRole | null
   user: AuthUser | null
   loginAttempts: number
   loginLockUntil: number | null // time (ms) until login is blocked

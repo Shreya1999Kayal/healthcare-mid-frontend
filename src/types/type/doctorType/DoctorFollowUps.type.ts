@@ -6,8 +6,9 @@ export type DoctorFollowUp = {
   patientId: string
   patient: string
   chamberId: string
+  chamberName: string // CHANGED: comes from the API (no mock chamber list)
   dueDate: string // yyyy-mm-dd
   reason: string
-  lastVisit: string
+  lastVisit: string // yyyy-mm-dd // CHANGED
   status: FollowUpStatus
 }

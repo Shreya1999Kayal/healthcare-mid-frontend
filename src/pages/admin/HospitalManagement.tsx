@@ -1,123 +1,173 @@
-import { useState } from "react"
-import { Hospital, UserCheck, UserX } from "lucide-react"
-import AdminFilterBar from "../../components/admin/AdminFilterBar"
-import AdminInfoModal from "../../components/admin/AdminInfoModal"
-import AdminMessage from "../../components/admin/AdminMessage"
+import { useEffect } from "react"
+import { useNavigate } from "react-router-dom" // CHANGED: View opens the details page
+import { Hospital } from "lucide-react"
+import { toast } from "sonner"
+// CHANGED: AdminInfoModal removed (View is a page now)
 import AdminPageHeader from "../../components/admin/AdminPageHeader"
 import AdminStatusBadge from "../../components/admin/AdminStatusBadge"
 import AdminSummaryCard from "../../components/admin/AdminSummaryCard"
 import AdminTable from "../../components/admin/AdminTable"
+import { adminCardClass, adminFieldClass } from "../../constants/adminConstants/adminDashboard.constants"
 import {
-  ADMIN_ALL,
   adminCellClass,
   adminDangerButtonClass,
-  adminHospitals,
-  adminProviderStatusStyles,
+  adminHospitalActiveStyles,
+  adminOutlineButtonClass,
+  adminPageLimits,
   adminRowClass,
   adminSuccessButtonClass,
   adminViewButtonClass,
 } from "../../constants/adminConstants/adminManagement.constants"
-import { formatAdminDate } from "../../services/helper/adminHelper/adminDashboard.helper"
-import { listOptions, matchesOption, matchesSearch, styleOptions } from "../../services/helper/adminHelper/adminManagement.helper"
-import type { AdminHospital, AdminProviderStatus } from "../../types/type/adminType/AdminManagement.type"
+import { adminPath } from "../../services/helper/adminHelper/adminDashboard.helper" // CHANGED: was formatAdminDate (only the modal used it)
+import { useAppDispatch, useAppSelector } from "../../hooks/useRedux"
+import {
+  deleteHospitalThunk,
+  getAdminHospitalsThunk,
+  setLimit,
+  setNext,
+  setPrev,
+  toggleHospitalActiveThunk,
+} from "../../store/slice/adminHospital.slice" // CHANGED: open / close dialog actions not needed here any more
+import type { AdminHospital } from "../../types/type/adminType/AdminManagement.type"
 
+// Like the Category page in the sample: everything comes from Redux, no useState
 const HospitalManagement = () => {
-  // Local copy (UI only, nothing is saved)
-  const [hospitals, setHospitals] = useState<AdminHospital[]>(adminHospitals)
-  const [search, setSearch] = useState("")
-  const [city, setCity] = useState(ADMIN_ALL)
-  const [status, setStatus] = useState(ADMIN_ALL)
-  const [openId, setOpenId] = useState("")
-  const [message, setMessage] = useState("")
+  const dispatch = useAppDispatch()
+  const navigate = useNavigate() // CHANGED
+  const { isLoading, isError, adminHospitals, pagination } = useAppSelector((state) => state.adminHospital) // CHANGED: dialog removed
 
-  const shownHospitals = hospitals.filter(
-    (hospital) =>
-      matchesSearch(search, [hospital.name, hospital.id]) && matchesOption(city, hospital.city) && matchesOption(status, hospital.status),
-  )
-  const openHospital = hospitals.find((hospital) => hospital.id === openId)
-  const countStatus = (value: AdminProviderStatus) => hospitals.filter((hospital) => hospital.status === value).length
+  // load again when page or limit changes
+  useEffect(() => {
+    dispatch(getAdminHospitalsThunk({ page: pagination.page, limit: pagination.limit }))
+  }, [dispatch, pagination.page, pagination.limit])
 
-  const toggleSuspend = (hospital: AdminHospital) => {
-    const next: AdminProviderStatus = hospital.status === "active" ? "suspended" : "active"
-    if (next === "suspended" && !window.confirm(`Suspend ${hospital.name}? It will be hidden from patients.`)) return
+  const toggleActive = async (hospital: AdminHospital) => {
+    if (hospital.isActive && !window.confirm(`Make ${hospital.name} inactive? It will not be able to log in.`)) return
 
-    setHospitals((prev) => prev.map((item) => (item.id === hospital.id ? { ...item, status: next } : item)))
-    setMessage(`${hospital.name} is now ${adminProviderStatusStyles[next].label.toLowerCase()}.`)
+    const response = await dispatch(toggleHospitalActiveThunk(hospital.userId))
+
+    if (toggleHospitalActiveThunk.fulfilled.match(response)) {
+      toast.success(response.payload.message)
+    } else {
+      toast.error(response.payload?.message ?? "Could not change the hospital status.")
+    }
+  }
+
+  const deleteHospital = async (hospital: AdminHospital) => {
+    const sure = window.confirm(
+      `Delete ${hospital.name}? This permanently deletes the hospital and all its data. This cannot be undone.`,
+    )
+    if (!sure) return
+
+    const response = await dispatch(deleteHospitalThunk(hospital.userId))
+
+    if (deleteHospitalThunk.fulfilled.match(response)) {
+      toast.success(response.payload.message)
+      // refill the page (or go back one page if it is now empty)
+      dispatch(getAdminHospitalsThunk({ page: pagination.page, limit: pagination.limit }))
+    } else {
+      toast.error(response.payload?.message ?? "Could not delete the hospital.")
+    }
   }
 
   return (
     <div className="flex flex-col gap-6">
       <AdminPageHeader title="Hospital management" subtitle="Approved hospitals with their branches, departments and doctors." />
-      <AdminMessage message={message} />
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <AdminSummaryCard label="Approved hospitals" value={hospitals.length} hint="All statuses" icon={Hospital} />
-        <AdminSummaryCard label="Active" value={countStatus("active")} hint="Visible to patients" icon={UserCheck} />
-        <AdminSummaryCard label="Suspended" value={countStatus("suspended")} hint="Hidden from patients" icon={UserX} />
+        <AdminSummaryCard label="Approved hospitals" value={pagination.totalItems} hint="All approved accounts" icon={Hospital} />
       </div>
 
-      <AdminFilterBar
-        search={search}
-        onSearch={setSearch}
-        placeholder="Search hospital or ID"
-        filters={[
-          { label: "All cities", value: city, options: listOptions(hospitals.map((hospital) => hospital.city)), onChange: setCity },
-          { label: "All statuses", value: status, options: styleOptions(adminProviderStatusStyles), onChange: setStatus },
-        ]}
-      />
-
-      <AdminTable
-        headers={["Hospital", "City", "Branches", "Departments", "Doctors", "Beds", "Status", "Actions"]}
-        isEmpty={shownHospitals.length === 0}
-      >
-        {shownHospitals.map((hospital) => (
-          <tr key={hospital.id} className={adminRowClass}>
-            <td className={adminCellClass}>
-              <p className="font-semibold text-admin-navy">{hospital.name}</p>
-              <p className="text-xs text-admin-muted">{hospital.hospitalType}</p>
-            </td>
-            <td className={`${adminCellClass} text-admin-navy`}>{hospital.city}</td>
-            <td className={`${adminCellClass} text-admin-navy`}>{hospital.branches.length}</td>
-            <td className={`${adminCellClass} text-admin-navy`}>{hospital.departments.length}</td>
-            <td className={`${adminCellClass} text-admin-navy`}>{hospital.doctors}</td>
-            <td className={`${adminCellClass} text-admin-navy`}>{hospital.totalBeds}</td>
-            <td className={adminCellClass}>
-              <AdminStatusBadge style={adminProviderStatusStyles[hospital.status]} />
-            </td>
-            <td className={adminCellClass}>
-              <div className="flex flex-wrap gap-2">
-                <button type="button" onClick={() => setOpenId(hospital.id)} className={adminViewButtonClass}>
-                  View
-                </button>
-                <button
-                  type="button"
-                  onClick={() => toggleSuspend(hospital)}
-                  className={hospital.status === "active" ? adminDangerButtonClass : adminSuccessButtonClass}
-                >
-                  {hospital.status === "active" ? "Suspend" : "Reactivate"}
-                </button>
-              </div>
-            </td>
-          </tr>
-        ))}
-      </AdminTable>
-
-      {openHospital && (
-        <AdminInfoModal
-          title={openHospital.name}
-          subtitle={`${openHospital.hospitalType} · ${openHospital.city}`}
-          onClose={() => setOpenId("")}
-          details={[
-            { label: "Hospital ID", value: openHospital.id },
-            { label: "Phone", value: openHospital.phone },
-            { label: "Branches", value: openHospital.branches.join(", ") || "Main hospital only" },
-            { label: "Departments", value: openHospital.departments.join(", ") },
-            { label: "Doctors", value: String(openHospital.doctors) },
-            { label: "Total beds", value: String(openHospital.totalBeds) },
-            { label: "Approved on", value: formatAdminDate(openHospital.approvedOn) },
-          ]}
-        />
+      {isLoading ? (
+        <p className={`${adminCardClass} text-center text-sm text-admin-muted`}>Loading hospitals...</p>
+      ) : isError ? (
+        <p className={`${adminCardClass} text-center text-sm font-semibold text-red-600`}>{isError}</p>
+      ) : (
+        <AdminTable
+          headers={["Hospital", "City", "Branches", "Departments", "Doctors", "Beds", "Account", "Actions"]}
+          isEmpty={adminHospitals.length === 0}
+        >
+          {adminHospitals.map((hospital) => (
+            <tr key={hospital.id} className={adminRowClass}>
+              <td className={adminCellClass}>
+                <p className="font-semibold text-admin-navy">{hospital.name}</p>
+                <p className="text-xs text-admin-muted">{hospital.hospitalType}</p>
+              </td>
+              <td className={`${adminCellClass} text-admin-navy`}>{hospital.city}</td>
+              <td className={`${adminCellClass} text-admin-navy`}>{hospital.branches.length}</td>
+              <td className={`${adminCellClass} text-admin-navy`}>{hospital.departments.length}</td>
+              <td className={`${adminCellClass} text-admin-navy`}>{hospital.doctors}</td>
+              <td className={`${adminCellClass} text-admin-navy`}>{hospital.totalBeds}</td>
+              <td className={adminCellClass}>
+                <AdminStatusBadge style={adminHospitalActiveStyles[hospital.isActive ? "active" : "inactive"]} />
+              </td>
+              <td className={adminCellClass}>
+                <div className="flex flex-wrap gap-2">
+                  {/* CHANGED: View opens the details page (Overview tab) instead of the modal */}
+                  <button
+                    type="button"
+                    onClick={() => navigate(adminPath(`hospitals/${hospital.userId}/overview`))}
+                    className={adminViewButtonClass}
+                  >
+                    View
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => toggleActive(hospital)}
+                    className={hospital.isActive ? adminOutlineButtonClass : adminSuccessButtonClass}
+                  >
+                    {hospital.isActive ? "Make inactive" : "Make active"}
+                  </button>
+                  <button type="button" onClick={() => deleteHospital(hospital)} className={adminDangerButtonClass}>
+                    Delete
+                  </button>
+                </div>
+              </td>
+            </tr>
+          ))}
+        </AdminTable>
       )}
+
+      {/* Pagination (same idea as the CategoryTable in the sample) */}
+      <div className={`${adminCardClass} flex flex-wrap items-center justify-between gap-3`}>
+        <select
+          value={pagination.limit}
+          onChange={(e) => dispatch(setLimit(Number(e.target.value)))}
+          aria-label="Rows per page"
+          className={adminFieldClass}
+        >
+          {adminPageLimits.map((limit) => (
+            <option key={limit} value={limit}>
+              {limit} per page
+            </option>
+          ))}
+        </select>
+
+        <p className="text-sm text-admin-muted">
+          Page {pagination.page} of {pagination.totalPages || 1} · {pagination.totalItems} hospitals
+        </p>
+
+        <div className="flex gap-2">
+          <button
+            type="button"
+            disabled={pagination.page === 1}
+            onClick={() => dispatch(setPrev())}
+            className={`${adminOutlineButtonClass} disabled:opacity-40`}
+          >
+            Prev
+          </button>
+          <button
+            type="button"
+            disabled={pagination.page >= pagination.totalPages}
+            onClick={() => dispatch(setNext())}
+            className={`${adminOutlineButtonClass} disabled:opacity-40`}
+          >
+            Next
+          </button>
+        </div>
+      </div>
+
+      {/* CHANGED: View modal removed, View now opens /adminDashboard/hospitals/:userId/overview */}
     </div>
   )
 }

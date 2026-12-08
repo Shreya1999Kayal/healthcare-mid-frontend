@@ -1,16 +1,22 @@
-import type { DashboardChamber, DoctorAppointment } from "../../type/doctorType/DoctorDashboard.type"
-import type { DoctorPatient } from "../../type/doctorType/DoctorPatients.type"
+import type { DoctorPatientDetail, DoctorPatientRow } from "../../type/doctorType/DoctorPatients.type"
 
 export interface PatientsTableProps {
-  patients: DoctorPatient[]
-  appointments: DoctorAppointment[]
-  chambers: DashboardChamber[]
+  patients: DoctorPatientRow[]
   onView: (patientId: string) => void
 }
 
 export interface PatientDetailsModalProps {
-  patient: DoctorPatient
-  appointments: DoctorAppointment[]
-  chambers: DashboardChamber[]
+  details: DoctorPatientDetail | null
+  isLoading: boolean
+  error: string | null
   onClose: () => void
+}
+
+export interface DoctorPatientState {
+  patients: DoctorPatientRow[]
+  isLoading: boolean
+  error: string | null
+  details: DoctorPatientDetail | null
+  detailsLoading: boolean
+  detailsError: string | null
 }

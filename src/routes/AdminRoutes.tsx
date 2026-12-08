@@ -8,6 +8,8 @@ import DonorVerification from "../pages/admin/DonorVerification"
 import UserManagement from "../pages/admin/UserManagement"
 import DoctorManagement from "../pages/admin/DoctorManagement"
 import HospitalManagement from "../pages/admin/HospitalManagement"
+import AdminHospitalDetails from "../pages/admin/AdminHospitalDetails" // CHANGED: hospital details page
+import AdminDoctorDetails from "../pages/admin/AdminDoctorDetails" // CHANGED: doctor View page
 import BloodBankManagement from "../pages/admin/BloodBankManagement"
 import DonorManagement from "../pages/admin/DonorManagement"
 import AppointmentManagement from "../pages/admin/AppointmentManagement"
@@ -29,7 +31,11 @@ export const adminRoutes: RouteObject = {
     { path: "donorVerification", element: <DonorVerification /> },
     { path: "users", element: <UserManagement /> },
     { path: "doctors", element: <DoctorManagement /> },
+    { path: "doctors/:userId", element: <Navigate to="overview" replace /> }, // CHANGED: no tab -> Overview
+    { path: "doctors/:userId/:tab", element: <AdminDoctorDetails /> }, // CHANGED: View page with tabs
     { path: "hospitals", element: <HospitalManagement /> },
+    { path: "hospitals/:userId", element: <Navigate to="overview" replace /> }, // CHANGED: no tab -> Overview
+    { path: "hospitals/:userId/:tab", element: <AdminHospitalDetails /> }, // CHANGED: View page with tabs
     { path: "bloodBanks", element: <BloodBankManagement /> },
     { path: "donors", element: <DonorManagement /> },
     { path: "appointments", element: <AppointmentManagement /> },

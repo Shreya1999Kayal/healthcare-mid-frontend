@@ -1,26 +1,37 @@
-import { useState } from "react"
+import { useEffect } from "react"
 import { useOutletContext } from "react-router-dom"
 import { Clock, Hourglass, Stethoscope, UserRoundCheck } from "lucide-react"
 import QueueBoard from "../../components/doctor/QueueBoard"
 import SummaryCard from "../../components/doctor/SummaryCard"
-import { doctorAppointments, doctorChambers } from "../../constants/doctorConstants/doctorDashboard.constants"
-import { AVG_CONSULT_MINUTES } from "../../constants/doctorConstants/doctorQueue.constants"
-import { filterByChamber } from "../../services/helper/doctorHelper/doctorDashboard.helper"
-import { buildQueue, callNext, checkInPatient, getSelectedChambers, isInLine, markDone, skipPatient } from "../../services/helper/doctorHelper/doctorQueue.helper"
+import DoctorEmptyState from "../../components/doctor/DoctorEmptyState"
+import { useAppDispatch, useAppSelector } from "../../hooks/useRedux"
+import { QUEUE_REFRESH_MS } from "../../constants/doctorConstants/doctorQueue.constants"
+import { filterQueueByChamber, groupByChamber, isInLine } from "../../services/helper/doctorHelper/doctorQueue.helper"
+import { getDoctorQueueThunk, updateDoctorQueueThunk } from "../../store/slice/doctorQueue.slice"
 import type { DoctorOutletContext } from "../../types/interface/doctorInterface/DoctorDashboard.interface"
-import type { QueueItem } from "../../types/type/doctorType/DoctorQueue.type"
+import type { QueueAction } from "../../types/type/doctorType/DoctorQueue.type"
 
 const DoctorQueue = () => {
   const { chamberId } = useOutletContext<DoctorOutletContext>()
+  const dispatch = useAppDispatch()
+  const { queue, avgMinutes, isLoading, updatingId, error } = useAppSelector((state) => state.doctorQueue)
 
-  // Built once from today's appointments, then changed by the buttons (UI only)
-  const [queue, setQueue] = useState<QueueItem[]>(() => buildQueue(doctorAppointments))
+  // load once, then refresh quietly so new check-ins show up
+  useEffect(() => {
+    dispatch(getDoctorQueueThunk())
+    const timer = setInterval(() => dispatch(getDoctorQueueThunk(true)), QUEUE_REFRESH_MS)
+    return () => clearInterval(timer)
+  }, [dispatch])
 
-  const chambers = getSelectedChambers(doctorChambers, chamberId)
-  const visibleQueue = filterByChamber(queue, chamberId)
+  const visibleQueue = filterQueueByChamber(queue, chamberId)
+  const boards = groupByChamber(visibleQueue)
   const waiting = visibleQueue.filter(isInLine).length
   const inside = visibleQueue.filter((item) => item.status === "in-consultation").length
   const done = visibleQueue.filter((item) => item.status === "done").length
+
+  const handleAction = (action: QueueAction, id: string) => {
+    dispatch(updateDoctorQueueThunk({ action, id }))
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -33,22 +44,33 @@ const DoctorQueue = () => {
         <SummaryCard label="Waiting" value={waiting} hint="Checked in or on the way" icon={Hourglass} />
         <SummaryCard label="In consultation" value={inside} hint="With you now" icon={Stethoscope} />
         <SummaryCard label="Done" value={done} hint="Seen today" icon={UserRoundCheck} />
-        <SummaryCard label="Average time" value={`${AVG_CONSULT_MINUTES} min`} hint="Per patient" icon={Clock} />
+        <SummaryCard label="Average time" value={`${avgMinutes} min`} hint="Per patient" icon={Clock} />
       </div>
 
-      <div className="grid gap-6 xl:grid-cols-2">
-        {chambers.map((chamber) => (
-          <QueueBoard
-            key={chamber.id}
-            chamberName={chamber.hospital}
-            items={queue.filter((item) => item.chamberId === chamber.id)}
-            onCallNext={() => setQueue((prev) => callNext(prev, chamber.id))}
-            onSkip={(id) => setQueue((prev) => skipPatient(prev, id))}
-            onMarkDone={(id) => setQueue((prev) => markDone(prev, id))}
-            onCheckIn={(id) => setQueue((prev) => checkInPatient(prev, id))}
-          />
-        ))}
-      </div>
+      {error && <p className="rounded-md bg-red-50 px-4 py-2 text-sm text-red-600">{error}</p>}
+
+      {isLoading ? (
+        <p className="text-sm text-doctor-muted">Loading queue...</p>
+      ) : boards.length === 0 ? (
+        <DoctorEmptyState
+          title="No patients today"
+          message="Confirmed appointments for today will show up here."
+        />
+      ) : (
+        <div className="grid gap-6 xl:grid-cols-2">
+          {boards.map((board) => (
+            <QueueBoard
+              key={board.chamberId}
+              chamberId={board.chamberId}
+              chamberName={board.chamberName}
+              items={board.items}
+              avgMinutes={avgMinutes}
+              updatingId={updatingId}
+              onAction={handleAction}
+            />
+          ))}
+        </div>
+      )}
     </div>
   )
 }

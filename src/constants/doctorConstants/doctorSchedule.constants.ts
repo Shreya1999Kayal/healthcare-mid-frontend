@@ -1,5 +1,5 @@
 import { ALL_CHAMBERS } from "./doctorDashboard.constants"
-import type { ChamberSchedule, DoctorLeave, LeaveFormValues, SpecialFormValues, SpecialSchedule, WeekDay } from "../../types/type/doctorType/DoctorSchedule.type"
+import type { ChamberSchedule, DoctorLeave, LeaveFormValues, ScheduleRequest, SpecialFormValues, SpecialSchedule, WeekDay } from "../../types/type/doctorType/DoctorSchedule.type"
 
 export const weekDays: WeekDay[] = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]
 
@@ -8,6 +8,8 @@ export const slotLengths = [10, 15, 20, 30]
 export const initialLeaveForm: LeaveFormValues = { chamberId: ALL_CHAMBERS, from: "", to: "", reason: "" }
 
 export const initialSpecialForm: SpecialFormValues = { date: "", start: "", end: "", note: "" }
+
+export const emptyScheduleForm: ScheduleRequest = { days: [], start: "", end: "", slotMinutes: 30 }
 
 // Placeholder data, hours match the times in doctorAppointments
 export const doctorSchedules: ChamberSchedule[] = [

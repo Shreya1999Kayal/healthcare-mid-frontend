@@ -161,3 +161,7 @@ export const hospitalAccounts: HospitalAccount[] = [
     },
   },
 ]
+
+// CHANGED: same limits as the backend upload middleware
+export const VERIFICATION_FILE_TYPE = "application/pdf"
+export const VERIFICATION_FILE_MAX_MB = 5

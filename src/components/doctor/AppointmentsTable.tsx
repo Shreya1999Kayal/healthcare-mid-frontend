@@ -1,12 +1,11 @@
 import StatusBadge from "./StatusBadge"
 import { actionToneClass } from "../../constants/doctorConstants/doctorAppointments.constants"
-import { getChamberName } from "../../services/helper/doctorHelper/doctorDashboard.helper"
 import { getAppointmentActions } from "../../services/helper/doctorHelper/doctorAppointments.helper"
 import type { AppointmentsTableProps } from "../../types/interface/doctorInterface/DoctorAppointments.interface"
 
-const columns = ["Patient", "Chamber", "Date", "Time", "Type", "Status", "Actions"]
+const columns = ["Patient", "Chamber", "Date", "Time", "Fee", "Status", "Actions"]
 
-const AppointmentsTable = ({ appointments, chambers, onStatusChange }: AppointmentsTableProps) => {
+const AppointmentsTable = ({ appointments, updatingId, onStatusChange }: AppointmentsTableProps) => {
   return (
     <div className="overflow-x-auto rounded-2xl border border-doctor-border bg-white shadow-sm shadow-doctor-navy/10">
       <table className="w-full min-w-[56rem] text-left text-sm">
@@ -22,26 +21,21 @@ const AppointmentsTable = ({ appointments, chambers, onStatusChange }: Appointme
         <tbody>
           {appointments.map((appointment) => {
             const actions = getAppointmentActions(appointment)
+            const isUpdating = updatingId === appointment.id
 
             return (
               <tr key={appointment.id} className="border-t border-doctor-border">
                 <td className="px-4 py-3">
-                  <p className="font-semibold text-doctor-navy">{appointment.patient}</p>
+                  <p className="font-semibold text-doctor-navy">{appointment.patient?.name ?? "Patient"}</p>
                   <p className="text-xs text-doctor-muted">
-                    {appointment.age} yrs, {appointment.gender} · {appointment.reason}
+                    {appointment.patient?.email ?? ""} · {appointment.reason}
                   </p>
                 </td>
-                <td className="px-4 py-3 text-doctor-muted">{getChamberName(chambers, appointment.chamberId)}</td>
+                <td className="px-4 py-3 text-doctor-muted">{appointment.chamber?.name ?? "—"}</td>
                 <td className="whitespace-nowrap px-4 py-3 text-doctor-muted">{appointment.date}</td>
                 <td className="whitespace-nowrap px-4 py-3 text-doctor-muted">{appointment.time}</td>
-                <td className="px-4 py-3">
-                  <span
-                    className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-semibold ${
-                      appointment.mode === "Online" ? "bg-indigo-50 text-indigo-700" : "bg-doctor-bg text-doctor-navy"
-                    }`}
-                  >
-                    {appointment.mode}
-                  </span>
+                <td className="whitespace-nowrap px-4 py-3 text-doctor-muted">
+                  ₹{appointment.fee} · {appointment.paymentStatus}
                 </td>
                 <td className="px-4 py-3">
                   <StatusBadge status={appointment.status} />
@@ -55,10 +49,11 @@ const AppointmentsTable = ({ appointments, chambers, onStatusChange }: Appointme
                         <button
                           key={action.label}
                           type="button"
+                          disabled={isUpdating}
                           onClick={() => onStatusChange(appointment.id, action.next)}
-                          className={`whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-semibold transition-colors ${actionToneClass[action.tone]}`}
+                          className={`whitespace-nowrap rounded-md px-3 py-1.5 text-xs font-semibold transition-colors disabled:opacity-50 ${actionToneClass[action.tone]}`}
                         >
-                          {action.label}
+                          {isUpdating ? "Saving..." : action.label}
                         </button>
                       ))}
                     </div>

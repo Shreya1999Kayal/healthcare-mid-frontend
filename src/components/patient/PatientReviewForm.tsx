@@ -1,4 +1,3 @@
-import { useState, type FormEvent } from "react"
 import { Star } from "lucide-react"
 import PatientFormField from "./PatientFormField"
 import {
@@ -7,50 +6,28 @@ import {
   patientOutlineButtonClass,
   patientPrimaryButtonClass,
 } from "../../constants/patientConstants/patientDashboard.constants"
-import { emptyReviewValues, patientReviewTargetLabels } from "../../constants/patientConstants/patientCare.constants"
-import { hasErrors } from "../../services/helper/patientHelper/patientDashboard.helper"
-import { validateReview } from "../../services/helper/patientHelper/patientCare.helper"
-import type { PatientReviewFormProps } from "../../types/interface/patientInterface/PatientDashboard.interface"
-import type { PatientReviewErrors, PatientReviewValues } from "../../types/type/patientType/PatientCare.type"
+import { PATIENT_REVIEW_MAX } from "../../constants/patientConstants/patientCare.constants"
+import { formatPatientDate } from "../../services/helper/patientHelper/patientDashboard.helper"
+import { getReviewName } from "../../services/helper/patientHelper/patientCare.helper" // CHANGED
+import type { FormEvent } from "react"
+import type { PatientReviewFormProps } from "../../types/interface/patientInterface/PatientReview.interface"
 
-const PatientReviewForm = ({ options, onSave, onCancel }: PatientReviewFormProps) => {
-  const [form, setForm] = useState<PatientReviewValues>(emptyReviewValues)
-  const [errors, setErrors] = useState<PatientReviewErrors>({})
-
+// CHANGED: no useState - values / errors come from Redux, one appointment (no "what are you reviewing" select)
+const PatientReviewForm = ({ appointment, values, errors, isSaving, onChange, onSubmit, onCancel }: PatientReviewFormProps) => {
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    const found = validateReview(form)
-    if (hasErrors(found)) {
-      setErrors(found)
-      return
-    }
-    onSave(form)
+    onSubmit()
   }
 
   return (
     <form onSubmit={submit} className={`${patientCardClass} flex flex-col gap-4`} noValidate>
       <div>
-        <h2 className="text-lg font-bold text-patient-navy">Write a review</h2>
-        <p className="text-sm text-patient-muted">The admin checks every review before it is published. You can't edit or delete it later.</p>
+        <h2 className="text-lg font-bold text-patient-navy">Review {getReviewName(appointment)}</h2> {/* CHANGED */}
+        <p className="text-sm text-patient-muted">
+          {appointment.targetType === "hospital" ? appointment.doctorName : appointment.specialisation} {/* CHANGED */}
+          {" "}· visit on {formatPatientDate(appointment.date)}, {appointment.time}
+        </p>
       </div>
-
-      <PatientFormField label="What are you reviewing?" required error={errors.optionKey}>
-        <select
-          value={form.optionKey}
-          onChange={(e) => {
-            setForm((prev) => ({ ...prev, optionKey: e.target.value }))
-            setErrors((prev) => ({ ...prev, optionKey: "" }))
-          }}
-          className={patientFieldClass}
-        >
-          <option value="">Choose one</option>
-          {options.map((option) => (
-            <option key={option.key} value={option.key}>
-              {patientReviewTargetLabels[option.target]}: {option.label}
-            </option>
-          ))}
-        </select>
-      </PatientFormField>
 
       <div className="flex flex-col gap-1 text-sm">
         <span className="font-semibold text-patient-navy">
@@ -62,12 +39,9 @@ const PatientReviewForm = ({ options, onSave, onCancel }: PatientReviewFormProps
               key={star}
               type="button"
               aria-label={`${star} star`}
-              onClick={() => {
-                setForm((prev) => ({ ...prev, rating: star }))
-                setErrors((prev) => ({ ...prev, rating: "" }))
-              }}
+              onClick={() => onChange({ name: "rating", value: star })}
             >
-              <Star size={28} className={star <= form.rating ? "fill-amber-400 text-amber-400" : "fill-slate-200 text-slate-200"} />
+              <Star size={28} className={star <= values.rating ? "fill-amber-400 text-amber-400" : "fill-slate-200 text-slate-200"} />
             </button>
           ))}
         </div>
@@ -77,22 +51,24 @@ const PatientReviewForm = ({ options, onSave, onCancel }: PatientReviewFormProps
       <PatientFormField label="Your review" required error={errors.comment}>
         <textarea
           rows={4}
-          value={form.comment}
-          onChange={(e) => {
-            setForm((prev) => ({ ...prev, comment: e.target.value }))
-            setErrors((prev) => ({ ...prev, comment: "" }))
-          }}
+          maxLength={PATIENT_REVIEW_MAX}
+          value={values.comment}
+          onChange={(e) => onChange({ name: "comment", value: e.target.value })}
           placeholder="Tell others about your experience"
           className={patientFieldClass}
         />
       </PatientFormField>
+      {/* CHANGED: character count */}
+      <p className="-mt-3 text-right text-xs text-patient-muted">
+        {values.comment.length}/{PATIENT_REVIEW_MAX}
+      </p>
 
       <div className="flex justify-end gap-3">
-        <button type="button" onClick={onCancel} className={patientOutlineButtonClass}>
+        <button type="button" onClick={onCancel} className={patientOutlineButtonClass} disabled={isSaving}>
           Cancel
         </button>
-        <button type="submit" className={patientPrimaryButtonClass}>
-          Submit for approval
+        <button type="submit" className={patientPrimaryButtonClass} disabled={isSaving}>
+          {isSaving ? "Submitting..." : "Submit for approval"}
         </button>
       </div>
     </form>

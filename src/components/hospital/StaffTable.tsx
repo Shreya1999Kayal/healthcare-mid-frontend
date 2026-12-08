@@ -1,13 +1,13 @@
-import { Crown, Mail, Pencil, Power, UserMinus } from "lucide-react"
+import { Pencil, Power, UserMinus } from "lucide-react" // CHANGED: Crown, Mail removed
 import { hospitalCardClass } from "../../constants/hospitalConstants/hospitalDashboard.constants"
-import { staffRoleLabels, staffStatusStyles } from "../../constants/hospitalConstants/hospitalStaff.constants"
+import { staffShiftLabels, staffStatusStyles } from "../../constants/hospitalConstants/hospitalStaff.constants"
 import { getPermissionLabel, getStaffInitials } from "../../services/helper/hospitalHelper/hospitalStaff.helper"
 import type { StaffTableProps } from "../../types/interface/hospitalInterface/HospitalStaff.interface"
 
 // How many section chips to show before "+ n more"
 const VISIBLE_PERMISSIONS = 3
 
-const StaffTable = ({ staff, onEdit, onToggleStatus, onResendInvite, onRemove }: StaffTableProps) => {
+const StaffTable = ({ staff, onEdit, onToggleStatus, onRemove }: StaffTableProps) => {
   return (
     <section className={hospitalCardClass}>
       <div className="overflow-x-auto">
@@ -15,10 +15,10 @@ const StaffTable = ({ staff, onEdit, onToggleStatus, onResendInvite, onRemove }:
           <thead>
             <tr className="border-b border-hospital-border text-xs uppercase tracking-wide text-hospital-muted">
               <th className="py-2 font-medium">Staff</th>
-              <th className="py-2 font-medium">Role</th>
+              <th className="py-2 font-medium">Designation</th>
+              <th className="py-2 font-medium">Shift</th>
               <th className="py-2 font-medium">Access</th>
               <th className="py-2 font-medium">Status</th>
-              <th className="py-2 font-medium">Last active</th>
               <th className="py-2 font-medium">Actions</th>
             </tr>
           </thead>
@@ -35,19 +35,21 @@ const StaffTable = ({ staff, onEdit, onToggleStatus, onResendInvite, onRemove }:
                         {getStaffInitials(member.name)}
                       </span>
                       <div>
-                        <p className="flex items-center gap-1.5 font-semibold text-hospital-navy">
-                          {member.name}
-                          {member.isOwner && <Crown size={14} className="text-amber-500" aria-label="Owner" />}
-                        </p>
+                        <p className="font-semibold text-hospital-navy">{member.name}</p>
                         <p className="text-xs text-hospital-muted">{member.email}</p>
                         <p className="text-xs text-hospital-muted">{member.phone}</p>
                       </div>
                     </div>
                   </td>
-                  <td className="py-3 font-semibold text-hospital-navy">{staffRoleLabels[member.role]}</td>
+                  {/* CHANGED: designation + department */}
                   <td className="py-3">
-                    {member.role === "admin" ? (
-                      <span className="rounded-full bg-hospital-primary px-3 py-1 text-xs font-semibold text-white">All sections</span>
+                    <p className="font-semibold text-hospital-navy">{member.designation}</p>
+                    {member.department && <p className="text-xs text-hospital-muted">{member.department}</p>}
+                  </td>
+                  <td className="py-3 text-hospital-navy">{staffShiftLabels[member.shift]}</td>
+                  <td className="py-3">
+                    {member.permissions.length === 0 ? (
+                      <span className="text-xs text-hospital-muted">None</span>
                     ) : (
                       <div className="flex max-w-xs flex-wrap gap-1.5">
                         {member.permissions.slice(0, VISIBLE_PERMISSIONS).map((section) => (
@@ -62,53 +64,37 @@ const StaffTable = ({ staff, onEdit, onToggleStatus, onResendInvite, onRemove }:
                   <td className="py-3">
                     <span className={`rounded-full px-3 py-1 text-xs font-semibold ${status.className}`}>{status.label}</span>
                   </td>
-                  <td className="py-3 text-xs text-hospital-muted">{member.lastActive}</td>
                   <td className="py-3">
-                    {member.isOwner ? (
-                      <span className="text-xs text-hospital-muted">Owner</span>
-                    ) : (
-                      <div className="flex flex-wrap gap-2">
-                        <button
-                          type="button"
-                          onClick={() => onEdit(member)}
-                          aria-label={`Edit ${member.name}`}
-                          title="Edit"
-                          className="rounded-md border border-hospital-primary p-1.5 text-hospital-primary-dark hover:bg-hospital-bg-soft"
-                        >
-                          <Pencil size={14} />
-                        </button>
-                        {member.status === "invited" ? (
-                          <button
-                            type="button"
-                            onClick={() => onResendInvite(member)}
-                            aria-label={`Resend invite to ${member.name}`}
-                            title="Resend invite"
-                            className="rounded-md border border-hospital-border p-1.5 text-hospital-navy hover:bg-hospital-bg"
-                          >
-                            <Mail size={14} />
-                          </button>
-                        ) : (
-                          <button
-                            type="button"
-                            onClick={() => onToggleStatus(member)}
-                            aria-label={member.status === "active" ? `Suspend ${member.name}` : `Activate ${member.name}`}
-                            title={member.status === "active" ? "Suspend" : "Activate"}
-                            className="rounded-md border border-hospital-border p-1.5 text-hospital-navy hover:bg-hospital-bg"
-                          >
-                            <Power size={14} />
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => onRemove(member)}
-                          aria-label={`Remove ${member.name}`}
-                          title="Remove"
-                          className="rounded-md border border-red-200 p-1.5 text-red-600 hover:bg-red-50"
-                        >
-                          <UserMinus size={14} />
-                        </button>
-                      </div>
-                    )}
+                    <div className="flex flex-wrap gap-2">
+                      <button
+                        type="button"
+                        onClick={() => onEdit(member)}
+                        aria-label={`Edit ${member.name}`}
+                        title="Edit"
+                        className="rounded-md border border-hospital-primary p-1.5 text-hospital-primary-dark hover:bg-hospital-bg-soft"
+                      >
+                        <Pencil size={14} />
+                      </button>
+                      {/* CHANGED: active <-> inactive */}
+                      <button
+                        type="button"
+                        onClick={() => onToggleStatus(member)}
+                        aria-label={member.status === "active" ? `Deactivate ${member.name}` : `Activate ${member.name}`}
+                        title={member.status === "active" ? "Deactivate" : "Activate"}
+                        className="rounded-md border border-hospital-border p-1.5 text-hospital-navy hover:bg-hospital-bg"
+                      >
+                        <Power size={14} />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => onRemove(member)}
+                        aria-label={`Delete ${member.name}`}
+                        title="Delete"
+                        className="rounded-md border border-red-200 p-1.5 text-red-600 hover:bg-red-50"
+                      >
+                        <UserMinus size={14} />
+                      </button>
+                    </div>
                   </td>
                 </tr>
               )

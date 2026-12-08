@@ -3,7 +3,13 @@ import type { ChangeEvent, FormEvent } from "react"
 import HospitalFormField from "./HospitalFormField"
 import VerificationFileField from "./VerificationFileField"
 import { HOSPITAL_TODAY, hospitalCardClass, hospitalFieldClass } from "../../constants/hospitalConstants/hospitalDashboard.constants"
-import { contactFields, hospitalFields, verificationDocuments } from "../../constants/hospitalConstants/hospitalVerification.constants"
+import {
+  VERIFICATION_FILE_MAX_MB,
+  VERIFICATION_FILE_TYPE,
+  contactFields,
+  hospitalFields,
+  verificationDocuments,
+} from "../../constants/hospitalConstants/hospitalVerification.constants" // CHANGED
 import { formatIsoDate } from "../../services/helper/hospitalHelper/hospitalDashboard.helper"
 import { validateVerification } from "../../services/helper/hospitalHelper/hospitalVerification.helper"
 import type { VerificationFormProps } from "../../types/interface/hospitalInterface/HospitalVerification.interface"
@@ -33,9 +39,17 @@ const VerificationForm = ({ verification, onSubmit, onCancel }: VerificationForm
     setErrors((prev) => ({ ...prev, [name]: undefined }))
   }
 
-  // UI only: keeps the file name, nothing is uploaded
+  // CHANGED: keeps the real File (sent on submit); PDF only, max 5 MB
   const pickFile = (key: VerificationDocumentKey, file: File) => {
-    setDocuments((prev) => ({ ...prev, [key]: { fileName: file.name, uploadedOn: formatIsoDate(HOSPITAL_TODAY) } }))
+    if (file.type !== VERIFICATION_FILE_TYPE) {
+      setErrors((prev) => ({ ...prev, [key]: "Only PDF files are allowed" }))
+      return
+    }
+    if (file.size > VERIFICATION_FILE_MAX_MB * 1024 * 1024) {
+      setErrors((prev) => ({ ...prev, [key]: `File must be ${VERIFICATION_FILE_MAX_MB} MB or less` }))
+      return
+    }
+    setDocuments((prev) => ({ ...prev, [key]: { fileName: file.name, uploadedOn: formatIsoDate(HOSPITAL_TODAY), file } }))
     setErrors((prev) => ({ ...prev, [key]: undefined }))
   }
 
@@ -90,7 +104,7 @@ const VerificationForm = ({ verification, onSubmit, onCancel }: VerificationForm
       <section className={`${hospitalCardClass} flex flex-col gap-4`}>
         <div>
           <h2 className="text-lg font-bold text-hospital-navy">Documents</h2>
-          <p className="text-sm text-hospital-muted">PDF or image. Upload a clear scan of the full page.</p>
+          <p className="text-sm text-hospital-muted">PDF only, max {VERIFICATION_FILE_MAX_MB} MB. Upload a clear scan of the full page.</p>
         </div>
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {verificationDocuments.map((config) => (

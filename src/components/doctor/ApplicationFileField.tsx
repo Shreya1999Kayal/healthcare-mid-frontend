@@ -3,7 +3,7 @@ import { FileText, Upload } from "lucide-react"
 import type { ApplicationFileFieldProps } from "../../types/interface/doctorInterface/DoctorApplication.interface"
 
 const ApplicationFileField = ({ config, file, error, onPick }: ApplicationFileFieldProps) => {
-  // UI only: keeps the file name, nothing is uploaded
+  // CHANGED: passes the picked file up; it is uploaded when the form is sent
   const handleFile = (e: ChangeEvent<HTMLInputElement>) => {
     const picked = e.target.files?.[0]
     if (picked) onPick(config.key, picked)
@@ -38,7 +38,7 @@ const ApplicationFileField = ({ config, file, error, onPick }: ApplicationFileFi
 
       <label className="flex w-fit cursor-pointer items-center gap-2 rounded-md border border-doctor-primary px-4 py-2 text-sm font-semibold text-doctor-primary-dark hover:bg-doctor-bg-soft">
         <Upload size={16} /> {file.fileName ? "Replace file" : "Upload file"}
-        <input type="file" accept=".pdf,image/*" onChange={handleFile} className="sr-only" />
+        <input type="file" accept="application/pdf" onChange={handleFile} className="sr-only" /> {/* CHANGED: PDF only */}
       </label>
     </div>
   )

@@ -1,65 +1,42 @@
-import { useState } from "react"
-import type { ChangeEvent, FormEvent } from "react"
+import { useFieldArray, useForm } from "react-hook-form"
 import { Plus, X } from "lucide-react"
 import DoctorFormField from "./DoctorFormField"
 import MedicineRow from "./MedicineRow"
-import { DOCTOR_TODAY, doctorCardClass, doctorFieldClass } from "../../constants/doctorConstants/doctorDashboard.constants"
-import { initialPrescriptionForm } from "../../constants/doctorConstants/doctorPrescriptions.constants"
+import { doctorCardClass, doctorFieldClass } from "../../constants/doctorConstants/doctorDashboard.constants"
+import { emptyMedicine } from "../../constants/doctorConstants/doctorPrescriptions.constants"
 import { formatIsoDate } from "../../services/helper/doctorHelper/doctorDashboard.helper"
-import { createEmptyMedicine, getDefaultChamber } from "../../services/helper/doctorHelper/doctorPrescriptions.helper"
-import type { MedicineRowProps, PrescriptionFormProps } from "../../types/interface/doctorInterface/DoctorPrescriptions.interface"
-import type { PrescriptionFormValues, PrescriptionMedicine } from "../../types/type/doctorType/DoctorPrescriptions.type"
+import type { PrescriptionFormProps } from "../../types/interface/doctorInterface/DoctorPrescriptions.interface"
+import type { PrescriptionFormValues } from "../../types/type/doctorType/DoctorPrescriptions.type"
 
 const inputClass = `${doctorFieldClass} w-full`
 
-const PrescriptionForm = ({ patients, chambers, appointments, initialPatientId, onSave, onCancel }: PrescriptionFormProps) => {
-  const [form, setForm] = useState<PrescriptionFormValues>({
-    ...initialPrescriptionForm,
-    patientId: initialPatientId,
-    chamberId: getDefaultChamber(initialPatientId, appointments),
+// CHANGED: react-hook-form + useFieldArray instead of useState; pick a completed visit, not a mock patient
+const PrescriptionForm = ({ visits, initialAppointmentId, isSaving, onSave, onCancel }: PrescriptionFormProps) => {
+  const preset = visits.find((visit) => visit.id === initialAppointmentId)
+
+  const {
+    register,
+    control,
+    handleSubmit,
+    setValue,
+    watch,
+    formState: { errors },
+  } = useForm<PrescriptionFormValues>({
+    defaultValues: {
+      appointmentId: preset ? preset.id : "",
+      diagnosis: preset ? preset.diagnosis : "",
+      medicines: [{ ...emptyMedicine }],
+      advice: "",
+      followUpDate: preset ? preset.followUpDate : "",
+    },
   })
-  const [medicines, setMedicines] = useState<PrescriptionMedicine[]>(() => [createEmptyMedicine()])
 
-  const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>) => {
-    const { name, value } = e.target
-    setForm((prev) => ({
-      ...prev,
-      [name]: value,
-      // picking a patient also picks their chamber
-      ...(name === "patientId" ? { chamberId: getDefaultChamber(value, appointments) } : {}),
-    }))
-  }
+  const { fields, append, remove } = useFieldArray({ control, name: "medicines" })
 
-  const changeMedicine: MedicineRowProps["onChange"] = (medicineId, field, value) =>
-    setMedicines((prev) =>
-      prev.map((medicine): PrescriptionMedicine => (medicine.id === medicineId ? { ...medicine, [field]: value } : medicine)),
-    )
-
-  const addMedicine = () => setMedicines((prev) => [...prev, createEmptyMedicine()])
-  const removeMedicine = (medicineId: string) => setMedicines((prev) => prev.filter((medicine) => medicine.id !== medicineId))
-
-  // UI only: the page adds it to the list
-  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault()
-    const patient = patients.find((item) => item.id === form.patientId)
-    if (!patient) return
-
-    onSave({
-      id: `rx-${Date.now()}`,
-      patientId: patient.id,
-      patient: patient.name,
-      age: patient.age,
-      gender: patient.gender,
-      chamberId: form.chamberId,
-      date: formatIsoDate(DOCTOR_TODAY),
-      diagnosis: form.diagnosis,
-      medicines,
-      advice: form.advice,
-    })
-  }
+  const chosen = visits.find((visit) => visit.id === watch("appointmentId"))
 
   return (
-    <form onSubmit={handleSubmit} className={`${doctorCardClass} flex flex-col gap-4`}>
+    <form onSubmit={handleSubmit(onSave)} className={`${doctorCardClass} flex flex-col gap-4`}>
       <div className="flex items-center justify-between">
         <h2 className="text-lg font-bold text-doctor-navy">New prescription</h2>
         <button type="button" onClick={onCancel} aria-label="Close form" className="rounded-full p-1 text-doctor-muted hover:bg-doctor-bg">
@@ -67,65 +44,83 @@ const PrescriptionForm = ({ patients, chambers, appointments, initialPatientId, 
         </button>
       </div>
 
-      <div className="grid gap-4 md:grid-cols-3">
-        <DoctorFormField label="Patient" required>
-          <select name="patientId" value={form.patientId} onChange={handleChange} required className={inputClass}>
-            <option value="">Select patient</option>
-            {patients.map((patient) => (
-              <option key={patient.id} value={patient.id}>
-                {patient.name}
-              </option>
+      {visits.length === 0 ? (
+        <p className="text-sm text-doctor-muted">No completed visit is waiting for a prescription.</p>
+      ) : (
+        <>
+          <div className="grid gap-4 md:grid-cols-2">
+            <DoctorFormField label="Visit" required>
+              <select
+                {...register("appointmentId", {
+                  required: "Pick a visit",
+                  // CHANGED: picking a visit fills diagnosis + follow-up from the consultation notes
+                  onChange: (event) => {
+                    const visit = visits.find((item) => item.id === event.target.value)
+                    setValue("diagnosis", visit ? visit.diagnosis : "")
+                    setValue("followUpDate", visit ? visit.followUpDate : "")
+                  },
+                })}
+                className={inputClass}
+              >
+                <option value="">Select visit</option>
+                {visits.map((visit) => (
+                  <option key={visit.id} value={visit.id}>
+                    {visit.patientName} · {formatIsoDate(visit.date)} {visit.time} · {visit.chamberName}
+                  </option>
+                ))}
+              </select>
+              {errors.appointmentId && <span className="text-xs text-red-500">{errors.appointmentId.message}</span>}
+            </DoctorFormField>
+
+            <DoctorFormField label="Diagnosis" required>
+              <input {...register("diagnosis", { required: "Diagnosis is required" })} className={inputClass} />
+              {errors.diagnosis && <span className="text-xs text-red-500">{errors.diagnosis.message}</span>}
+            </DoctorFormField>
+          </div>
+
+          <div className="flex flex-col gap-3">
+            <p className="text-sm font-bold text-doctor-navy">Medicines</p>
+            {fields.map((field, index) => (
+              <MedicineRow
+                key={field.id}
+                index={index}
+                canRemove={fields.length > 1}
+                register={register}
+                onRemove={remove}
+              />
             ))}
-          </select>
-        </DoctorFormField>
-        <DoctorFormField label="Chamber" required>
-          <select name="chamberId" value={form.chamberId} onChange={handleChange} required className={inputClass}>
-            <option value="">Select chamber</option>
-            {chambers.map((chamber) => (
-              <option key={chamber.id} value={chamber.id}>
-                {chamber.hospital}
-              </option>
-            ))}
-          </select>
-        </DoctorFormField>
-        <DoctorFormField label="Diagnosis" required>
-          <input name="diagnosis" value={form.diagnosis} onChange={handleChange} required className={inputClass} />
-        </DoctorFormField>
-      </div>
+            <button
+              type="button"
+              onClick={() => append({ ...emptyMedicine })}
+              className="flex w-fit items-center gap-2 rounded-md border border-doctor-primary px-4 py-2 text-sm font-semibold text-doctor-primary-dark hover:bg-doctor-bg-soft"
+            >
+              <Plus size={16} /> Add medicine
+            </button>
+          </div>
 
-      <div className="flex flex-col gap-3">
-        <p className="text-sm font-bold text-doctor-navy">Medicines</p>
-        {medicines.map((medicine, index) => (
-          <MedicineRow
-            key={medicine.id}
-            medicine={medicine}
-            index={index}
-            canRemove={medicines.length > 1}
-            onChange={changeMedicine}
-            onRemove={removeMedicine}
-          />
-        ))}
-        <button
-          type="button"
-          onClick={addMedicine}
-          className="flex w-fit items-center gap-2 rounded-md border border-doctor-primary px-4 py-2 text-sm font-semibold text-doctor-primary-dark hover:bg-doctor-bg-soft"
-        >
-          <Plus size={16} /> Add medicine
-        </button>
-      </div>
+          <div className="grid gap-4 md:grid-cols-2">
+            <DoctorFormField label="General advice">
+              <textarea {...register("advice")} rows={3} placeholder="Diet, rest, when to come back" className={inputClass} />
+            </DoctorFormField>
+            <DoctorFormField label="Follow-up date">
+              <input type="date" {...register("followUpDate")} min={chosen ? chosen.date : undefined} className={inputClass} />
+            </DoctorFormField>
+          </div>
 
-      <DoctorFormField label="General advice">
-        <textarea name="advice" value={form.advice} onChange={handleChange} rows={3} placeholder="Diet, rest, when to come back" className={inputClass} />
-      </DoctorFormField>
-
-      <div className="flex flex-wrap gap-3">
-        <button type="submit" className="rounded-md bg-doctor-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-doctor-primary-dark">
-          Save prescription
-        </button>
-        <button type="button" onClick={onCancel} className="rounded-md border border-doctor-border px-5 py-2.5 text-sm font-semibold text-doctor-navy hover:bg-doctor-bg">
-          Cancel
-        </button>
-      </div>
+          <div className="flex flex-wrap gap-3">
+            <button
+              type="submit"
+              disabled={isSaving}
+              className="rounded-md bg-doctor-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-doctor-primary-dark disabled:opacity-60"
+            >
+              {isSaving ? "Saving..." : "Save prescription"}
+            </button>
+            <button type="button" onClick={onCancel} className="rounded-md border border-doctor-border px-5 py-2.5 text-sm font-semibold text-doctor-navy hover:bg-doctor-bg">
+              Cancel
+            </button>
+          </div>
+        </>
+      )}
     </form>
   )
 }

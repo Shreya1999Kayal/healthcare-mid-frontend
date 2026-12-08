@@ -4,7 +4,9 @@ import type {
   BookedVia,
   BookingAction,
   BookingFormValues,
+  HospitalApiStatus, // CHANGED
   HospitalBooking,
+  HospitalPaymentStatus, // CHANGED
 } from "../../types/type/hospitalType/HospitalAppointment.type"
 
 export const appointmentDayTabs: { value: AppointmentDayTab; label: string }[] = [
@@ -64,3 +66,13 @@ export const hospitalBookings: HospitalBooking[] = [
   { id: "bk9", patient: "Arjun Paul", phone: "+91 98300 11009", age: 60, gender: "Male", doctorId: "hd6", doctor: "Dr. Sourav Pal", department: "Cardiology", date: "2026-11-24", time: "16:30", reason: "Heart check-up", bookedVia: "online", status: "pending" },
   { id: "bk10", patient: "Ananya Mitra", phone: "+91 98300 11010", age: 28, gender: "Female", doctorId: "hd5", doctor: "Dr. Nisha Verma", department: "Dermatology", date: "2026-11-28", time: "10:30", reason: "Skin allergy", bookedVia: "online", status: "confirmed" },
 ]
+
+// CHANGED: statuses the API sends (no "checked-in")
+export const hospitalApiStatusOptions: HospitalApiStatus[] = ["pending", "confirmed", "completed", "cancelled"]
+
+// CHANGED: payment badge
+export const hospitalPaymentStyles: Record<HospitalPaymentStatus, { label: string; className: string }> = {
+  unpaid: { label: "Unpaid", className: "bg-gray-100 text-gray-600" },
+  paid: { label: "Paid", className: "bg-emerald-50 text-emerald-700" },
+  refunded: { label: "Refunded", className: "bg-sky-50 text-sky-700" },
+}

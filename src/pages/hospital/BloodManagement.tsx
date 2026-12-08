@@ -1,5 +1,6 @@
-import { useState } from "react"
+import { useEffect, useState } from "react" // CHANGED: useEffect to load blood stock from the API
 import { CircleAlert, Droplet, Search, Send, Siren, TriangleAlert } from "lucide-react"
+import { toast } from "sonner" // CHANGED: show API errors
 import BloodRequestForm from "../../components/hospital/BloodRequestForm"
 import BloodRequestsTable from "../../components/hospital/BloodRequestsTable"
 import BloodStockGrid from "../../components/hospital/BloodStockGrid"
@@ -8,8 +9,7 @@ import { hospitalCardClass, hospitalFieldClass } from "../../constants/hospitalC
 import {
   bloodGroups,
   bloodRequestFilters,
-  hospitalBloodRequests,
-  hospitalBloodStock,
+  hospitalBloodRequests, // CHANGED: hospitalBloodStock (mock) removed, stock comes from the API
 } from "../../constants/hospitalConstants/hospitalBlood.constants"
 import {
   filterBloodRequests,
@@ -17,23 +17,31 @@ import {
   getStockLevel,
   isActiveRequest,
 } from "../../services/helper/hospitalHelper/hospitalBlood.helper"
+import { useAppDispatch, useAppSelector } from "../../hooks/useRedux" // CHANGED
+import { changeBloodStockThunk, getBloodStockThunk } from "../../store/slice/hospital.slice" // CHANGED
 import type {
   BloodGroup,
   BloodRequestFilter,
   BloodRequestFormValues,
-  BloodStockItem,
-  HospitalBloodRequest,
+  HospitalBloodRequest, // CHANGED: BloodStockItem not needed here any more
 } from "../../types/type/hospitalType/HospitalBlood.type"
 
 const BloodManagement = () => {
-  // Local copies (UI only, nothing is saved)
-  const [stock, setStock] = useState<BloodStockItem[]>(hospitalBloodStock)
+  const dispatch = useAppDispatch() // CHANGED
+  const { bloodStock: stock } = useAppSelector((state) => state.hospital) // CHANGED: real blood stock from the API
+
+  // Requests are still a local copy (UI only) until the blood bank side is built
   const [requests, setRequests] = useState<HospitalBloodRequest[]>(hospitalBloodRequests)
   const [formOpen, setFormOpen] = useState(false)
   const [filter, setFilter] = useState<BloodRequestFilter>("active")
   const [search, setSearch] = useState("")
   const [group, setGroup] = useState("all")
   const [message, setMessage] = useState("")
+
+  // CHANGED: load blood stock when the page opens (first time creates all 8 groups with 0 units)
+  useEffect(() => {
+    dispatch(getBloodStockThunk())
+  }, [dispatch])
 
   const shownRequests = filterBloodRequests(requests, filter, search, group)
 
@@ -43,11 +51,14 @@ const BloodManagement = () => {
   const activeRequests = requests.filter((request) => isActiveRequest(request.status))
   const emergencyCount = activeRequests.filter((request) => request.urgency === "emergency").length
 
-  // +1 add, -1 use (never below 0)
-  const changeUnits = (bloodGroup: BloodGroup, change: number) => {
-    setStock((prev) =>
-      prev.map((item) => (item.group === bloodGroup ? { ...item, units: Math.max(0, item.units + change) } : item)),
-    )
+  // CHANGED: +1 add, -1 use, saved on the backend (backend stops it going below 0)
+  const changeUnits = async (bloodGroup: BloodGroup, change: number) => {
+    const action = change > 0 ? "increase" : "decrease"
+    const response = await dispatch(changeBloodStockThunk({ bloodGroup, action }))
+
+    if (changeBloodStockThunk.rejected.match(response)) {
+      toast.error(response.payload?.message ?? "Could not update the blood stock.")
+    }
   }
 
   const saveRequest = (values: BloodRequestFormValues) => {
@@ -64,11 +75,12 @@ const BloodManagement = () => {
     setMessage(`Request for ${request.patient} cancelled.`)
   }
 
-  // Blood arrived: close the request and add the units to the stock
+  // Blood arrived: close the request
+  // CHANGED: no longer adds units to stock, because requests are still dummy data
+  // (adding to stock will come with the blood request API)
   const markReceived = (request: HospitalBloodRequest) => {
     setRequests((prev) => prev.map((item) => (item.id === request.id ? { ...item, status: "delivered" } : item)))
-    changeUnits(request.group, request.units)
-    setMessage(`${request.units} unit(s) of ${request.group} received and added to stock.`)
+    setMessage(`${request.units} unit(s) of ${request.group} marked as received.`)
   }
 
   return (

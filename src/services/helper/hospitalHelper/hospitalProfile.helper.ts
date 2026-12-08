@@ -1,6 +1,4 @@
-import { hospitalProfileExtras } from "../../../constants/hospitalConstants/hospitalProfile.constants"
-import type { HospitalProfileDetails, HospitalProfileFormValues } from "../../../types/type/hospitalType/HospitalProfile.type"
-import type { HospitalAccount } from "../../../types/type/hospitalType/HospitalVerification.type"
+import type { HospitalProfileDetails, HospitalProfileFormValues, HospitalProfilePayload } from "../../../types/type/hospitalType/HospitalProfile.type" // CHANGED
 
 // One item per line -> array
 export const splitLines = (text: string) =>
@@ -9,26 +7,7 @@ export const splitLines = (text: string) =>
     .map((line) => line.trim())
     .filter(Boolean)
 
-// Verification details + extra profile details
-export const buildHospitalProfile = (hospital: HospitalAccount): HospitalProfileDetails => {
-  const details = hospital.verification.details
-
-  return {
-    ...hospitalProfileExtras,
-    name: details.hospitalName,
-    hospitalType: details.hospitalType,
-    ownership: details.ownership,
-    establishedYear: Number(details.establishedYear) || 0,
-    totalBeds: Number(details.totalBeds) || 0,
-    registrationNo: details.registrationNo,
-    email: details.email,
-    phone: details.phone,
-    emergencyPhone: details.emergencyPhone,
-    address: details.address,
-    city: details.city,
-    pincode: details.pincode,
-  }
-}
+// CHANGED: buildHospitalProfile removed - profile comes from GET /hospital/profile
 
 export const toHospitalProfileForm = (profile: HospitalProfileDetails): HospitalProfileFormValues => ({
   tagline: profile.tagline,
@@ -51,8 +30,8 @@ export const toHospitalProfileForm = (profile: HospitalProfileDetails): Hospital
   accreditations: profile.accreditations.join("\n"),
 })
 
-export const fromHospitalProfileForm = (form: HospitalProfileFormValues, current: HospitalProfileDetails): HospitalProfileDetails => ({
-  ...current,
+// CHANGED: replaces fromHospitalProfileForm - form text -> PUT body for the API
+export const toHospitalProfilePayload = (form: HospitalProfileFormValues, emergency24x7: boolean): HospitalProfilePayload => ({
   tagline: form.tagline.trim(),
   hospitalType: form.hospitalType,
   ownership: form.ownership,
@@ -67,8 +46,16 @@ export const fromHospitalProfileForm = (form: HospitalProfileFormValues, current
   pincode: form.pincode.trim(),
   about: form.about.trim(),
   openingHours: form.openingHours.trim(),
+  emergency24x7,
   specialities: splitLines(form.specialities),
   facilities: splitLines(form.facilities),
   insurance: splitLines(form.insurance),
   accreditations: splitLines(form.accreditations),
 })
+
+// CHANGED: picked files -> FormData, key "photos" (same key as hospitalPhotosUpload)
+export const toHospitalPhotosFormData = (files: File[]) => {
+  const formData = new FormData()
+  files.forEach((file) => formData.append("photos", file))
+  return formData
+}

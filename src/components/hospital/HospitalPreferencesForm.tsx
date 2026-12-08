@@ -1,5 +1,4 @@
-import { useState } from "react"
-import type { ChangeEvent, FormEvent } from "react"
+import type { FormEvent } from "react"
 import HospitalFormField from "./HospitalFormField"
 import HospitalSwitch from "./HospitalSwitch"
 import { hospitalFieldClass } from "../../constants/hospitalConstants/hospitalDashboard.constants"
@@ -8,41 +7,48 @@ import {
   hospitalPreferenceToggles,
   hospitalSlotOptions,
 } from "../../constants/hospitalConstants/hospitalSettings.constants"
-import { validateHospitalPreferences } from "../../services/helper/hospitalHelper/hospitalSettings.helper"
-import type { HospitalPreferencesFormProps } from "../../types/interface/hospitalInterface/HospitalSettings.interface"
-import type { HospitalPreferences, HospitalPreferenceToggle } from "../../types/type/hospitalType/HospitalSettings.type"
+import { getChangedHospitalSettings, validateHospitalPreferences } from "../../services/helper/hospitalHelper/hospitalSettings.helper"
+import { useAppDispatch, useAppSelector } from "../../hooks/useRedux" // CHANGED
+import {
+  setHospitalPreference,
+  setHospitalSettingsError,
+  setHospitalSettingsMessage,
+  updateHospitalSettingsThunk,
+} from "../../store/slice/hospitalSettings.slice" // CHANGED
+import type { HospitalLanguage } from "../../types/type/hospitalType/HospitalSettings.type"
 
 const inputClass = `${hospitalFieldClass} w-full`
 
-const HospitalPreferencesForm = ({ preferences, onSave }: HospitalPreferencesFormProps) => {
-  const [form, setForm] = useState<HospitalPreferences>(preferences)
-  const [error, setError] = useState("")
-  const [saved, setSaved] = useState(false)
-
-  const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    setSaved(false)
-    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }))
-  }
-
-  const toggle = (name: HospitalPreferenceToggle) => {
-    setSaved(false)
-    setForm((prev) => ({ ...prev, [name]: !prev[name] }))
-  }
+// CHANGED: no props / useState - form values in Redux, sends only what changed (same as PatientPreferencesForm)
+const HospitalPreferencesForm = () => {
+  const dispatch = useAppDispatch()
+  const { settings, preferencesForm, isSettingsSaving } = useAppSelector((state) => state.hospitalSettings)
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    const problem = validateHospitalPreferences(form)
-    setError(problem)
-    if (problem) return
-    onSave(form)
-    setSaved(true)
+    if (!settings) return
+    const problem = validateHospitalPreferences(preferencesForm)
+    if (problem) {
+      dispatch(setHospitalSettingsError(problem))
+      return
+    }
+    const changed = getChangedHospitalSettings(preferencesForm, settings)
+    if (Object.keys(changed).length === 0) {
+      dispatch(setHospitalSettingsMessage("No changes to save."))
+      return
+    }
+    dispatch(updateHospitalSettingsThunk(changed))
   }
 
   return (
     <form onSubmit={handleSubmit} className="flex max-w-2xl flex-col gap-5">
       <div className="grid gap-4 sm:grid-cols-3">
         <HospitalFormField label="Slot length">
-          <select name="slotMinutes" value={form.slotMinutes} onChange={handleChange} className={inputClass}>
+          <select
+            value={preferencesForm.slotMinutes}
+            onChange={(e) => dispatch(setHospitalPreference({ slotMinutes: Number(e.target.value) }))} // CHANGED: number
+            className={inputClass}
+          >
             {hospitalSlotOptions.map((minutes) => (
               <option key={minutes} value={minutes}>
                 {minutes} minutes
@@ -51,10 +57,21 @@ const HospitalPreferencesForm = ({ preferences, onSave }: HospitalPreferencesFor
           </select>
         </HospitalFormField>
         <HospitalFormField label="Max appointments / day" required>
-          <input type="number" min={1} name="maxAppointmentsPerDay" value={form.maxAppointmentsPerDay} onChange={handleChange} className={inputClass} />
+          <input
+            type="number"
+            min={1}
+            max={1000}
+            value={preferencesForm.maxAppointmentsPerDay}
+            onChange={(e) => dispatch(setHospitalPreference({ maxAppointmentsPerDay: Number(e.target.value) }))} // CHANGED: number
+            className={inputClass}
+          />
         </HospitalFormField>
         <HospitalFormField label="Language">
-          <select name="language" value={form.language} onChange={handleChange} className={inputClass}>
+          <select
+            value={preferencesForm.language}
+            onChange={(e) => dispatch(setHospitalPreference({ language: e.target.value as HospitalLanguage }))}
+            className={inputClass}
+          >
             {hospitalLanguageOptions.map((language) => (
               <option key={language} value={language}>
                 {language}
@@ -71,19 +88,22 @@ const HospitalPreferencesForm = ({ preferences, onSave }: HospitalPreferencesFor
               <p className="text-sm font-semibold text-hospital-navy">{item.label}</p>
               <p className="text-xs text-hospital-muted">{item.hint}</p>
             </div>
-            <HospitalSwitch checked={form[item.name]} label={item.label} onChange={() => toggle(item.name)} />
+            <HospitalSwitch
+              checked={preferencesForm[item.name]}
+              label={item.label}
+              onChange={() => dispatch(setHospitalPreference({ [item.name]: !preferencesForm[item.name] }))}
+            />
           </li>
         ))}
       </ul>
 
-      {error && <p className="text-sm font-semibold text-red-600">{error}</p>}
-
-      <div className="flex items-center gap-3">
-        <button type="submit" className="w-fit rounded-md bg-hospital-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-hospital-primary-dark">
-          Save settings
-        </button>
-        {saved && <p className="text-sm font-semibold text-emerald-700">Saved.</p>}
-      </div>
+      <button
+        type="submit"
+        disabled={isSettingsSaving}
+        className="w-fit rounded-md bg-hospital-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-hospital-primary-dark disabled:opacity-60"
+      >
+        {isSettingsSaving ? "Saving..." : "Save settings"}
+      </button>
     </form>
   )
 }

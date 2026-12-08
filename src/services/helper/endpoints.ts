@@ -9,4 +9,72 @@ export const endpoints = {
     logout: "/auth/logout",
     refreshToken: "/auth/refresh-token",
   },
+  // CHANGED: admin has its own login API
+  admin: {
+    login: "/admin/auth/login",
+    verifications: "/admin/verifications", // CHANGED: GET list, PATCH /:userId/approve, PATCH /:userId/reject
+    hospitals: "/admin/hospitals", // CHANGED: GET list, PATCH /:id/status
+    doctors: "/admin/doctors", // CHANGED: GET list, GET /:userId, GET /:userId/chambers, GET /:userId/schedule, PATCH /:userId/active, DELETE /:userId
+  },
+  hospital: {
+    verification: "/hospital/verification", // GET, POST, PUT
+    branches: "/hospital/branches", // CHANGED: GET, POST, PUT /:id, PATCH /:id/status, DELETE /:id
+    departments: "/hospital/departments", // CHANGED: GET, POST, PUT /:id, PATCH /:id/status, DELETE /:id
+    beds: "/hospital/beds", // CHANGED: GET, POST, PUT /:id, PATCH /:id/occupied, DELETE /:id
+    ambulances: "/hospital/ambulances", // CHANGED: GET, POST, PUT /:id, PATCH /:id/dispatch, PATCH /:id/complete, PATCH /:id/status, DELETE /:id
+    emergency: "/hospital/emergency", // CHANGED: GET, POST, GET /:id, PUT /:id, PATCH /:id/assign, PATCH /:id/status, PATCH /branches/:id/er-status
+    bloodStock: "/hospital/blood-stock", // CHANGED: GET, PATCH (body: bloodGroup, action)
+    staff: "/hospital/staff", // CHANGED: GET, POST, GET /:id, PUT /:id, DELETE /:id
+    doctors: "/hospital/doctors", // CHANGED: GET, GET /verified, POST /:doctorId, DELETE /:doctorId
+    profile: "/hospital/profile", // CHANGED: GET, PUT
+    profilePhotos: "/hospital/profile/photos", // CHANGED: POST (key "photos"), DELETE /:photoId
+    settings: "/hospital/settings", // CHANGED: Settings - GET, PUT (send only changed fields)
+    settingsPassword: "/hospital/settings/password", // CHANGED: PUT
+    appointments: "/hospital/appointments", // CHANGED: GET ?date&doctorId&status (read-only)
+    reviews: "/hospital/reviews", // CHANGED: GET (approved only, read-only)
+    notifications: "/hospital/notifications", // CHANGED: GET ?unread, GET /unread-count, PATCH /:id/read, PATCH /read-all
+    emergencyRequests: "/hospital/emergency-requests", // CHANGED: GET ?status=active, PATCH /:id/status
+  },
+  // CHANGED: doctor application + profile API
+  doctor: {
+    verification: "/doctor/verification", // GET, POST, PUT
+    profile: "/doctor/profile", // CHANGED: GET, PUT
+    profilePhoto: "/doctor/profile/photo", // CHANGED: PUT (key "photo"), DELETE
+    settings: "/doctor/settings", // CHANGED: GET, PUT (send only changed fields)
+    settingsPassword: "/doctor/settings/password", // CHANGED: PUT
+    chambers: "/doctor/chambers", // CHANGED: chambers API - GET, POST, GET /hospitals, GET /:id, PUT /:id, PATCH /:id/availability, DELETE /:id
+    // CHANGED: schedule API - GET ?chamberId, GET /slots?chamberId&date, PUT /:chamberId,
+    // POST /leaves, DELETE /leaves/:id, POST /specials, DELETE /specials/:id
+    schedule: "/doctor/schedule",
+    appointments: "/doctor/appointments", // GET list, PATCH /:id/status
+    queue: "/doctor/queue", // CHANGED: GET, PATCH /:id/check-in, /:id/skip, /:id/done, /call-next/:chamberId
+    patients: "/doctor/patients", // CHANGED: GET list, GET /:patientId
+    consultations: "/doctor/consultations", // CHANGED: GET /today, GET /past, GET /:id, PATCH /:id/start, PATCH /:id/complete
+    prescriptions: "/doctor/prescriptions", // CHANGED: GET, GET /pending, POST, GET /:id, PUT /:id
+    followUps: "/doctor/follow-ups", // CHANGED: GET, PATCH /:id/remind, /:id/reschedule, /:id/done
+    notifications: "/doctor/notifications", // CHANGED: GET ?unread, GET /unread-count, PATCH /:id/read, PATCH /read-all
+  },
+  // CHANGED: patient profile API
+  patient: {
+    profile: "/patient/profile", // GET, POST, PUT, DELETE
+    profilePhoto: "/patient/profile/photo", // PUT (key "photo"), DELETE
+    doctors: "/patient/doctors", // CHANGED: Find Doctors - GET (search, filters, page), GET /filters, GET /:doctorId, GET /:doctorId/slots?chamberId&date
+    appointments: "/patient/appointments", // CHANGED: My Appointments - GET, PATCH /:id/cancel, PATCH /:id/reschedule
+    dashboard: "/patient/dashboard", // CHANGED: Dashboard - GET counts + next + recent 5
+    payments: "/patient/payments", // CHANGED: POST /create-order, /verify, /failed + GET (history), GET /:id/receipt
+    prescriptions: "/patient/prescriptions", // CHANGED: GET, GET /follow-ups, GET /:id
+    emergency: "/patient/emergency", // CHANGED: Emergency (read-only) - GET (search, city, acceptingOnly), GET /filters, GET /:hospitalId
+    hospitals: "/patient/hospitals", // CHANGED: Find Hospitals - GET (search, filters, page), GET /filters, GET /:hospitalId
+    medicalRecords: "/patient/medical-records", // CHANGED: Medical Records - GET ?type, POST (key "file"), GET /:id, PATCH /:id, DELETE /:id
+    reviews: "/patient/reviews", // CHANGED: Reviews - GET, POST, GET /eligible, DELETE /:id, GET /doctor/:doctorId
+    settings: "/patient/settings", // CHANGED: Settings - GET, PUT
+    settingsPassword: "/patient/settings/password", // CHANGED: PUT
+    notifications: "/patient/notifications", // CHANGED: GET ?unread, GET /unread-count, PATCH /:id/read, PATCH /read-all
+    favorites: "/patient/favorites", // CHANGED: Saved - GET ?type, POST, GET /ids, DELETE /:id
+    emergencyRequests: "/patient/emergency-requests", // CHANGED: GET, POST, PATCH /:id/cancel, PATCH /:id/location
+  },
+  // CHANGED: public driver link (no login)
+  track: {
+    trip: "/track", // GET /:token, PATCH /:token/location, PATCH /:token/picked-up
+  },
 }

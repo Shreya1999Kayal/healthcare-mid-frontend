@@ -39,9 +39,14 @@ const VerificationSummary = ({ verification, onEdit }: VerificationSummaryProps)
                 <FileText size={18} className="shrink-0 text-hospital-primary-dark" />
                 <div className="min-w-0">
                   <p className="text-sm font-semibold text-hospital-navy">{config.title}</p>
-                  <p className="truncate text-xs text-hospital-muted">
-                    {file.fileName ? `${file.fileName} · ${file.uploadedOn}` : "Not uploaded"}
-                  </p>
+                  {/* CHANGED: opens the PDF when uploaded */}
+                  {file.url ? (
+                    <a href={file.url} target="_blank" rel="noopener noreferrer" className="block truncate text-xs font-semibold text-hospital-primary-dark underline">
+                      {file.fileName} · {file.uploadedOn}
+                    </a>
+                  ) : (
+                    <p className="truncate text-xs text-hospital-muted">Not uploaded</p>
+                  )}
                 </div>
               </li>
             )

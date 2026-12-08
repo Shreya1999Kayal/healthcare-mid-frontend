@@ -1,19 +1,24 @@
 import {
   Bell,
+  Building2, // CHANGED: Find Hospitals icon
   CalendarCheck,
+  CalendarClock, // CHANGED: Follow-ups icon
   Droplet,
   FileText,
   Heart,
   LayoutDashboard,
   MessageSquare,
   Pill,
+  Receipt, // CHANGED: Payments icon
   Settings,
+  Siren, // CHANGED: Emergency icon
+  Stethoscope, // CHANGED: Find Doctors icon
   UserRound,
 } from "lucide-react"
 import type {
   PatientAccount,
-  PatientNavLink,
-  PatientNotification,
+  PatientDashboardStats, // CHANGED
+  PatientNavLink, // CHANGED: PatientNotification removed (mock list deleted)
   PatientNotificationSettings,
   PatientPasswordValues,
 } from "../../types/type/patientType/PatientDashboard.type"
@@ -44,9 +49,14 @@ export const patientDangerButtonClass =
 export const patientNavLinks: PatientNavLink[] = [
   { label: "Dashboard", section: "dashboard", icon: LayoutDashboard },
   { label: "Profile", section: "profile", icon: UserRound },
+  { label: "Find doctors", section: "findDoctors", icon: Stethoscope }, // CHANGED: new sidebar section
+  { label: "Find hospitals", section: "findHospitals", icon: Building2 }, // CHANGED: new sidebar section
   { label: "Appointments", section: "appointments", icon: CalendarCheck },
+  { label: "Payments", section: "payments", icon: Receipt }, // CHANGED: new sidebar section
   { label: "Medical records", section: "records", icon: FileText },
   { label: "Prescriptions", section: "prescriptions", icon: Pill },
+  { label: "Follow-ups", section: "followUps", icon: CalendarClock }, // CHANGED: new sidebar section
+  { label: "Emergency", section: "emergency", icon: Siren }, // CHANGED: new sidebar section (read-only)
   { label: "Blood requests", section: "bloodRequests", icon: Droplet },
   { label: "Saved", section: "favorites", icon: Heart },
   { label: "Feedback and reviews", section: "reviews", icon: MessageSquare },
@@ -88,12 +98,7 @@ export const patientAccounts: PatientAccount[] = [
   },
 ]
 
-export const patientNotifications: PatientNotification[] = [
-  { id: "pn1", type: "appointment", message: "Dr. Kathryn Murphy confirmed your appointment on 28 Nov at 10:30 AM", time: "10 min ago", unread: true, link: "appointments" },
-  { id: "pn2", type: "blood", message: "Red Drop Blood Bank accepted your A+ blood request", time: "1 hour ago", unread: true, link: "bloodRequests" },
-  { id: "pn3", type: "prescription", message: "Dr. Robert Fox added a prescription for your visit", time: "Yesterday", unread: false, link: "prescriptions" },
-  { id: "pn4", type: "review", message: "Your review of Dr. Leslie Alexander is now published", time: "3 days ago", unread: false, link: "reviews" },
-]
+// CHANGED: patientNotifications mock deleted (Notifications come from the API now)
 
 export const defaultNotificationSettings: PatientNotificationSettings = {
   appointments: true,
@@ -112,3 +117,11 @@ export const patientNotificationSettingLabels: { key: keyof PatientNotificationS
 ]
 
 export const emptyPasswordValues: PatientPasswordValues = { current: "", next: "", confirm: "" }
+
+// CHANGED: new, all 0 before the API answers
+export const emptyPatientDashboardStats: PatientDashboardStats = {
+  total: 0,
+  upcoming: 0,
+  completed: 0,
+  cancelled: 0,
+}

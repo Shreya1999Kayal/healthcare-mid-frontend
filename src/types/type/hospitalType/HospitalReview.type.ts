@@ -13,3 +13,20 @@ export type HospitalReview = {
   date: string // yyyy-mm-dd
   status: HospitalReviewStatus
 }
+
+// CHANGED: same shape as backend hospitalReviewController
+export type HospitalApiReview = {
+  _id: string
+  patientName: string
+  doctorName: string // doctor seen at that visit
+  rating: number
+  comment: string
+  createdAt: string
+}
+
+// CHANGED: starCounts keys are "1" to "5"
+export type HospitalReviewSummary = {
+  averageRating: number
+  totalReviews: number
+  starCounts: Record<string, number>
+}

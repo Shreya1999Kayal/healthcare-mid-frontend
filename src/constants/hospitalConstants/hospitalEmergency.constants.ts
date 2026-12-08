@@ -1,15 +1,14 @@
-import { hospitalDoctors } from "./hospitalDoctor.constants"
 import type { HospitalStatusStyle } from "../../types/type/hospitalType/HospitalDashboard.type"
 import type {
   ArrivalMode,
   EmergencyAction,
-  EmergencyCase,
   EmergencyCaseFormValues,
   EmergencyCaseType,
   EmergencyFilter,
   EmergencyPriority,
   EmergencyStatus,
 } from "../../types/type/hospitalType/HospitalEmergency.type"
+// CHANGED: hospitalDoctors import removed (doctor options moved to the helper)
 
 export const priorityStyles: Record<EmergencyPriority, HospitalStatusStyle> = {
   critical: { label: "Critical", className: "bg-red-50 text-red-600" },
@@ -55,11 +54,7 @@ export const emergencyStatusStyles: Record<EmergencyStatus, HospitalStatusStyle>
 export const emergencyActions: Record<EmergencyStatus, EmergencyAction[]> = {
   incoming: [{ label: "Mark arrived", next: "arrived" }],
   arrived: [{ label: "Start treatment", next: "in-treatment" }],
-  "in-treatment": [
-    { label: "Admit", next: "admitted" },
-    { label: "Discharge", next: "discharged" },
-    { label: "Transfer", next: "transferred" },
-  ],
+  "in-treatment": [], // CHANGED: Admit / Discharge / Transfer are in the close box on the card (they need a ward or hospital name)
   admitted: [],
   discharged: [],
   transferred: [],
@@ -73,47 +68,14 @@ export const emergencyFilters: { value: EmergencyFilter; label: string }[] = [
   { value: "all", label: "All" },
 ]
 
-export const emergencyGenderOptions = ["Male", "Female", "Other", "Not known"]
+// CHANGED: value of the branch pill that shows every branch
+export const ALL_BRANCHES = "all"
 
-// Doctors who can be assigned (available ones from the Doctors section)
-export const emergencyDoctorOptions = hospitalDoctors
-  .filter((doctor) => doctor.availability === "available")
-  .map((doctor) => doctor.name)
+export const emergencyGenderOptions = ["Male", "Female", "Other", "Not known"]
 
 export const emptyEmergencyForm: EmergencyCaseFormValues = {
   patient: "", age: "", gender: "Not known", caseType: "", priority: "", complaint: "", arrivalMode: "", ambulanceNo: "",
+  branchId: "", departmentId: "", ambulanceId: "", pickup: "", // CHANGED: new fields
 }
 
-// Placeholder data, replace with real data from the API later
-export const hospitalEmergencyCases: EmergencyCase[] = [
-  {
-    id: "em1", patient: "Arjun Paul", age: 60, gender: "Male", caseType: "accident", priority: "critical",
-    complaint: "Road accident, head injury, unconscious", arrivalMode: "ambulance", ambulanceNo: "WB 06 CD 5678",
-    reportedAt: "10:40 pm", assignedDoctor: "", status: "incoming",
-  },
-  {
-    id: "em2", patient: "Sumita Ghosh", age: 58, gender: "Female", caseType: "cardiac", priority: "critical",
-    complaint: "Severe chest pain, sweating", arrivalMode: "walk-in", ambulanceNo: "",
-    reportedAt: "10:15 pm", assignedDoctor: "Dr. Amit Roy", status: "in-treatment",
-  },
-  {
-    id: "em3", patient: "Unknown", gender: "Male", caseType: "breathing", priority: "serious",
-    complaint: "Breathing trouble, found on the street", arrivalMode: "ambulance", ambulanceNo: "WB 02 AB 1234",
-    reportedAt: "9:50 pm", assignedDoctor: "", status: "arrived",
-  },
-  {
-    id: "em4", patient: "Ritu Sharma", age: 9, gender: "Female", caseType: "burns", priority: "serious",
-    complaint: "Hot water burn on the arm", arrivalMode: "walk-in", ambulanceNo: "",
-    reportedAt: "9:20 pm", assignedDoctor: "Dr. Leslie Alexander", status: "in-treatment",
-  },
-  {
-    id: "em5", patient: "Manoj Saha", age: 35, gender: "Male", caseType: "accident", priority: "stable",
-    complaint: "Fell from bike, wrist pain", arrivalMode: "walk-in", ambulanceNo: "",
-    reportedAt: "8:30 pm", assignedDoctor: "Dr. Rakesh Jain", status: "discharged",
-  },
-  {
-    id: "em6", patient: "Gopal Nandi", age: 71, gender: "Male", caseType: "stroke", priority: "critical",
-    complaint: "Weakness on the left side, slurred speech", arrivalMode: "referral", ambulanceNo: "",
-    reportedAt: "7:45 pm", assignedDoctor: "Dr. Leslie Alexander", status: "admitted",
-  },
-]
+// CHANGED: mock hospitalEmergencyCases and emergencyDoctorOptions deleted (cases come from the API now)

@@ -12,13 +12,14 @@ import BloodNotifications from "../pages/bloodDonation/bloodBank/BloodNotificati
 import BloodSettings from "../pages/bloodDonation/bloodBank/BloodSettings"
 import CampDonationCamps from "../pages/bloodDonation/bloodCamp/CampDonationCamps"
 import CampDonors from "../pages/bloodDonation/bloodCamp/CampDonors"
+import RoleProtect from "../components/auth/RoleProtect"
 
 
 // Every section ends with the blood bank id: /bloodDonationDashboard/<section>/:id
 // /bloodDonationDashboard alone shows a list of the sample blood banks (see BloodBankLayout)
 export const bloodRoutes: RouteObject = {
   path: BLOOD_BANK_BASE_PATH,
-  element: <BloodBankLayout />,
+  element: (<RoleProtect roles={["bloodBank"]}><BloodBankLayout /></RoleProtect>), 
   children: [
     { path: "dashboard/:id", element: <BloodBankDashboard /> },
     { path: "verification/:id", element: <BloodBankVerification /> },

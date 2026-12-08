@@ -15,7 +15,7 @@ import {
   Users,
 } from "lucide-react"
 
-import type { AppointmentStatus, DashboardChamber, DoctorAppointment, DoctorNavLink, DoctorNotification, DoctorSelf, StatusStyle, WeeklyPoint } from "../../types/type/doctorType/DoctorDashboard.type"
+import type { AppointmentStatus, DashboardChamber, DoctorAppointment, DoctorNavLink, DoctorSelf, StatusStyle, WeeklyPoint } from "../../types/type/doctorType/DoctorDashboard.type" // CHANGED: DoctorNotification removed (mock array deleted)
 
 // Start of every doctor dashboard URL
 export const DOCTOR_BASE_PATH = "/doctorDashboard"
@@ -103,14 +103,7 @@ export const weeklyAppointments: WeeklyPoint[] = [
   { day: "Sun", appointments: 4 },
 ]
 
-export const doctorNotifications: DoctorNotification[] = [
-  { id: "n1", type: "appointment", message: "New appointment request from Arjun Paul", time: "5 min ago", unread: true, link: "appointments" },
-  { id: "n2", type: "check-in", message: "Priya Das has checked in at Seva City Hospital", time: "12 min ago", unread: true, link: "queue" },
-  { id: "n3", type: "cancellation", message: "Rohit Das cancelled the 7:30 PM visit", time: "1 hour ago", unread: true, link: "appointments" },
-  { id: "n4", type: "reschedule", message: "Kabir Sinha asked to reschedule the 22 Nov visit", time: "3 hours ago", unread: true, link: "appointments" },
-  { id: "n5", type: "reminder", message: "Follow-up due today: Imran Khan", time: "Yesterday", unread: false, link: "follow-ups" },
-  { id: "n6", type: "appointment", message: "Tania Dey booked an online visit for 24 Nov", time: "2 days ago", unread: false, link: "appointments" },
-]
+
 
 // Badge text and colours for the 10 appointment statuses
 export const appointmentStatusStyles: Record<AppointmentStatus, StatusStyle> = {

@@ -9,11 +9,12 @@ const HospitalReviewCard = ({ review }: HospitalReviewCardProps) => {
   return (
     <article className={`${hospitalCardClass} flex flex-col gap-3`}>
       <div className="flex items-center gap-3">
-        <HospitalAvatar name={review.patient} />
+        <HospitalAvatar name={review.patientName} /> {/* CHANGED */}
         <div>
-          <p className="text-sm font-semibold text-hospital-navy">{review.patient}</p>
+          <p className="text-sm font-semibold text-hospital-navy">{review.patientName}</p>
+          {/* CHANGED: doctor seen + date (API gives full ISO date) */}
           <p className="text-xs text-hospital-muted">
-            {review.department} · {formatIsoDate(review.date)}
+            {review.doctorName ? `Visited ${review.doctorName}` : "Visit"} · {formatIsoDate(review.createdAt.slice(0, 10))}
           </p>
         </div>
         <span className="ml-auto">

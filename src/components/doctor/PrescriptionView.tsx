@@ -1,12 +1,12 @@
 import { useEffect } from "react"
 import { Printer, X } from "lucide-react"
-import { doctorProfile } from "../../constants/doctorConstants/doctorDashboard.constants"
-import { getChamberName } from "../../services/helper/doctorHelper/doctorDashboard.helper"
+import { formatIsoDate } from "../../services/helper/doctorHelper/doctorDashboard.helper"
 import type { PrescriptionViewProps } from "../../types/interface/doctorInterface/DoctorPrescriptions.interface"
 
-const columns = ["#", "Medicine", "Dosage", "Frequency", "Duration", "Instructions"]
+const columns = ["#", "Medicine", "Dose", "Timing", "Days"]
 
-const PrescriptionView = ({ prescription, chambers, onClose }: PrescriptionViewProps) => {
+// CHANGED: doctor, patient, chamber from the API (mock doctorProfile removed)
+const PrescriptionView = ({ prescription, onClose }: PrescriptionViewProps) => {
   // Close on Escape
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -16,13 +16,16 @@ const PrescriptionView = ({ prescription, chambers, onClose }: PrescriptionViewP
     return () => window.removeEventListener("keydown", onKeyDown)
   }, [onClose])
 
+  const doctorName = prescription.doctor?.name || ""
+  const patientName = prescription.patient?.name || "Patient"
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-center justify-center bg-doctor-navy/50 p-4"
       onClick={onClose}
       role="dialog"
       aria-modal="true"
-      aria-label={`Prescription for ${prescription.patient}`}
+      aria-label={`Prescription for ${patientName}`}
     >
       <div className="max-h-[90vh] w-full max-w-3xl overflow-y-auto rounded-2xl bg-white shadow-xl" onClick={(event) => event.stopPropagation()}>
         <div className="flex justify-end gap-2 border-b border-doctor-border p-3">
@@ -42,26 +45,26 @@ const PrescriptionView = ({ prescription, chambers, onClose }: PrescriptionViewP
         <div className="print-area bg-white p-8 text-doctor-navy">
           <div className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-doctor-primary pb-4">
             <div>
-              <p className="text-2xl font-extrabold">{doctorProfile.name}</p>
-              <p className="text-sm text-doctor-muted">{doctorProfile.speciality}</p>
-              <p className="text-xs text-doctor-muted">Reg. no. {doctorProfile.registrationNo}</p>
+              <p className="text-2xl font-extrabold">Dr. {doctorName}</p>
+              <p className="text-sm text-doctor-muted">
+                {prescription.doctor?.specialisation}
+                {prescription.doctor?.qualification ? ` · ${prescription.doctor.qualification}` : ""}
+              </p>
+              {prescription.doctor?.registrationNo && (
+                <p className="text-xs text-doctor-muted">Reg. no. {prescription.doctor.registrationNo}</p>
+              )}
             </div>
             <div className="text-right text-sm">
-              <p className="font-semibold">{getChamberName(chambers, prescription.chamberId)}</p>
-              <p className="text-doctor-muted">{prescription.date}</p>
+              <p className="font-semibold">{prescription.chamber?.name}</p>
+              <p className="text-doctor-muted">{prescription.chamber?.address}</p>
+              <p className="text-doctor-muted">{prescription.visitDate ? formatIsoDate(prescription.visitDate) : ""}</p>
             </div>
           </div>
 
-          <div className="mt-4 grid gap-2 text-sm sm:grid-cols-3">
+          <div className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
             <p>
               <span className="text-doctor-muted">Patient: </span>
-              <span className="font-semibold">{prescription.patient}</span>
-            </p>
-            <p>
-              <span className="text-doctor-muted">Age / Gender: </span>
-              <span className="font-semibold">
-                {prescription.age} yrs / {prescription.gender}
-              </span>
+              <span className="font-semibold">{patientName}</span>
             </p>
             <p>
               <span className="text-doctor-muted">Diagnosis: </span>
@@ -82,13 +85,12 @@ const PrescriptionView = ({ prescription, chambers, onClose }: PrescriptionViewP
             </thead>
             <tbody>
               {prescription.medicines.map((medicine, index) => (
-                <tr key={medicine.id} className="border-t border-doctor-border">
+                <tr key={index} className="border-t border-doctor-border">
                   <td className="px-3 py-2">{index + 1}</td>
                   <td className="px-3 py-2 font-semibold">{medicine.name}</td>
-                  <td className="px-3 py-2">{medicine.dosage}</td>
-                  <td className="px-3 py-2">{medicine.frequency}</td>
-                  <td className="px-3 py-2">{medicine.duration}</td>
-                  <td className="px-3 py-2">{medicine.instructions || "—"}</td>
+                  <td className="px-3 py-2">{medicine.dose}</td>
+                  <td className="px-3 py-2">{medicine.timing}</td>
+                  <td className="px-3 py-2">{medicine.days}</td>
                 </tr>
               ))}
             </tbody>
@@ -101,8 +103,15 @@ const PrescriptionView = ({ prescription, chambers, onClose }: PrescriptionViewP
             </div>
           )}
 
+          {prescription.followUpDate && (
+            <p className="mt-4 text-sm">
+              <span className="text-doctor-muted">Follow-up: </span>
+              <span className="font-semibold">{formatIsoDate(prescription.followUpDate)}</span>
+            </p>
+          )}
+
           <div className="mt-12 flex justify-end">
-            <div className="w-48 border-t border-doctor-navy pt-1 text-center text-xs">{doctorProfile.name}</div>
+            <div className="w-48 border-t border-doctor-navy pt-1 text-center text-xs">Dr. {doctorName}</div>
           </div>
         </div>
       </div>

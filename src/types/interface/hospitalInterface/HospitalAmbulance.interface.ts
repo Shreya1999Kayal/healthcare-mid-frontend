@@ -1,8 +1,8 @@
-import type { AmbulanceFormValues, AmbulanceTrip, AmbulanceVehicle } from "../../type/hospitalType/HospitalAmbulance.type"
+import type { AmbulanceFormValues, AmbulanceTripValues, AmbulanceVehicle } from "../../type/hospitalType/HospitalAmbulance.type" // CHANGED
 
 export interface AmbulanceCardProps {
   ambulance: AmbulanceVehicle
-  onDispatch: (ambulanceId: string, trip: AmbulanceTrip) => void
+  onDispatch: (ambulanceId: string, trip: AmbulanceTripValues) => void // CHANGED: no startedAt, backend sets it
   onCompleteTrip: (ambulanceId: string) => void
   onToggleMaintenance: (ambulanceId: string) => void
   onEdit: (ambulance: AmbulanceVehicle) => void

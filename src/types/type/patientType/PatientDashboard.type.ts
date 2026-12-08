@@ -1,4 +1,5 @@
 import type { LucideIcon } from "lucide-react"
+import type { PatientAppointment } from "./PatientCare.type" // CHANGED: dashboard reuses the appointment shape
 
 export type PatientNavLink = {
   label: string
@@ -32,16 +33,20 @@ export type PatientAccount = {
   profile: PatientProfileValues
 }
 
-export type PatientNotificationType = "appointment" | "blood" | "prescription" | "review" | "system"
+// CHANGED: same values as backend NOTIFICATION_TYPES
+export type PatientNotificationType = "appointment" | "payment" | "prescription" | "followUp" | "review"
 
+// CHANGED: API shape (time / unread replaced by createdAt / isRead)
 export type PatientNotification = {
   id: string
   type: PatientNotificationType
   message: string
-  time: string
-  unread: boolean
   link: string // section that opens when clicked, e.g. "appointments"
+  isRead: boolean
+  createdAt: string
 }
+
+export type PatientNotificationFilter = "all" | "unread" // CHANGED: tab on the page
 
 export type PatientNotificationSettings = {
   appointments: boolean
@@ -58,3 +63,18 @@ export type PatientPasswordValues = {
 }
 
 export type PatientPasswordErrors = Partial<Record<keyof PatientPasswordValues, string>>
+
+// CHANGED: new, same shape as backend data.stats
+export type PatientDashboardStats = {
+  total: number
+  upcoming: number // pending + confirmed, today onwards
+  completed: number
+  cancelled: number
+}
+
+// CHANGED: new, same shape as backend data
+export type PatientDashboardData = {
+  stats: PatientDashboardStats
+  nextAppointment: PatientAppointment | null
+  recentAppointments: PatientAppointment[]
+}

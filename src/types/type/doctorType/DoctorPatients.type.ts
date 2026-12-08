@@ -35,3 +35,59 @@ export type DoctorPatient = {
   prescriptions: PatientPrescription[]
   documents: PatientDocument[]
 }
+
+// ================= CHANGED: real data from /doctor/patients =================
+export type PatientChamber = {
+  id: string
+  name: string
+}
+
+export type DoctorPatientProfile = {
+  id: string
+  name: string
+  email: string
+  phone: string
+  age: number | null // null = patient hasn't filled the profile yet
+  gender: string // "Male" | "Female" | "Other" | ""
+  bloodGroup: string
+}
+
+export type DoctorPatientRow = DoctorPatientProfile & {
+  chambers: PatientChamber[]
+  lastVisit: string // "2026-11-19" or ""
+  nextVisit: string
+  appointmentsCount: number
+}
+
+export type PatientVisitData = {
+  id: string
+  date: string
+  time: string
+  chamberName: string
+  reason: string
+  diagnosis: string
+}
+
+export type PatientPrescriptionData = {
+  id: string
+  visitDate: string
+  diagnosis: string
+  medicines: { name: string; dose: string; timing: string; days: number }[]
+  followUpDate: string
+}
+
+export type PatientDocumentData = {
+  id: string
+  title: string
+  recordType: string
+  recordDate: string
+  file: { fileName: string; url: string; fileType: string; isPdf: boolean }
+}
+
+export type DoctorPatientDetail = {
+  patient: DoctorPatientProfile & { appointmentsCount: number; upcomingCount: number }
+  visits: PatientVisitData[]
+  prescriptions: PatientPrescriptionData[]
+  documents: PatientDocumentData[]
+  shareRecords: boolean
+}

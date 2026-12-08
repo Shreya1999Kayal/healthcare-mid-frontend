@@ -3,12 +3,10 @@ import type { AppointmentStatus, DashboardChamber, DoctorAppointment, DoctorNoti
 import type { ApplicationDocuments, ApplicationFormValues, DoctorAccount } from "../../type/doctorType/DoctorApplication.type"
 
 export interface DoctorOutletContext {
-  doctor: DoctorAccount // current doctor (from :id) with the live application
+  doctor: DoctorAccount // CHANGED: logged in doctor with the application from the API
   chamberId: string
-  notifications: DoctorNotification[]
-  onMarkRead: (notificationId: string) => void
-  onMarkAllRead: () => void
-  onSubmitApplication: (details: ApplicationFormValues, documents: ApplicationDocuments) => void
+  // CHANGED: notifications, onMarkRead, onMarkAllRead removed (Redux doctorNotification slice now)
+  onSubmitApplication: (details: ApplicationFormValues, documents: ApplicationDocuments) => Promise<boolean> // CHANGED: true when saved
 }
 
 export interface DoctorAvatarProps {
@@ -69,3 +67,4 @@ export interface WeeklyChartProps {
 export interface RecentNotificationsProps {
   notifications: DoctorNotification[]
 }
+

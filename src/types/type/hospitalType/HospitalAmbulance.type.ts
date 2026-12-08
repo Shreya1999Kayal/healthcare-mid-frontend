@@ -8,7 +8,7 @@ export type AmbulanceType = "bls" | "als" | "patient-transport" | "neonatal"
 export type AmbulanceTrip = {
   patient: string
   pickup: string
-  startedAt: string // e.g. "10:45 pm"
+  startedAt: string // CHANGED: ISO date from the backend (was "10:45 pm")
 }
 
 export type AmbulanceVehicle = {
@@ -46,3 +46,25 @@ export type AmbulanceField = {
 }
 
 export type TripFormErrors = Partial<Record<"patient" | "pickup", string>>
+
+// CHANGED: what the dispatch form sends (backend sets startedAt)
+export type AmbulanceTripValues = Omit<AmbulanceTrip, "startedAt">
+
+// CHANGED: body sent to the backend for add / edit
+export type AmbulancePayload = Omit<AmbulanceVehicle, "id" | "status" | "trip">
+
+// CHANGED: thunk inputs (same idea as Ward)
+export type AmbulanceSaveRequest = {
+  id?: string // empty = add, filled = edit
+  values: AmbulanceFormValues
+}
+
+export type AmbulanceDispatchRequest = {
+  id: string
+  trip: AmbulanceTripValues
+}
+
+export type AmbulanceStatusRequest = {
+  id: string
+  status: Exclude<AmbulanceStatus, "on-duty"> // "available" | "maintenance"
+}

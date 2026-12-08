@@ -16,6 +16,15 @@ export type BloodStockItem = {
   units: number
 }
 
+// CHANGED: + button = increase, - button = decrease
+export type BloodStockAction = "increase" | "decrease"
+
+// CHANGED: body for PATCH /hospital/blood-stock
+export type BloodStockChangeRequest = {
+  bloodGroup: BloodGroup
+  action: BloodStockAction
+}
+
 export type HospitalBloodRequest = {
   id: string
   patient: string

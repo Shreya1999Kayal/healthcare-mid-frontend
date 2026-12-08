@@ -41,3 +41,39 @@ export type BookingFormValues = {
 export type BookingFieldName = keyof BookingFormValues
 
 export type BookingFormErrors = Partial<Record<BookingFieldName, string>>
+
+// CHANGED: doctor shape for the Appointments mock list (moved here from HospitalDoctor.type, which now holds the API doctor)
+export type AppointmentDoctor = {
+  id: string
+  name: string
+  doctorCode: string
+  speciality: string
+  department: string
+  qualification: string
+  experience: number
+  phone: string
+  fee: number
+  timings: string
+  availability: "available" | "on-leave" | "off-duty"
+}
+
+// CHANGED: API booking (same shape as toAppointmentData in the backend)
+export type HospitalApiStatus = "pending" | "confirmed" | "completed" | "cancelled"
+
+export type HospitalPaymentStatus = "unpaid" | "paid" | "refunded"
+
+export type HospitalApiAppointment = {
+  id: string
+  date: string // yyyy-mm-dd
+  time: string // "9:30 AM"
+  reason: string
+  fee: number
+  paymentStatus: HospitalPaymentStatus
+  status: HospitalApiStatus
+  cancelReason: string
+  cancelledBy: string
+  chamber: { id: string; name: string; address: string; room: string } | null
+  doctor: { id: string; name: string; specialisation: string; photo: string } | null
+  patient: { id: string; name: string; email: string } | null
+  createdAt: string
+}

@@ -6,7 +6,9 @@ import {
   logoutFns,
   registerFns,
   resetPasswordFns,
+  resendOtpFns,
   verifyEmailFns,
+  adminLoginFns,
 } from "../../services/api/api-function/auth.function"
 import type { AuthState, LoginResponse } from "../../types/interface/auth.interface"
 import type { SignupPayload } from "../../types/interface/signup.interface"
@@ -66,6 +68,23 @@ export const loginUseThunk = createAsyncThunk<
 
   const response = await loginFns(payload)
   console.log("Response in loginThunk in auth slice - ", response)
+
+  if (response.success) {
+    return response
+  } else {
+    return rejectWithValue(response)
+  }
+})
+
+// CHANGED: admin login (separate page, no dialog; the backend does the 3-attempt lock)
+export const adminLoginUseThunk = createAsyncThunk<
+  LoginResponse,
+  LoginPayload,
+  { rejectValue: { message: string; attemptsLeft?: number } }
+>("auth/adminLogin", async (payload, { rejectWithValue }) => {
+  // not using try catch here, errors are already handled in auth.function.ts
+  const response = await adminLoginFns(payload)
+  console.log("Response in adminLoginThunk in auth slice - ", response)
 
   if (response.success) {
     return response
@@ -136,20 +155,50 @@ export const verifyEmailUseThuk = createAsyncThunk(
   },
 )
 
+
+export const resendOtpUseThunk = createAsyncThunk(
+  "auth/resendOtp",
+  async (payload: string | undefined, { rejectWithValue }) => {
+    if (!payload) {
+      return rejectWithValue({ message: "Email not found, please register again" })
+    }
+    const response = await resendOtpFns(payload)
+    console.log("Response in resendOtpUseThunk in auth slice - ", response)
+
+    if (response.success) {
+      return response
+    } else {
+      return rejectWithValue(response)
+    }
+  },
+)
+
 const authSlice = createSlice({
   name: "auth",
   initialState,
   reducers: {
     handleAuthOpenDialog: (state) => {
       state.authDialog = true
+      state.authMode = "Login"
+      state.isError = null 
     },
     handleAuthCloseDialog: (state) => {
       state.authDialog = false
       state.isError = null
+      state.authMode = "Login" 
     },
     handleAuthModeChange: (state, action: PayloadAction<AuthMode>) => {
       state.authMode = action.payload
       state.isError = null // old error should not show on the next form
+    },
+    // CHANGED: logout on this device only, without the API
+    // (used after password change, the server already removed the tokens)
+    clearAuthState: (state) => {
+      state.isAuthenticate = false
+      state.user = null
+      state.role = null
+      state.isError = null
+      state.authDialog = false
     },
   },
   extraReducers: (builder) => {
@@ -170,6 +219,20 @@ const authSlice = createSlice({
         state.isError = (action.payload as { message?: string })?.message ?? null
       })
 
+      //  resend otp (pending, fulfilled, rejected)
+      .addCase(resendOtpUseThunk.pending, (state) => {
+        state.isLoading = true
+        state.isError = null
+      })
+      .addCase(resendOtpUseThunk.fulfilled, (state) => {
+        state.isLoading = false
+        state.isError = null
+      })
+      .addCase(resendOtpUseThunk.rejected, (state, action) => {
+        state.isLoading = false
+        state.isError = (action.payload as { message?: string })?.message ?? null
+      })
+
       // verify email
       .addCase(verifyEmailUseThuk.pending, (state) => {
         state.isLoading = true
@@ -183,7 +246,11 @@ const authSlice = createSlice({
       })
       .addCase(verifyEmailUseThuk.rejected, (state, action) => {
         state.isLoading = false
-        state.isError = (action.payload as { message?: string })?.message ?? null
+        // CHANGED: backend sends attemptsLeft on a wrong OTP, add it to the message
+        const payload = action.payload as { message?: string; attemptsLeft?: number }
+        state.isError = payload?.attemptsLeft
+          ? `${payload.message} ${payload.attemptsLeft} attempt(s) left.`
+          : payload?.message ?? null
       })
 
       // login
@@ -217,9 +284,30 @@ const authSlice = createSlice({
         state.loginAttempts += 1
         if (state.loginAttempts >= MAX_LOGIN_ATTEMPTS) {
           state.loginLockUntil = Date.now() + LOGIN_LOCK_TIME
-          state.isError = "Too many failed attempts. Try again in 5 minutes"
+          state.isError = "Too many failed attempts. Try again in 2 minutes"
         }
         saveLoginLock(state.loginAttempts, state.loginLockUntil)
+      })
+
+       // admin login
+      .addCase(adminLoginUseThunk.pending, (state) => {
+        state.isLoading = true
+        state.isError = null
+      })
+      .addCase(adminLoginUseThunk.fulfilled, (state, action) => {
+        state.isLoading = false
+        state.isError = null
+        state.isAuthenticate = true
+        state.user = action.payload?.user ?? null
+        state.role = action.payload?.user?.role ?? null
+      })
+      .addCase(adminLoginUseThunk.rejected, (state, action) => {
+        state.isLoading = false
+        // backend sends attemptsLeft on a wrong password
+        const payload = action.payload
+        state.isError = payload?.attemptsLeft
+          ? `${payload.message} ${payload.attemptsLeft} attempt(s) left.`
+          : payload?.message ?? "Admin login failed"
       })
 
       // forgot password
@@ -251,7 +339,11 @@ const authSlice = createSlice({
       })
       .addCase(resetPasswordUseThuk.rejected, (state, action) => {
         state.isLoading = false
-        state.isError = (action.payload as { message?: string })?.message ?? null
+        // CHANGED: backend sends attemptsLeft on a wrong OTP, add it to the message
+        const payload = action.payload as { message?: string; attemptsLeft?: number }
+        state.isError = payload?.attemptsLeft
+          ? `${payload.message} ${payload.attemptsLeft} attempt(s) left.`
+          : payload?.message ?? null
       })
 
       // logout (user stays logged in if the server call fails)
@@ -274,6 +366,6 @@ const authSlice = createSlice({
   },
 })
 
-export const { handleAuthOpenDialog, handleAuthCloseDialog, handleAuthModeChange } = authSlice.actions
+export const { handleAuthOpenDialog, handleAuthCloseDialog, handleAuthModeChange, clearAuthState } = authSlice.actions // CHANGED: added clearAuthState
 
 export default authSlice.reducer

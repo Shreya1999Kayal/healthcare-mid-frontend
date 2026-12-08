@@ -1,33 +1,18 @@
-import { useState } from "react"
-import type { ChangeEvent, FormEvent } from "react"
+// CHANGED: no useState, form comes from Redux through props
+import type { FormEvent } from "react"
 import { CalendarCog, Trash2 } from "lucide-react"
 import DoctorFormField from "./DoctorFormField"
-import { DOCTOR_TODAY, doctorCardClass, doctorFieldClass } from "../../constants/doctorConstants/doctorDashboard.constants"
-import { initialSpecialForm } from "../../constants/doctorConstants/doctorSchedule.constants"
+import { doctorCardClass, doctorFieldClass } from "../../constants/doctorConstants/doctorDashboard.constants"
 import { formatIsoDate } from "../../services/helper/doctorHelper/doctorDashboard.helper"
-import { formatTimeRange, toMinutes } from "../../services/helper/doctorHelper/doctorSchedule.helper"
+import { formatTimeRange, getTodayIso } from "../../services/helper/doctorHelper/doctorSchedule.helper"
 import type { SpecialScheduleManagerProps } from "../../types/interface/doctorInterface/DoctorSchedule.interface"
-import type { SpecialFormValues } from "../../types/type/doctorType/DoctorSchedule.type"
 
 const inputClass = `${doctorFieldClass} w-full`
 
-const SpecialScheduleManager = ({ specials, onAdd, onRemove }: SpecialScheduleManagerProps) => {
-  const [form, setForm] = useState<SpecialFormValues>(initialSpecialForm)
-  const [error, setError] = useState("")
-
-  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
-    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }))
-  }
-
+const SpecialScheduleManager = ({ specials, form, isSaving, onChange, onSubmit, onRemove }: SpecialScheduleManagerProps) => {
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    if (toMinutes(form.end) <= toMinutes(form.start)) {
-      setError("End time must be after the start time.")
-      return
-    }
-    setError("")
-    onAdd(form)
-    setForm(initialSpecialForm)
+    onSubmit()
   }
 
   return (
@@ -54,9 +39,10 @@ const SpecialScheduleManager = ({ specials, onAdd, onRemove }: SpecialScheduleMa
               </div>
               <button
                 type="button"
+                disabled={isSaving}
                 onClick={() => onRemove(special.id)}
                 aria-label={`Remove special schedule on ${formatIsoDate(special.date)}`}
-                className="rounded-md p-2 text-red-600 hover:bg-red-50"
+                className="rounded-md p-2 text-red-600 hover:bg-red-50 disabled:opacity-60"
               >
                 <Trash2 size={16} />
               </button>
@@ -67,21 +53,27 @@ const SpecialScheduleManager = ({ specials, onAdd, onRemove }: SpecialScheduleMa
 
       <form onSubmit={handleSubmit} className="grid gap-3 border-t border-doctor-border pt-4 sm:grid-cols-3">
         <DoctorFormField label="Date" required>
-          <input type="date" name="date" value={form.date} min={DOCTOR_TODAY} onChange={handleChange} required className={inputClass} />
+          <input type="date" value={form.date} min={getTodayIso()} onChange={(e) => onChange({ name: "date", value: e.target.value })} required className={inputClass} />
         </DoctorFormField>
         <DoctorFormField label="Start" required>
-          <input type="time" name="start" value={form.start} onChange={handleChange} required className={inputClass} />
+          <input type="time" value={form.start} onChange={(e) => onChange({ name: "start", value: e.target.value })} required className={inputClass} />
         </DoctorFormField>
         <DoctorFormField label="End" required>
-          <input type="time" name="end" value={form.end} onChange={handleChange} required className={inputClass} />
+          <input type="time" value={form.end} onChange={(e) => onChange({ name: "end", value: e.target.value })} required className={inputClass} />
         </DoctorFormField>
         <DoctorFormField label="Note" required className="sm:col-span-3">
-          <input name="note" value={form.note} onChange={handleChange} required placeholder="Why the hours change" className={inputClass} />
+          <input
+            value={form.note}
+            onChange={(e) => onChange({ name: "note", value: e.target.value })}
+            required
+            placeholder="Why the hours change"
+            className={inputClass}
+          />
         </DoctorFormField>
-        {error && <p className="text-sm font-semibold text-red-600 sm:col-span-3">{error}</p>}
         <button
           type="submit"
-          className="w-fit rounded-md border border-doctor-primary px-4 py-2 text-sm font-semibold text-doctor-primary-dark hover:bg-doctor-bg-soft"
+          disabled={isSaving}
+          className="w-fit rounded-md border border-doctor-primary px-4 py-2 text-sm font-semibold text-doctor-primary-dark hover:bg-doctor-bg-soft disabled:opacity-60"
         >
           Add special day
         </button>

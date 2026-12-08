@@ -1,11 +1,35 @@
-import type { AppointmentDay, AppointmentStatus } from "./DoctorDashboard.type"
+import type { AppointmentDay } from "./DoctorDashboard.type"
 
-export type AppointmentStatusFilter = AppointmentStatus | "all"
+// Same values the patient booking API stores
+export type DoctorApiStatus = "pending" | "confirmed" | "completed" | "cancelled"
+export type DoctorPaymentStatus = "unpaid" | "paid" | "refunded"
+export type AppointmentStatusFilter = DoctorApiStatus | "all"
 export type ActionTone = "primary" | "danger" | "neutral"
+
+export type DoctorApiAppointment = {
+  id: string
+  date: string
+  time: string
+  reason: string
+  fee: number
+  paymentStatus: DoctorPaymentStatus
+  status: DoctorApiStatus
+  cancelReason: string
+  cancelledBy: string
+  chamber: { id: string; name: string; address: string; room: string } | null
+  doctor: { id: string; name: string; specialisation: string; photo: string } | null
+  patient: { id: string; name: string; email: string } | null
+  createdAt: string
+}
+
+export type DoctorAppointmentStatusPayload = {
+  status: "confirmed" | "completed" | "cancelled"
+  cancelReason?: string
+}
 
 export type AppointmentAction = {
   label: string
-  next: AppointmentStatus // status the appointment moves to
+  next: DoctorAppointmentStatusPayload["status"]
   tone: ActionTone
 }
 

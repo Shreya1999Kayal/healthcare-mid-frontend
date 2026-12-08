@@ -1,36 +1,28 @@
-import { filterByChamber } from "./doctorDashboard.helper"
-import type { DashboardChamber, DoctorAppointment } from "../../../types/type/doctorType/DoctorDashboard.type"
-import type { DoctorPatient } from "../../../types/type/doctorType/DoctorPatients.type"
+import { ALL_CHAMBERS } from "../../../constants/doctorConstants/doctorDashboard.constants"
+import type { DoctorPatientRow } from "../../../types/type/doctorType/DoctorPatients.type"
 
-// Access rule: a patient is listed only if they have an appointment with this doctor
-// (in the chosen chamber), then filtered by name
-export const getVisiblePatients = (
-  patients: DoctorPatient[],
-  appointments: DoctorAppointment[],
-  chamberId: string,
-  query: string,
-) => {
-  const allowed = filterByChamber(appointments, chamberId)
+// Topbar chamber + search by name, email or phone
+export const filterPatients = (patients: DoctorPatientRow[], chamberId: string, query: string) => {
   const term = query.trim().toLowerCase()
 
-  return patients.filter(
-    (patient) =>
-      allowed.some((appointment) => appointment.patientId === patient.id) &&
-      (!term || patient.name.toLowerCase().includes(term)),
-  )
+  return patients.filter((patient) => {
+    const chamberOk = chamberId === ALL_CHAMBERS || patient.chambers.some((chamber) => chamber.id === chamberId)
+    const searchOk =
+      !term ||
+      patient.name.toLowerCase().includes(term) ||
+      patient.email.toLowerCase().includes(term) ||
+      patient.phone.includes(term)
+    return chamberOk && searchOk
+  })
 }
 
-export const getPatientAppointments = (patientId: string, appointments: DoctorAppointment[]) =>
-  appointments.filter((appointment) => appointment.patientId === patientId)
-
-export const getPatientChamberNames = (
-  patientId: string,
-  appointments: DoctorAppointment[],
-  chambers: DashboardChamber[],
-) => {
-  const ids = new Set(getPatientAppointments(patientId, appointments).map((appointment) => appointment.chamberId))
-  return chambers.filter((chamber) => ids.has(chamber.id)).map((chamber) => chamber.hospital)
+// "2026-11-19" or ISO date -> "19 Nov 2026"
+export const formatDate = (value: string) => {
+  if (!value) return ""
+  const date = new Date(value)
+  if (Number.isNaN(date.getTime())) return value
+  return date.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" })
 }
 
-// visits are newest first
-export const getLastVisit = (patient: DoctorPatient) => patient.visits[0]?.date ?? "No visit yet"
+export const showValue = (value: string | number | null | undefined) =>
+  value === null || value === undefined || value === "" ? "—" : String(value)

@@ -1,102 +1,76 @@
-import { useState } from "react"
-import { CalendarCheck, CircleCheck, Clock, Plus, Search, UserRoundCheck } from "lucide-react"
-import BookingForm from "../../components/hospital/BookingForm"
-import BookingsTable from "../../components/hospital/BookingsTable"
+import { useEffect } from "react" // CHANGED: no useState, everything is in Redux
+import { CalendarCheck, CircleCheck, CircleX, Clock, Search } from "lucide-react"
+import HospitalAppointmentsTable from "../../components/hospital/HospitalAppointmentsTable" // CHANGED: read-only table
 import HospitalSummaryCard from "../../components/hospital/HospitalSummaryCard"
 import {
   hospitalAppointmentStatusStyles,
   hospitalCardClass,
   hospitalFieldClass,
 } from "../../constants/hospitalConstants/hospitalDashboard.constants"
-import { appointmentDayTabs, appointmentStatusOptions, hospitalBookings } from "../../constants/hospitalConstants/hospitalAppointment.constants"
-import { ALL_OPTION, doctorDepartmentOptions } from "../../constants/hospitalConstants/hospitalDoctor.constants"
+import { appointmentDayTabs, hospitalApiStatusOptions } from "../../constants/hospitalConstants/hospitalAppointment.constants" // CHANGED: mock hospitalBookings removed
+import { ALL_OPTION } from "../../constants/hospitalConstants/hospitalDoctor.constants"
+import { filterHospitalAppointments, getAppointmentDay } from "../../services/helper/hospitalHelper/hospitalAppointment.helper" // CHANGED
+import { useAppDispatch, useAppSelector } from "../../hooks/useRedux"
 import {
-  filterBookings,
-  fromBookingForm,
-  getBookingDay,
-  sortBookings,
-} from "../../services/helper/hospitalHelper/hospitalAppointment.helper"
-import type { HospitalAppointmentStatus } from "../../types/type/hospitalType/HospitalDashboard.type"
-import type { AppointmentDayTab, BookingFormValues, HospitalBooking } from "../../types/type/hospitalType/HospitalAppointment.type"
+  getHospitalAppointmentsThunk,
+  setAppointmentDoctor,
+  setAppointmentSearch,
+  setAppointmentStatus,
+  setAppointmentTab,
+} from "../../store/slice/hospitalAppointment.slice" // CHANGED
+import { getHospitalDoctorsThunk } from "../../store/slice/hospitalDoctor.slice" // CHANGED: doctor dropdown
+import type { HospitalApiStatus } from "../../types/type/hospitalType/HospitalAppointment.type"
 
 const Appointments = () => {
-  // Local copy (UI only, nothing is saved)
-  const [bookings, setBookings] = useState<HospitalBooking[]>(hospitalBookings)
-  const [formOpen, setFormOpen] = useState(false)
-  const [tab, setTab] = useState<AppointmentDayTab>("today")
-  const [search, setSearch] = useState("")
-  const [department, setDepartment] = useState(ALL_OPTION)
-  const [status, setStatus] = useState(ALL_OPTION)
-  const [message, setMessage] = useState("")
+  const dispatch = useAppDispatch()
+  const { appointments, isLoading, isError, tab, search, doctorFilter, statusFilter } = useAppSelector(
+    (state) => state.hospitalAppointment,
+  ) // CHANGED: real bookings from the API
+  const { hospitalDoctors } = useAppSelector((state) => state.hospitalDoctor) // CHANGED
 
-  // Past tab shows the latest first
-  const sorted = sortBookings(filterBookings(bookings, tab, search, department, status))
-  const shownBookings = tab === "past" ? sorted.reverse() : sorted
+  // CHANGED: load bookings + my doctors when the page opens
+  useEffect(() => {
+    dispatch(getHospitalAppointmentsThunk())
+    dispatch(getHospitalDoctorsThunk())
+  }, [dispatch])
 
-  const todayBookings = bookings.filter((booking) => getBookingDay(booking.date) === "today")
-  const countToday = (value: HospitalAppointmentStatus) => todayBookings.filter((booking) => booking.status === value).length
-  const pendingCount = bookings.filter((booking) => booking.status === "pending" && getBookingDay(booking.date) !== "past").length
-  const countInTab = (value: AppointmentDayTab) => bookings.filter((booking) => getBookingDay(booking.date) === value).length
+  // Past tab shows the latest first (API sends earliest first)
+  const filtered = filterHospitalAppointments(appointments, tab, search, doctorFilter, statusFilter)
+  const shownAppointments = tab === "past" ? [...filtered].reverse() : filtered
 
-  const saveBooking = (values: BookingFormValues) => {
-    const booking = fromBookingForm(values)
-    setBookings((prev) => [...prev, booking])
-    setFormOpen(false)
-    setTab(getBookingDay(booking.date)) // jump to the tab of the new booking
-    setMessage(`Appointment booked for ${booking.patient} with ${booking.doctor}.`)
-  }
-
-  const changeStatus = (bookingId: string, next: HospitalAppointmentStatus) => {
-    const booking = bookings.find((item) => item.id === bookingId)
-    if (!booking) return
-    if (next === "cancelled" && !window.confirm(`Cancel the appointment of ${booking.patient}?`)) return
-
-    setBookings((prev) => prev.map((item) => (item.id === bookingId ? { ...item, status: next } : item)))
-    setMessage(`${booking.patient}: ${hospitalAppointmentStatusStyles[next].label.toLowerCase()}.`)
-  }
+  // CHANGED: counts from the real list
+  const todayList = appointments.filter((item) => getAppointmentDay(item.date) === "today")
+  const countToday = (value: HospitalApiStatus) => todayList.filter((item) => item.status === value).length
+  const pendingCount = appointments.filter((item) => item.status === "pending" && getAppointmentDay(item.date) !== "past").length
+  const countInTab = (value: string) => appointments.filter((item) => getAppointmentDay(item.date) === value).length
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <h1 className="text-2xl font-extrabold text-hospital-navy md:text-3xl">Appointments</h1>
-          <p className="text-sm text-hospital-muted">Patient bookings for all doctors.</p>
-        </div>
-        {!formOpen && (
-          <button
-            type="button"
-            onClick={() => {
-              setFormOpen(true)
-              setMessage("")
-            }}
-            className="flex items-center gap-2 rounded-md bg-hospital-primary px-4 py-2 text-sm font-semibold text-white hover:bg-hospital-primary-dark"
-          >
-            <Plus size={16} /> Book walk-in
-          </button>
-        )}
+      {/* CHANGED: "Book walk-in" removed - bookings come only from patients */}
+      <div>
+        <h1 className="text-2xl font-extrabold text-hospital-navy md:text-3xl">Appointments</h1>
+        <p className="text-sm text-hospital-muted">Patient bookings for your doctors at this hospital.</p>
       </div>
 
-      {message && (
-        <p className="rounded-md bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700" role="status">
-          {message}
+      {isError && (
+        <p className="rounded-md bg-red-50 px-4 py-3 text-sm font-semibold text-red-600" role="alert">
+          {isError}
         </p>
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <HospitalSummaryCard label="Today's appointments" value={todayBookings.length} hint="All statuses" icon={CalendarCheck} />
-        <HospitalSummaryCard label="Waiting for approval" value={pendingCount} hint="Pending requests" icon={Clock} />
-        <HospitalSummaryCard label="Checked in" value={countToday("checked-in")} hint="Waiting to be seen" icon={UserRoundCheck} />
+        <HospitalSummaryCard label="Today's appointments" value={todayList.length} hint="All statuses" icon={CalendarCheck} />
+        <HospitalSummaryCard label="Waiting for doctor" value={pendingCount} hint="Pending bookings" icon={Clock} />
         <HospitalSummaryCard label="Completed today" value={countToday("completed")} hint="Visits done" icon={CircleCheck} />
+        <HospitalSummaryCard label="Cancelled today" value={countToday("cancelled")} hint="By patient or doctor" icon={CircleX} />
       </div>
-
-      {formOpen && <BookingForm bookings={bookings} onSave={saveBooking} onCancel={() => setFormOpen(false)} />}
 
       <div className="flex flex-wrap gap-2">
         {appointmentDayTabs.map((option) => (
           <button
             key={option.value}
             type="button"
-            onClick={() => setTab(option.value)}
+            onClick={() => dispatch(setAppointmentTab(option.value))}
             className={`rounded-full px-4 py-2 text-sm font-semibold ${
               tab === option.value
                 ? "bg-hospital-primary text-white"
@@ -113,23 +87,34 @@ const Appointments = () => {
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-hospital-muted" />
           <input
             value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search patient name or phone"
+            onChange={(e) => dispatch(setAppointmentSearch(e.target.value))}
+            placeholder="Search patient name or email"
             aria-label="Search appointments"
             className={`${hospitalFieldClass} w-full pl-9`}
           />
         </div>
-        <select value={department} onChange={(e) => setDepartment(e.target.value)} aria-label="Filter by department" className={hospitalFieldClass}>
-          <option value={ALL_OPTION}>All departments</option>
-          {doctorDepartmentOptions.map((option) => (
-            <option key={option} value={option}>
-              {option}
+        {/* CHANGED: doctor filter replaces department filter */}
+        <select
+          value={doctorFilter}
+          onChange={(e) => dispatch(setAppointmentDoctor(e.target.value))}
+          aria-label="Filter by doctor"
+          className={hospitalFieldClass}
+        >
+          <option value={ALL_OPTION}>All doctors</option>
+          {hospitalDoctors.map((doctor) => (
+            <option key={doctor.id} value={doctor.id}>
+              {doctor.name}
             </option>
           ))}
         </select>
-        <select value={status} onChange={(e) => setStatus(e.target.value)} aria-label="Filter by status" className={hospitalFieldClass}>
+        <select
+          value={statusFilter}
+          onChange={(e) => dispatch(setAppointmentStatus(e.target.value))}
+          aria-label="Filter by status"
+          className={hospitalFieldClass}
+        >
           <option value={ALL_OPTION}>All statuses</option>
-          {appointmentStatusOptions.map((option) => (
+          {hospitalApiStatusOptions.map((option) => (
             <option key={option} value={option}>
               {hospitalAppointmentStatusStyles[option].label}
             </option>
@@ -137,10 +122,12 @@ const Appointments = () => {
         </select>
       </div>
 
-      {shownBookings.length === 0 ? (
+      {isLoading ? (
+        <p className={`${hospitalCardClass} text-center text-sm text-hospital-muted`}>Loading appointments...</p>
+      ) : shownAppointments.length === 0 ? (
         <p className={`${hospitalCardClass} text-center text-sm text-hospital-muted`}>No appointments here.</p>
       ) : (
-        <BookingsTable bookings={shownBookings} onStatusChange={changeStatus} />
+        <HospitalAppointmentsTable appointments={shownAppointments} />
       )}
     </div>
   )

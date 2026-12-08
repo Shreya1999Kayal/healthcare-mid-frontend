@@ -1,105 +1,98 @@
-import { useEffect, useState } from "react"
+import { useEffect } from "react" // CHANGED: useState removed
 import { Link, Outlet, useLocation, useParams } from "react-router-dom"
+import { toast } from "sonner" // CHANGED
 
 import HospitalSidebar from "./HospitalSidebar"
 import HospitalTopbar from "./HospitalTopbar"
 import HospitalNavItem from "../../components/hospital/HospitalNavItem"
 import HospitalLockedSection from "../../components/hospital/HospitalLockedSection"
-import { HOSPITAL_TODAY, hospitalCardClass, hospitalNavLinks, hospitalNotifications } from "../../constants/hospitalConstants/hospitalDashboard.constants"
-import { hospitalAccounts, verificationStatusStyles } from "../../constants/hospitalConstants/hospitalVerification.constants"
-import { formatIsoDate, getHospitalSection, hospitalPath } from "../../services/helper/hospitalHelper/hospitalDashboard.helper"
+import { hospitalCardClass, hospitalNavLinks } from "../../constants/hospitalConstants/hospitalDashboard.constants" // CHANGED: hospitalNotifications removed
+import { getHospitalSection, hospitalPath } from "../../services/helper/hospitalHelper/hospitalDashboard.helper"
 import { isHospitalSectionLocked } from "../../services/helper/hospitalHelper/hospitalVerification.helper"
+import { useAppDispatch, useAppSelector } from "../../hooks/useRedux" // CHANGED
+import { getHospitalVerificationThunk, submitHospitalVerificationThunk } from "../../store/slice/hospital.slice" // CHANGED
+import { getHospitalUnreadCountThunk } from "../../store/slice/hospitalNotification.slice" // CHANGED: bell count
 import type { HospitalOutletContext } from "../../types/interface/hospitalInterface/HospitalDashboard.interface"
-import type { HospitalNotification } from "../../types/type/hospitalType/HospitalDashboard.type"
-import type {
-  HospitalAccount,
-  HospitalVerification,
-  VerificationDocuments,
-  VerificationFormValues,
-} from "../../types/type/hospitalType/HospitalVerification.type"
+// CHANGED: "import type { HospitalNotification }" line removed
+import type { HospitalAccount, VerificationDocuments, VerificationFormValues } from "../../types/type/hospitalType/HospitalVerification.type" // CHANGED
 
 const HospitalLayout = () => {
   const { pathname } = useLocation()
-  // :id of the child route, e.g. /hospitalDashboard/dashboard/h1 -> "h1"
+  // :id of the child route = logged in user's id (LoginForm opens /hospitalDashboard/dashboard/<user.id>)
   const { id = "" } = useParams()
 
-  // Verification of every sample hospital, kept here so the sidebar unlocks / locks right after a submit (UI only)
-  const [verifications, setVerifications] = useState<Record<string, HospitalVerification>>(() =>
-    Object.fromEntries(hospitalAccounts.map((account) => [account.id, account.verification])),
-  )
+  const dispatch = useAppDispatch() // CHANGED
+  const { user } = useAppSelector((state) => state.auth) // CHANGED: logged in hospital account
+  const { verification, isError } = useAppSelector((state) => state.hospital) // CHANGED: from the API, not mock data
+  const { unreadCount } = useAppSelector((state) => state.hospitalNotification) // CHANGED: bell badge from Redux
 
-  // Kept here so the bell count, the dashboard and the Notifications page stay in sync (UI only)
-  const [notifications, setNotifications] = useState<HospitalNotification[]>(hospitalNotifications)
-  const unread = notifications.filter((notification) => notification.unread).length
-
-  const markRead = (notificationId: string) =>
-    setNotifications((prev) =>
-      prev.map((notification) => (notification.id === notificationId ? { ...notification, unread: false } : notification)),
-    )
-
-  const markAllRead = () => setNotifications((prev) => prev.map((notification) => ({ ...notification, unread: false })))
+  // CHANGED: notifications useState, unread, markRead, markAllRead removed (Redux now)
 
   // every page opens from the top
   useEffect(() => {
     window.scrollTo({ top: 0 })
   }, [pathname])
 
-  const account = hospitalAccounts.find((item) => item.id === id)
+  // CHANGED: load the real verification status once
+  useEffect(() => {
+    dispatch(getHospitalVerificationThunk())
+  }, [dispatch])
 
-  // Missing or unknown id: pick one of the sample hospitals (until login is built)
-  if (!account) {
+  // CHANGED: fresh bell count on every page change (new notifications show without reload)
+  useEffect(() => {
+    dispatch(getHospitalUnreadCountThunk())
+  }, [dispatch, pathname])
+
+  // CHANGED: URL id must be the logged in user's id (no more sample hospitals h1, h2...)
+  if (!user || user.id !== id) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-hospital-bg p-4">
         <div className={`${hospitalCardClass} w-full max-w-md`}>
-          <h1 className="text-xl font-bold text-hospital-navy">{id ? "Hospital not found" : "Choose a hospital"}</h1>
-          <p className="mt-1 text-sm text-hospital-muted">
-            {id ? `No hospital has the id "${id}". ` : ""}Open one of the sample hospitals.
-          </p>
-          <ul className="mt-4 flex flex-col gap-2">
-            {hospitalAccounts.map((item) => {
-              const style = verificationStatusStyles[verifications[item.id].status]
-
-              return (
-                <li key={item.id}>
-                  <Link
-                    to={hospitalPath("dashboard", item.id)}
-                    className="flex items-center justify-between gap-3 rounded-lg border border-hospital-border px-4 py-3 text-sm font-semibold text-hospital-navy no-underline hover:bg-hospital-bg"
-                  >
-                    <span>
-                      {item.name} <span className="font-normal text-hospital-muted">({item.id})</span>
-                    </span>
-                    <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${style.className}`}>{style.label}</span>
-                  </Link>
-                </li>
-              )
-            })}
-          </ul>
+          <h1 className="text-xl font-bold text-hospital-navy">Hospital not found</h1>
+          <p className="mt-1 text-sm text-hospital-muted">You can open only your own hospital dashboard.</p>
+          {user && (
+            <Link to={hospitalPath("dashboard", user.id)} className="mt-4 inline-block text-sm font-semibold text-hospital-primary">
+              Go to my dashboard
+            </Link>
+          )}
         </div>
       </div>
     )
   }
 
-  const hospital: HospitalAccount = { ...account, verification: verifications[account.id] }
-  const status = hospital.verification.status
+  // CHANGED: wait for the API before deciding which sections are locked
+  if (!verification) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-hospital-bg p-4">
+        <p className="text-sm text-hospital-muted">{isError ?? "Loading your hospital..."}</p>
+      </div>
+    )
+  }
 
-  const submitVerification = (details: VerificationFormValues, documents: VerificationDocuments) => {
-    const sent: HospitalVerification = {
-      ...verifications[account.id],
-      status: "pending",
-      submittedOn: formatIsoDate(HOSPITAL_TODAY),
-      reviewedOn: "",
-      adminRemarks: "",
-      details,
-      documents,
+  // CHANGED: built from the logged in user + the verification from the API
+  const hospital: HospitalAccount = {
+    id: user.id,
+    name: verification.details.hospitalName || user.name,
+    city: verification.details.city,
+    verification,
+  }
+  const status = verification.status
+
+  // CHANGED: sends details + PDFs (POST first time, PUT after rejection -> decided in the thunk)
+  const submitVerification = async (details: VerificationFormValues, documents: VerificationDocuments) => {
+    const response = await dispatch(submitHospitalVerificationThunk({ details, documents }))
+
+    if (submitHospitalVerificationThunk.fulfilled.match(response)) {
+      toast.success(response.payload.message)
+      return true
     }
-    setVerifications((prev) => ({ ...prev, [account.id]: sent }))
+    toast.error(response.payload?.message ?? "Could not send the verification.")
+    return false
   }
 
   const outletContext: HospitalOutletContext = {
     hospital,
-    notifications,
-    onMarkRead: markRead,
-    onMarkAllRead: markAllRead,
+    // CHANGED: notifications, onMarkRead, onMarkAllRead removed
     onSubmitVerification: submitVerification,
   }
 
@@ -108,7 +101,7 @@ const HospitalLayout = () => {
       <HospitalSidebar hospital={hospital} />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <HospitalTopbar hospital={hospital} unread={unread} />
+        <HospitalTopbar hospital={hospital} unread={unreadCount} /> {/* CHANGED: count from API */}
 
         {/* Menu for small screens (the sidebar shows on large screens) */}
         <nav className="flex gap-2 overflow-x-auto bg-hospital-primary p-2 lg:hidden">

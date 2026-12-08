@@ -3,6 +3,7 @@ import type {
   AmbulanceFilter,
   AmbulanceFormErrors,
   AmbulanceFormValues,
+  AmbulancePayload, // CHANGED: for the backend body
   AmbulanceType,
   AmbulanceVehicle,
   TripFormErrors,
@@ -27,7 +28,8 @@ export const validateAmbulance = (
 
   if (!form.type) errors.type = "Pick an ambulance type"
   if (!form.driver.trim()) errors.driver = "Driver name is required"
-  if (!/^\+?[\d\s-]{10,15}$/.test(form.driverPhone.trim())) errors.driverPhone = "Enter a valid phone number"
+  // CHANGED: exactly 10 digits, same as the backend
+  if (!/^[0-9]{10}$/.test(form.driverPhone.trim())) errors.driverPhone = "Phone number must be exactly 10 digits"
 
   // "yyyy-mm-dd" strings can be compared directly
   if (!form.lastServiced) errors.lastServiced = "Pick the last service date"
@@ -52,11 +54,8 @@ export const toAmbulanceForm = (ambulance: AmbulanceVehicle): AmbulanceFormValue
   equipment: ambulance.equipment,
 })
 
-// current = ambulance being edited; empty when adding a new one
-export const fromAmbulanceForm = (form: AmbulanceFormValues, current?: AmbulanceVehicle): AmbulanceVehicle => ({
-  id: current?.id ?? `amb${Date.now()}`,
-  status: current?.status ?? "available",
-  trip: current?.trip,
+// CHANGED: form -> backend body (replaces fromAmbulanceForm, the backend gives id, status and trip)
+export const toAmbulancePayload = (form: AmbulanceFormValues): AmbulancePayload => ({
   vehicleNo: cleanVehicleNo(form.vehicleNo),
   type: form.type as AmbulanceType,
   driver: form.driver.trim(),
@@ -65,8 +64,12 @@ export const fromAmbulanceForm = (form: AmbulanceFormValues, current?: Ambulance
   equipment: form.equipment,
 })
 
-// Current time, e.g. "10:45 pm"
+// Current time, e.g. "10:45 pm" (still used by the Emergency page)
 export const getTimeNow = () => new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })
+
+// CHANGED: backend date -> "10:45 pm" for the trip box
+export const formatTripTime = (startedAt: string) =>
+  new Date(startedAt).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" })
 
 // Status tab + search box (vehicle number or driver)
 export const filterAmbulances = (ambulances: AmbulanceVehicle[], search: string, filter: AmbulanceFilter) => {

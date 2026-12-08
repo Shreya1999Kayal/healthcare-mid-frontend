@@ -39,13 +39,15 @@ export type HospitalAppointment = {
   status: HospitalAppointmentStatus
 }
 
-export type HospitalNotificationType = "appointment" | "emergency" | "blood" | "bed" | "system"
+// CHANGED: + review, payment (same values as backend NOTIFICATION_TYPES)
+export type HospitalNotificationType = "appointment" | "emergency" | "blood" | "bed" | "system" | "review" | "payment"
 
+// CHANGED: shape from the API (time -> createdAt, unread -> isRead)
 export type HospitalNotification = {
   id: string
   type: HospitalNotificationType
   message: string
-  time: string
-  unread: boolean
-  link: string // section that opens when clicked, e.g. "beds"
+  link: string // section that opens when clicked, e.g. "appointments"
+  isRead: boolean
+  createdAt: string
 }

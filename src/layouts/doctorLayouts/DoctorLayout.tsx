@@ -1,102 +1,113 @@
 import { useEffect, useState } from "react"
 import { Link, Outlet, useLocation, useParams } from "react-router-dom"
+import { toast } from "sonner" // CHANGED
 
 import DoctorSidebar from "./DoctorSidebar"
 import DoctorTopbar from "./DoctorTopbar"
 import DoctorNavItem from "../../components/doctor/DoctorNavItem"
 import LockedSection from "../../components/doctor/LockedSection"
-import { ALL_CHAMBERS, DOCTOR_TODAY, doctorCardClass, doctorChambers, doctorNavLinks, doctorNotifications } from "../../constants/doctorConstants/doctorDashboard.constants"
-import { applicationStatusStyles, doctorAccounts } from "../../constants/doctorConstants/doctorApplication.constants"
-import { doctorPath, formatIsoDate, getDoctorSection } from "../../services/helper/doctorHelper/doctorDashboard.helper"
+import { ALL_CHAMBERS, doctorCardClass, doctorNavLinks } from "../../constants/doctorConstants/doctorDashboard.constants" // CHANGED: mock doctorChambers + doctorNotifications removed
+import { doctorPath, getDoctorSection } from "../../services/helper/doctorHelper/doctorDashboard.helper"
 import { isSectionLocked } from "../../services/helper/doctorHelper/doctorApplication.helper"
+import { useAppDispatch, useAppSelector } from "../../hooks/useRedux" // CHANGED
+import { getDoctorApplicationThunk, getDoctorChambersThunk, submitDoctorApplicationThunk } from "../../store/slice/doctor.slice" // CHANGED
+import { getDoctorUnreadCountThunk } from "../../store/slice/doctorNotification.slice" // CHANGED: bell count
+import { toDashboardChambers } from "../../services/helper/doctorHelper/doctorChambers.helper" // CHANGED
 import type { DoctorOutletContext } from "../../types/interface/doctorInterface/DoctorDashboard.interface"
-import type { DoctorNotification } from "../../types/type/doctorType/DoctorDashboard.type"
-import type { ApplicationDocuments, ApplicationFormValues, DoctorAccount, DoctorApplication } from "../../types/type/doctorType/DoctorApplication.type"
+// CHANGED: "import type { DoctorNotification }" line removed (not used any more)
+import type { ApplicationDocuments, ApplicationFormValues, DoctorAccount } from "../../types/type/doctorType/DoctorApplication.type"
 
 const DoctorLayout = () => {
   const { pathname } = useLocation()
-  // :id of the child route, e.g. /doctorDashboard/dashboard/d1 -> "d1"
+  // :id of the child route = logged in user's id (LoginForm opens /doctorDashboard/dashboard/<user.id>)
   const { id = "" } = useParams()
   const [chamberId, setChamberId] = useState(ALL_CHAMBERS)
 
-  // Applications of every sample doctor, kept here so the sidebar locks / unlocks right after a submit (UI only)
-  const [applications, setApplications] = useState<Record<string, DoctorApplication>>(() =>
-    Object.fromEntries(doctorAccounts.map((account) => [account.id, account.application])),
-  )
+  const dispatch = useAppDispatch() // CHANGED
+  const { user } = useAppSelector((state) => state.auth) // CHANGED: logged in doctor account
+  const { application, isError, chambers } = useAppSelector((state) => state.doctor) // CHANGED: chambers for the topbar
+  const { unreadCount } = useAppSelector((state) => state.doctorNotification) // CHANGED: bell badge from Redux
+  const applicationStatus = application?.status // CHANGED
 
-  // Kept here so the bell count, the dashboard and the Notifications page stay in sync (UI only)
-  const [notifications, setNotifications] = useState<DoctorNotification[]>(doctorNotifications)
-  const unread = notifications.filter((notification) => notification.unread).length
-
-  const markRead = (notificationId: string) =>
-    setNotifications((prev) =>
-      prev.map((notification) => (notification.id === notificationId ? { ...notification, unread: false } : notification)),
-    )
-
-  const markAllRead = () => setNotifications((prev) => prev.map((notification) => ({ ...notification, unread: false })))
+  // CHANGED: notifications useState, unread, markRead, markAllRead removed (Redux now)
 
   // every page opens from the top
   useEffect(() => {
     window.scrollTo({ top: 0 })
   }, [pathname])
 
-  const account = doctorAccounts.find((item) => item.id === id)
+  // CHANGED: fresh bell count on every page change (new notifications show without reload)
+  useEffect(() => {
+    dispatch(getDoctorUnreadCountThunk())
+  }, [dispatch, pathname])
 
-  // Missing or unknown id: pick one of the sample doctors (until login is built)
-  if (!account) {
+  // CHANGED: load the real application status once
+  useEffect(() => {
+    dispatch(getDoctorApplicationThunk())
+  }, [dispatch])
+
+  // CHANGED: chambers API needs an approved doctor (backend requireApproval), so load only then
+  useEffect(() => {
+    if (applicationStatus === "approved") {
+      dispatch(getDoctorChambersThunk())
+    }
+  }, [dispatch, applicationStatus])
+
+  // CHANGED: URL id must be the logged in user's id (no more sample doctors d1, d2...)
+  if (!user || user.id !== id) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-doctor-bg p-4">
         <div className={`${doctorCardClass} w-full max-w-md`}>
-          <h1 className="text-xl font-bold text-doctor-navy">{id ? "Doctor not found" : "Choose a doctor"}</h1>
-          <p className="mt-1 text-sm text-doctor-muted">
-            {id ? `No doctor has the id "${id}". ` : ""}Open one of the sample doctors.
-          </p>
-          <ul className="mt-4 flex flex-col gap-2">
-            {doctorAccounts.map((item) => {
-              const style = applicationStatusStyles[applications[item.id].status]
-
-              return (
-                <li key={item.id}>
-                  <Link
-                    to={doctorPath("dashboard", item.id)}
-                    className="flex items-center justify-between gap-3 rounded-lg border border-doctor-border px-4 py-3 text-sm font-semibold text-doctor-navy no-underline hover:bg-doctor-bg"
-                  >
-                    <span>
-                      {item.name} <span className="font-normal text-doctor-muted">({item.id})</span>
-                    </span>
-                    <span className={`rounded-full px-3 py-1 text-xs font-semibold ${style.className}`}>{style.label}</span>
-                  </Link>
-                </li>
-              )
-            })}
-          </ul>
+          <h1 className="text-xl font-bold text-doctor-navy">Doctor not found</h1>
+          <p className="mt-1 text-sm text-doctor-muted">You can open only your own doctor dashboard.</p>
+          {user && (
+            <Link to={doctorPath("dashboard", user.id)} className="mt-4 inline-block text-sm font-semibold text-doctor-primary">
+              Go to my dashboard
+            </Link>
+          )}
         </div>
       </div>
     )
   }
 
-  const doctor: DoctorAccount = { ...account, application: applications[account.id] }
-  const status = doctor.application.status
+  // CHANGED: wait for the API before deciding which sections are locked
+  if (!application) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-doctor-bg p-4">
+        <p className="text-sm text-doctor-muted">{isError ?? "Loading your dashboard..."}</p>
+      </div>
+    )
+  }
 
-  const submitApplication = (details: ApplicationFormValues, documents: ApplicationDocuments) => {
-    const sent: DoctorApplication = {
-      ...applications[account.id],
-      status: "pending",
-      submittedOn: formatIsoDate(DOCTOR_TODAY),
-      reviewedOn: "",
-      adminRemarks: "",
-      details,
-      documents,
+  // CHANGED: built from the logged in user + the application from the API
+  const doctor: DoctorAccount = {
+    id: user.id,
+    name: user.name,
+    speciality: application.details.specialisation,
+    image: "", // no photo yet, the avatar shows initials
+    registrationNo: application.details.registrationNo,
+    rating: 0,
+    reviewsCount: 0,
+    application,
+  }
+  const status = application.status
+
+  // CHANGED: sends details + PDFs (POST first time, PUT after rejection -> decided in the thunk)
+  const submitApplication = async (details: ApplicationFormValues, documents: ApplicationDocuments) => {
+    const response = await dispatch(submitDoctorApplicationThunk({ details, documents }))
+
+    if (submitDoctorApplicationThunk.fulfilled.match(response)) {
+      toast.success(response.payload.message)
+      return true
     }
-    setApplications((prev) => ({ ...prev, [account.id]: sent }))
+    toast.error(response.payload?.message ?? "Could not send the application.")
+    return false
   }
 
   const outletContext: DoctorOutletContext = {
     doctor,
     chamberId,
-    notifications,
-    onMarkRead: markRead,
-    onMarkAllRead: markAllRead,
+    // CHANGED: notifications, onMarkRead, onMarkAllRead removed
     onSubmitApplication: submitApplication,
   }
 
@@ -107,9 +118,9 @@ const DoctorLayout = () => {
       <div className="flex min-w-0 flex-1 flex-col">
         <DoctorTopbar
           doctor={doctor}
-          chambers={doctorChambers}
+          chambers={toDashboardChambers(chambers)} // CHANGED: real chambers instead of mock
           chamberId={chamberId}
-          unread={unread}
+          unread={unreadCount} // CHANGED: count from API
           onChamberChange={setChamberId}
         />
 

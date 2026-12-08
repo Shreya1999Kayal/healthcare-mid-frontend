@@ -36,9 +36,43 @@ export type PreviewSlot = {
   booked: boolean
 }
 
+// CHANGED: "paused" added (backend sends it when the chamber is not taking bookings)
 export type SlotPreviewResult = {
-  status: "open" | "leave" | "closed"
+  status: "open" | "leave" | "closed" | "paused"
   label: string
-  hours: string // "9:00 AM - 1:00 PM", empty when not open
+  hours: string
   slots: PreviewSlot[]
+}
+
+// CHANGED: PUT /schedule/:chamberId body (chamberId goes in the URL)
+export type ScheduleRequest = Omit<ChamberSchedule, "chamberId">
+
+// CHANGED: POST /schedule/specials body
+export type SpecialRequest = Omit<SpecialSchedule, "id">
+
+// CHANGED: thunk payloads
+export type ScheduleSavePayload = {
+  chamberId: string
+  data: ScheduleRequest
+}
+
+export type SlotQuery = {
+  chamberId: string
+  date: string
+}
+
+// CHANGED: one field change in each form (form lives in Redux, no useState)
+export type ScheduleFieldPayload = {
+  name: "start" | "end" | "slotMinutes"
+  value: string | number
+}
+
+export type LeaveFieldPayload = {
+  name: keyof LeaveFormValues
+  value: string
+}
+
+export type SpecialFieldPayload = {
+  name: keyof SpecialFormValues
+  value: string
 }

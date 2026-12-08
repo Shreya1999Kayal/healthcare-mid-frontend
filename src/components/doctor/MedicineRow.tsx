@@ -1,44 +1,35 @@
-import type { ChangeEvent } from "react"
 import { Trash2 } from "lucide-react"
 import DoctorFormField from "./DoctorFormField"
 import { doctorFieldClass } from "../../constants/doctorConstants/doctorDashboard.constants"
-import { medicineFrequencies } from "../../constants/doctorConstants/doctorPrescriptions.constants"
 import type { MedicineRowProps } from "../../types/interface/doctorInterface/DoctorPrescriptions.interface"
-import type { MedicineField } from "../../types/type/doctorType/DoctorPrescriptions.type"
 
 const inputClass = `${doctorFieldClass} w-full`
 
-const MedicineRow = ({ medicine, index, canRemove, onChange, onRemove }: MedicineRowProps) => {
-  const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    onChange(medicine.id, e.target.name as MedicineField, e.target.value)
-  }
-
+// CHANGED: fields match the backend (name, dose, timing, days) and use the form's register
+const MedicineRow = ({ index, canRemove, register, onRemove }: MedicineRowProps) => {
   return (
-    <div className="grid gap-3 rounded-xl border border-doctor-border p-3 md:grid-cols-[1.6fr_1fr_1.3fr_1fr_1.4fr_auto] md:items-end">
+    <div className="grid gap-3 rounded-xl border border-doctor-border p-3 md:grid-cols-[1.6fr_1fr_1.6fr_0.7fr_auto] md:items-end">
       <DoctorFormField label={`Medicine ${index + 1}`} required>
-        <input name="name" value={medicine.name} onChange={handleChange} required placeholder="e.g. Paracetamol 650 mg" className={inputClass} />
+        <input {...register(`medicines.${index}.name`, { required: true })} placeholder="e.g. Paracetamol" className={inputClass} />
       </DoctorFormField>
-      <DoctorFormField label="Dosage" required>
-        <input name="dosage" value={medicine.dosage} onChange={handleChange} required placeholder="1 tablet" className={inputClass} />
+      <DoctorFormField label="Dose" required>
+        <input {...register(`medicines.${index}.dose`, { required: true })} placeholder="650 mg" className={inputClass} />
       </DoctorFormField>
-      <DoctorFormField label="Frequency">
-        <select name="frequency" value={medicine.frequency} onChange={handleChange} className={inputClass}>
-          {medicineFrequencies.map((frequency) => (
-            <option key={frequency} value={frequency}>
-              {frequency}
-            </option>
-          ))}
-        </select>
+      <DoctorFormField label="Timing" required>
+        <input {...register(`medicines.${index}.timing`, { required: true })} placeholder="After food, twice a day" className={inputClass} />
       </DoctorFormField>
-      <DoctorFormField label="Duration" required>
-        <input name="duration" value={medicine.duration} onChange={handleChange} required placeholder="5 days" className={inputClass} />
-      </DoctorFormField>
-      <DoctorFormField label="Instructions">
-        <input name="instructions" value={medicine.instructions} onChange={handleChange} placeholder="After food" className={inputClass} />
+      <DoctorFormField label="Days" required>
+        <input
+          type="number"
+          min={1}
+          max={365}
+          {...register(`medicines.${index}.days`, { required: true, valueAsNumber: true, min: 1 })}
+          className={inputClass}
+        />
       </DoctorFormField>
       <button
         type="button"
-        onClick={() => onRemove(medicine.id)}
+        onClick={() => onRemove(index)}
         disabled={!canRemove}
         aria-label={`Remove medicine ${index + 1}`}
         className="flex h-10 items-center justify-center rounded-md border border-red-200 px-3 text-red-600 hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40"

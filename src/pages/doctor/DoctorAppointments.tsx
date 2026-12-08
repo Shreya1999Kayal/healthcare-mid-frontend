@@ -1,40 +1,55 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import { useOutletContext } from "react-router-dom"
 import { Search } from "lucide-react"
 import AppointmentsTable from "../../components/doctor/AppointmentsTable"
 import DoctorEmptyState from "../../components/doctor/DoctorEmptyState"
 import DoctorTabs from "../../components/doctor/DoctorTabs"
-import { appointmentStatusStyles, doctorAppointments, doctorChambers, doctorFieldClass } from "../../constants/doctorConstants/doctorDashboard.constants"
-import { ALL_STATUSES, appointmentStatusList, appointmentTabs } from "../../constants/doctorConstants/doctorAppointments.constants"
-import { filterByChamber } from "../../services/helper/doctorHelper/doctorDashboard.helper"
-import { filterAppointments } from "../../services/helper/doctorHelper/doctorAppointments.helper"
+import { useAppDispatch, useAppSelector } from "../../hooks/useRedux"
+import { ALL_CHAMBERS, appointmentStatusStyles, doctorFieldClass } from "../../constants/doctorConstants/doctorDashboard.constants"
+import { ALL_STATUSES, appointmentTabs, doctorApiStatuses } from "../../constants/doctorConstants/doctorAppointments.constants"
+import { filterAppointments, getAppointmentDay } from "../../services/helper/doctorHelper/doctorAppointments.helper"
+import {
+  getDoctorAppointmentsThunk,
+  updateDoctorAppointmentStatusThunk,
+} from "../../store/slice/doctorAppointment.slice"
 import type { DoctorOutletContext } from "../../types/interface/doctorInterface/DoctorDashboard.interface"
-import type { AppointmentDay, AppointmentStatus, DoctorAppointment } from "../../types/type/doctorType/DoctorDashboard.type"
-import type { AppointmentStatusFilter } from "../../types/type/doctorType/DoctorAppointments.type"
+import type { AppointmentDay } from "../../types/type/doctorType/DoctorDashboard.type"
+import type {
+  AppointmentStatusFilter,
+  DoctorApiStatus,
+  DoctorAppointmentStatusPayload,
+} from "../../types/type/doctorType/DoctorAppointments.type"
 
 const DoctorAppointments = () => {
   const { chamberId } = useOutletContext<DoctorOutletContext>()
+  const dispatch = useAppDispatch()
+  const { appointments, isLoading, updatingId, error } = useAppSelector((state) => state.doctorAppointment)
 
-  // Local copy so Approve / Reject / Cancel update the table (UI only, nothing is saved)
-  const [appointments, setAppointments] = useState<DoctorAppointment[]>(doctorAppointments)
   const [day, setDay] = useState<AppointmentDay>("today")
   const [status, setStatus] = useState<AppointmentStatusFilter>(ALL_STATUSES)
   const [query, setQuery] = useState("")
 
-  const chamberAppointments = filterByChamber(appointments, chamberId)
-  const visibleAppointments = filterAppointments(chamberAppointments, day, status, query)
+  useEffect(() => {
+    dispatch(getDoctorAppointmentsThunk())
+  }, [dispatch])
+
+  // only the chamber picked in the topbar
+  const chamberAppointments = appointments.filter(
+    (appointment) => chamberId === ALL_CHAMBERS || appointment.chamber?.id === chamberId,
+  )
+  const visibleAppointments = filterAppointments(appointments, chamberId, day, status, query)
+
   const tabs = appointmentTabs.map((tab) => ({
     ...tab,
-    count: chamberAppointments.filter((appointment) => appointment.day === tab.id).length,
+    count: chamberAppointments.filter((appointment) => getAppointmentDay(appointment.date) === tab.id).length,
   }))
-  const requests = chamberAppointments.filter(
-    (appointment) => appointment.status === "pending" || appointment.status === "reschedule-requested",
-  ).length
+  const requests = chamberAppointments.filter((appointment) => appointment.status === "pending").length
 
-  const changeStatus = (appointmentId: string, next: AppointmentStatus) =>
-    setAppointments((prev) =>
-      prev.map((appointment) => (appointment.id === appointmentId ? { ...appointment, status: next } : appointment)),
-    )
+  const changeStatus = (appointmentId: string, next: DoctorApiStatus) => {
+    if (next === "pending") return
+    const data: DoctorAppointmentStatusPayload = { status: next }
+    dispatch(updateDoctorAppointmentStatusThunk({ id: appointmentId, data }))
+  }
 
   const hasFilters = status !== ALL_STATUSES || query !== ""
   const clearFilters = () => {
@@ -61,8 +76,8 @@ const DoctorAppointments = () => {
               type="search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search patient name"
-              aria-label="Search patient name"
+              placeholder="Search patient name or email"
+              aria-label="Search patient name or email"
               className={`${doctorFieldClass} w-full pl-9 sm:w-64`}
             />
           </label>
@@ -74,7 +89,7 @@ const DoctorAppointments = () => {
             className={doctorFieldClass}
           >
             <option value={ALL_STATUSES}>All statuses</option>
-            {appointmentStatusList.map((item) => (
+            {doctorApiStatuses.map((item) => (
               <option key={item} value={item}>
                 {appointmentStatusStyles[item].label}
               </option>
@@ -83,19 +98,31 @@ const DoctorAppointments = () => {
         </div>
       </div>
 
-      <p className="text-sm font-medium text-doctor-muted" aria-live="polite">
-        {visibleAppointments.length} {visibleAppointments.length === 1 ? "appointment" : "appointments"}
-      </p>
+      {error && <p className="rounded-md bg-red-50 px-4 py-2 text-sm text-red-600">{error}</p>}
 
-      {visibleAppointments.length > 0 ? (
-        <AppointmentsTable appointments={visibleAppointments} chambers={doctorChambers} onStatusChange={changeStatus} />
+      {isLoading ? (
+        <p className="text-sm text-doctor-muted">Loading appointments...</p>
       ) : (
-        <DoctorEmptyState
-          title="No appointments found"
-          message="Try another tab, status or patient name."
-          actionLabel={hasFilters ? "Clear filters" : undefined}
-          onAction={clearFilters}
-        />
+        <>
+          <p className="text-sm font-medium text-doctor-muted" aria-live="polite">
+            {visibleAppointments.length} {visibleAppointments.length === 1 ? "appointment" : "appointments"}
+          </p>
+
+          {visibleAppointments.length > 0 ? (
+            <AppointmentsTable
+              appointments={visibleAppointments}
+              updatingId={updatingId}
+              onStatusChange={changeStatus}
+            />
+          ) : (
+            <DoctorEmptyState
+              title="No appointments found"
+              message="Try another tab, status or patient name."
+              actionLabel={hasFilters ? "Clear filters" : undefined}
+              onAction={clearFilters}
+            />
+          )}
+        </>
       )}
     </div>
   )

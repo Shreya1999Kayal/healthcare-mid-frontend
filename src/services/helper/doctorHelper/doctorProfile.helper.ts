@@ -1,6 +1,17 @@
 import { splitList } from "./doctorConsultations.helper"
-import { consultationTypeOptions } from "../../../constants/doctorConstants/doctorProfile.constants"
-import type { ConsultationType, DoctorProfileDetails, ProfileFormValues } from "../../../types/type/doctorType/DoctorProfile.type"
+import {
+  consultationTypeOptions,
+  PROFILE_PHOTO_MAX_SIZE,
+  PROFILE_PHOTO_TYPES,
+} from "../../../constants/doctorConstants/doctorProfile.constants"
+import type { ApiResponse } from "../../../types/interface/auth.interface"
+import type {
+  ApiDoctorProfile,
+  ConsultationType,
+  DoctorProfileDetails,
+  ProfileFormValues,
+  ProfileUpdateRequest,
+} from "../../../types/type/doctorType/DoctorProfile.type"
 
 // One item per line -> array
 export const splitLines = (text: string) =>
@@ -31,22 +42,60 @@ export const toProfileForm = (profile: DoctorProfileDetails): ProfileFormValues 
   certifications: profile.certifications.join("\n"),
 })
 
-export const fromProfileForm = (form: ProfileFormValues, current: DoctorProfileDetails): DoctorProfileDetails => ({
-  ...current,
-  name: form.name.trim(),
-  speciality: form.speciality.trim(),
+// CHANGED: backend profile -> React profile (backend "photo" = React "image")
+// rating / reviewsCount come later with the reviews API
+const fromApiProfile = (profile: ApiDoctorProfile): DoctorProfileDetails => ({
+  name: profile.name,
+  email: profile.email,
+  phone: profile.phone,
+  image: profile.photo,
+  speciality: profile.speciality,
+  registrationNo: profile.registrationNo,
+  experience: profile.experience,
+  qualifications: profile.qualifications,
+  subSpeciality: profile.subSpeciality,
+  bio: profile.bio,
+  languages: profile.languages,
+  inPersonFee: profile.inPersonFee,
+  onlineFee: profile.onlineFee,
+  consultationType: profile.consultationType,
+  expertise: profile.expertise,
+  awards: profile.awards,
+  certifications: profile.certifications,
+  rating: 0,
+  reviewsCount: 0,
+})
+
+// CHANGED: every profile API sends back { profile }
+export const getProfileFromResponse = (response: ApiResponse) => {
+  const data = response.data as { profile: ApiDoctorProfile }
+  return fromApiProfile(data.profile)
+}
+
+// CHANGED: form text -> PUT body (name, email, phone, speciality, registrationNo,
+// experience, qualifications are NOT sent, they come from the Application)
+export const toProfileUpdateRequest = (form: ProfileFormValues): ProfileUpdateRequest => ({
   subSpeciality: form.subSpeciality.trim(),
-  experience: Number(form.experience) || 0,
-  registrationNo: form.registrationNo.trim(),
-  email: form.email.trim(),
-  phone: form.phone.trim(),
-  languages: splitList(form.languages),
   bio: form.bio.trim(),
+  languages: splitList(form.languages),
   inPersonFee: Number(form.inPersonFee) || 0,
   onlineFee: Number(form.onlineFee) || 0,
   consultationType: form.consultationType,
-  qualifications: splitLines(form.qualifications),
   expertise: splitLines(form.expertise),
   awards: splitLines(form.awards),
   certifications: splitLines(form.certifications),
 })
+
+// CHANGED: picked file -> multipart body (key = backend multer name "photo")
+export const toProfilePhotoFormData = (file: File) => {
+  const formData = new FormData()
+  formData.append("photo", file)
+  return formData
+}
+
+// CHANGED: same check as backend uploadMiddleware, "" means OK
+export const getPhotoError = (file: File) => {
+  if (!PROFILE_PHOTO_TYPES.includes(file.type)) return "Only JPG, PNG or WEBP images are allowed."
+  if (file.size > PROFILE_PHOTO_MAX_SIZE) return "Photo must be 5 MB or smaller."
+  return ""
+}

@@ -1,27 +1,40 @@
-import { useState } from "react"
+import { useEffect, useState } from "react" // CHANGED: useEffect to load from the API
 import { Activity, BedDouble, CircleAlert, Gauge, Plus } from "lucide-react"
+import { toast } from "sonner" // CHANGED: show API errors
 import HospitalSummaryCard from "../../components/hospital/HospitalSummaryCard"
 import WardCard from "../../components/hospital/WardCard"
 import WardForm from "../../components/hospital/WardForm"
 import { hospitalCardClass } from "../../constants/hospitalConstants/hospitalDashboard.constants"
-import { hospitalWards, wardFilters } from "../../constants/hospitalConstants/hospitalBed.constants"
+import { wardFilters } from "../../constants/hospitalConstants/hospitalBed.constants" // CHANGED: mock hospitalWards removed
 import {
   filterWards,
-  fromWardForm,
   getFreeBeds,
   getOccupancy,
   getWardAvailability,
   isCriticalCare,
-} from "../../services/helper/hospitalHelper/hospitalBed.helper"
+} from "../../services/helper/hospitalHelper/hospitalBed.helper" // CHANGED: fromWardForm removed
+import { useAppDispatch, useAppSelector } from "../../hooks/useRedux" // CHANGED
+import {
+  changeWardOccupiedThunk,
+  deleteWardThunk,
+  getWardsThunk,
+  saveWardThunk,
+} from "../../store/slice/hospital.slice" // CHANGED
 import type { HospitalWard, WardFilter, WardFormValues } from "../../types/type/hospitalType/HospitalBed.type"
 
 const BedsICU = () => {
-  // Local copy (UI only, nothing is saved)
-  const [wards, setWards] = useState<HospitalWard[]>(hospitalWards)
+  const dispatch = useAppDispatch() // CHANGED
+  const { wards, isLoading } = useAppSelector((state) => state.hospital) // CHANGED: real wards from the API
+
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<HospitalWard | undefined>()
   const [filter, setFilter] = useState<WardFilter>("all")
   const [message, setMessage] = useState("")
+
+  // CHANGED: load when the page opens (new hospital gets an empty list)
+  useEffect(() => {
+    dispatch(getWardsThunk())
+  }, [dispatch])
 
   const shownWards = filterWards(wards, filter)
 
@@ -53,32 +66,40 @@ const BedsICU = () => {
     setEditing(undefined)
   }
 
-  const saveWard = (values: WardFormValues) => {
-    if (editing) {
-      setWards((prev) => prev.map((ward) => (ward.id === editing.id ? fromWardForm(values, ward) : ward)))
-      setMessage(`${values.name} updated.`)
+  // CHANGED: saves on the backend (add or edit)
+  const saveWard = async (values: WardFormValues) => {
+    const response = await dispatch(saveWardThunk({ id: editing?.id, values }))
+
+    if (saveWardThunk.fulfilled.match(response)) {
+      setMessage(response.payload.message)
+      closeForm()
     } else {
-      setWards((prev) => [...prev, fromWardForm(values)])
-      setMessage(`${values.name} added.`)
+      toast.error(response.payload?.message ?? "Could not save the ward.")
     }
-    closeForm()
   }
 
-  const deleteWard = (ward: HospitalWard) => {
+  // CHANGED: deletes on the backend
+  const deleteWard = async (ward: HospitalWard) => {
     if (!window.confirm(`Delete ${ward.name}?`)) return
-    setWards((prev) => prev.filter((item) => item.id !== ward.id))
-    setMessage(`${ward.name} deleted.`)
+
+    const response = await dispatch(deleteWardThunk(ward.id))
+
+    if (deleteWardThunk.fulfilled.match(response)) {
+      setMessage(response.payload.message)
+    } else {
+      toast.error(response.payload?.message ?? "Could not delete the ward.")
+    }
   }
 
-  // +1 admit, -1 discharge (stays between 0 and total)
-  const changeOccupied = (wardId: string, change: number) => {
-    setWards((prev) =>
-      prev.map((ward) => {
-        if (ward.id !== wardId) return ward
-        const occupied = Math.min(ward.total, Math.max(0, ward.occupied + change))
-        return { ...ward, occupied }
-      }),
-    )
+  // CHANGED: +1 admit, -1 discharge on the backend
+  const changeOccupied = async (wardId: string, change: number) => {
+    const response = await dispatch(changeWardOccupiedThunk({ id: wardId, change }))
+
+    if (changeWardOccupiedThunk.fulfilled.match(response)) {
+      setMessage(response.payload.message)
+    } else {
+      toast.error(response.payload?.message ?? "Could not update the beds.")
+    }
   }
 
   return (
@@ -149,7 +170,12 @@ const BedsICU = () => {
         ))}
       </div>
 
-      {shownWards.length === 0 ? (
+      {/* CHANGED: loading -> empty (no wards yet) -> no ward of this type -> list */}
+      {isLoading && wards.length === 0 ? (
+        <p className={`${hospitalCardClass} text-center text-sm text-hospital-muted`}>Loading wards...</p>
+      ) : wards.length === 0 ? (
+        <p className={`${hospitalCardClass} text-center text-sm text-hospital-muted`}>No wards yet. Add your first ward.</p>
+      ) : shownWards.length === 0 ? (
         <p className={`${hospitalCardClass} text-center text-sm text-hospital-muted`}>No wards of this type yet.</p>
       ) : (
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">

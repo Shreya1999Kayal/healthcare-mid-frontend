@@ -1,48 +1,65 @@
-import { useState } from "react"
+import { useEffect } from "react"
 import { useOutletContext, useSearchParams } from "react-router-dom"
 import { Plus, Search } from "lucide-react"
+import { toast } from "sonner"
 import DoctorEmptyState from "../../components/doctor/DoctorEmptyState"
 import PrescriptionForm from "../../components/doctor/PrescriptionForm"
 import PrescriptionsTable from "../../components/doctor/PrescriptionsTable"
 import PrescriptionView from "../../components/doctor/PrescriptionView"
-import { ALL_CHAMBERS, doctorAppointments, doctorChambers, doctorFieldClass } from "../../constants/doctorConstants/doctorDashboard.constants"
-import { doctorPatients } from "../../constants/doctorConstants/doctorPatients.constants"
-import { doctorPrescriptions } from "../../constants/doctorConstants/doctorPrescriptions.constants"
-import { filterByChamber } from "../../services/helper/doctorHelper/doctorDashboard.helper"
-import { getVisiblePatients } from "../../services/helper/doctorHelper/doctorPatients.helper"
-import { searchPrescriptions } from "../../services/helper/doctorHelper/doctorPrescriptions.helper"
+import { doctorFieldClass } from "../../constants/doctorConstants/doctorDashboard.constants"
+import { useAppDispatch, useAppSelector } from "../../hooks/useRedux"
+import { filterPrescriptionsByChamber, searchPrescriptions } from "../../services/helper/doctorHelper/doctorPrescriptions.helper"
+import {
+  closePrescriptionForm,
+  createDoctorPrescriptionThunk,
+  getDoctorPrescriptionsThunk,
+  getPendingVisitsThunk,
+  openPrescriptionForm,
+  setPrescriptionQuery,
+  setPrescriptionViewId,
+} from "../../store/slice/doctorPrescription.slice"
 import type { DoctorOutletContext } from "../../types/interface/doctorInterface/DoctorDashboard.interface"
-import type { DoctorPrescription } from "../../types/type/doctorType/DoctorPrescriptions.type"
+import type { PrescriptionFormValues } from "../../types/type/doctorType/DoctorPrescriptions.type"
 
-// Access rule: prescriptions only for patients who have an appointment with this doctor
-const allowedPatients = getVisiblePatients(doctorPatients, doctorAppointments, ALL_CHAMBERS, "")
-
+// CHANGED: real prescriptions from the API, no mock data and no useState
 const DoctorPrescriptions = () => {
   const { chamberId } = useOutletContext<DoctorOutletContext>()
-  // ?patient=p3 opens the form for that patient (used by "Write prescription")
+  // ?appointment=<id> opens the form for that visit (sent after "Complete consultation")
   const [searchParams, setSearchParams] = useSearchParams()
-  const presetParam = searchParams.get("patient") ?? ""
-  const presetPatient = allowedPatients.some((patient) => patient.id === presetParam) ? presetParam : ""
+  const presetId = searchParams.get("appointment") ?? ""
 
-  const [prescriptions, setPrescriptions] = useState<DoctorPrescription[]>(doctorPrescriptions)
-  const [showForm, setShowForm] = useState(presetPatient !== "")
-  const [viewId, setViewId] = useState<string | null>(null)
-  const [query, setQuery] = useState("")
-  const [message, setMessage] = useState("")
+  const dispatch = useAppDispatch()
+  const { prescriptions, pendingVisits, isLoading, isSaving, error, query, viewId, showForm } = useAppSelector(
+    (state) => state.doctorPrescription,
+  )
 
-  const visiblePrescriptions = searchPrescriptions(filterByChamber(prescriptions, chamberId), query)
+  const visible = searchPrescriptions(filterPrescriptionsByChamber(prescriptions, chamberId), query)
   const viewing = prescriptions.find((prescription) => prescription.id === viewId)
 
+  // CHANGED: load list + visits that still need a prescription
+  useEffect(() => {
+    dispatch(getDoctorPrescriptionsThunk())
+    dispatch(getPendingVisitsThunk())
+  }, [dispatch])
+
+  // CHANGED: coming from Consultations -> open the form straight away
+  useEffect(() => {
+    if (presetId) dispatch(openPrescriptionForm())
+  }, [dispatch, presetId])
+
   const closeForm = () => {
-    setShowForm(false)
-    if (presetParam) setSearchParams({}, { replace: true })
+    dispatch(closePrescriptionForm())
+    if (presetId) setSearchParams({}, { replace: true })
   }
 
-  const savePrescription = (prescription: DoctorPrescription) => {
-    setPrescriptions((prev) => [prescription, ...prev])
-    closeForm()
-    setMessage(`Prescription saved for ${prescription.patient}.`)
-    setViewId(prescription.id) // open it so it can be printed straight away
+  const savePrescription = async (values: PrescriptionFormValues) => {
+    const response = await dispatch(createDoctorPrescriptionThunk(values))
+    if (createDoctorPrescriptionThunk.fulfilled.match(response)) {
+      toast.success(response.payload.message)
+      if (presetId) setSearchParams({}, { replace: true })
+    } else {
+      toast.error(response.payload?.message ?? "Could not save the prescription.")
+    }
   }
 
   return (
@@ -51,16 +68,13 @@ const DoctorPrescriptions = () => {
         <div>
           <h1 className="text-2xl font-extrabold text-doctor-navy md:text-3xl">Prescriptions</h1>
           <p className="text-sm text-doctor-muted" aria-live="polite">
-            {visiblePrescriptions.length} {visiblePrescriptions.length === 1 ? "prescription" : "prescriptions"}
+            {visible.length} {visible.length === 1 ? "prescription" : "prescriptions"}
           </p>
         </div>
         {!showForm && (
           <button
             type="button"
-            onClick={() => {
-              setMessage("")
-              setShowForm(true)
-            }}
+            onClick={() => dispatch(openPrescriptionForm())}
             className="flex items-center gap-2 rounded-md bg-doctor-primary px-4 py-2 text-sm font-semibold text-white hover:bg-doctor-primary-dark"
           >
             <Plus size={16} /> New prescription
@@ -68,19 +82,14 @@ const DoctorPrescriptions = () => {
         )}
       </div>
 
-      {message && (
-        <p className="rounded-md bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700" role="status">
-          {message}
-        </p>
-      )}
+      {error && <p className="rounded-md bg-red-50 px-4 py-2 text-sm text-red-600">{error}</p>}
 
       {showForm && (
         <PrescriptionForm
-          key={presetPatient}
-          patients={allowedPatients}
-          chambers={doctorChambers}
-          appointments={doctorAppointments}
-          initialPatientId={presetPatient}
+          key={`${presetId}-${pendingVisits.length}`} // reset when the visits arrive
+          visits={pendingVisits}
+          initialAppointmentId={presetId}
+          isSaving={isSaving}
           onSave={savePrescription}
           onCancel={closeForm}
         />
@@ -91,25 +100,27 @@ const DoctorPrescriptions = () => {
         <input
           type="search"
           value={query}
-          onChange={(event) => setQuery(event.target.value)}
+          onChange={(event) => dispatch(setPrescriptionQuery(event.target.value))}
           placeholder="Search patient name"
           aria-label="Search patient name"
           className={`${doctorFieldClass} w-full pl-9`}
         />
       </label>
 
-      {visiblePrescriptions.length > 0 ? (
-        <PrescriptionsTable prescriptions={visiblePrescriptions} chambers={doctorChambers} onView={setViewId} />
+      {isLoading ? (
+        <p className="text-sm text-doctor-muted">Loading prescriptions...</p>
+      ) : visible.length > 0 ? (
+        <PrescriptionsTable prescriptions={visible} onView={(id) => dispatch(setPrescriptionViewId(id))} />
       ) : (
         <DoctorEmptyState
-          title="No prescriptions found"
-          message="Try another name or choose All chambers."
+          title="No prescriptions yet"
+          message={query ? "Try another name or choose All chambers." : "Complete a consultation, then write its prescription."}
           actionLabel={query ? "Clear search" : undefined}
-          onAction={() => setQuery("")}
+          onAction={() => dispatch(setPrescriptionQuery(""))}
         />
       )}
 
-      {viewing && <PrescriptionView prescription={viewing} chambers={doctorChambers} onClose={() => setViewId(null)} />}
+      {viewing && <PrescriptionView prescription={viewing} onClose={() => dispatch(setPrescriptionViewId(null))} />}
     </div>
   )
 }

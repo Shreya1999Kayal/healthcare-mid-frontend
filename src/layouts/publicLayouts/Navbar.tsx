@@ -3,9 +3,9 @@ import { HeartPulse } from "lucide-react"
 import { NavLink, useLocation, useNavigate } from "react-router-dom"
 import { useAppDispatch, useAppSelector } from "../../hooks/useRedux"
 import { useLogout } from "../../hooks/useLogout"
-import { handleAuthModeChange, handleAuthOpenDialog } from "../../store/slice/auth.slice"
+import { handleAuthOpenDialog } from "../../store/slice/auth.slice"
 import { getDashboardPath } from "../../services/helper/auth.helper"
-import type { AuthMode } from "../../types/type/auth.type"
+
 import { motion } from "framer-motion"
 import { hoverGradient, primaryGradient } from "../../constants/public/ui.constants"
 
@@ -30,11 +30,11 @@ const Navbar = () => {
   const logout = useLogout()
   const { isAuthenticate, user } = useAppSelector((state) => state.auth)
 
-  // Login / Sign up open the auth dialog
-  const openAuth = (mode: AuthMode) => {
-    dispatch(handleAuthModeChange(mode))
-    dispatch(handleAuthOpenDialog())
-  }
+  // // Login / Sign up open the auth dialog
+  // const openAuth = (mode: AuthMode) => {
+  //   dispatch(handleAuthModeChange(mode))
+  //   dispatch(handleAuthOpenDialog())
+  // }
 
   return (
     <AppBar
@@ -127,29 +127,15 @@ const Navbar = () => {
               </Button>
             </>
           ) : (
-            <>
-              <Button
-                onClick={() => openAuth("Login")}
-                variant="outlined"
-                size="small"
-                sx={{
-                  borderRadius: 999,
-                  px: 2.5,
-                  "&:hover": { background: primaryGradient, color: "#FFFFFF", borderColor: "transparent" },
-                }}
-              >
-                Login
-              </Button>
-              <Button
-                onClick={() => openAuth("SignUp")}
-                variant="contained"
-                size="small"
-                disableElevation
-                sx={{ borderRadius: 999, px: 2.5, background: primaryGradient, "&:hover": { background: hoverGradient } }}
-              >
-                Sign up
-              </Button>
-            </>
+            <Button
+              onClick={() => dispatch(handleAuthOpenDialog())}
+              variant="contained"
+              size="small"
+              disableElevation
+              sx={{ borderRadius: 999, px: 2.5, background: primaryGradient, "&:hover": { background: hoverGradient } }}
+            >
+              Login
+            </Button>
           )}
         </Box>
       </Toolbar>

@@ -1,32 +1,45 @@
-import { useState } from "react"
+import { useEffect, useState } from "react" // CHANGED: useEffect to load from the API
 import { Ambulance, CircleCheck, Navigation, Plus, Search, Wrench } from "lucide-react"
+import { toast } from "sonner" // CHANGED: show API errors
 import AmbulanceCard from "../../components/hospital/AmbulanceCard"
 import AmbulanceForm from "../../components/hospital/AmbulanceForm"
 import HospitalSummaryCard from "../../components/hospital/HospitalSummaryCard"
 import { hospitalCardClass, hospitalFieldClass } from "../../constants/hospitalConstants/hospitalDashboard.constants"
-import { ambulanceFilters, hospitalAmbulanceList } from "../../constants/hospitalConstants/hospitalAmbulance.constants"
-import { filterAmbulances, fromAmbulanceForm } from "../../services/helper/hospitalHelper/hospitalAmbulance.helper"
-import type { AmbulanceFilter, AmbulanceFormValues, AmbulanceTrip, AmbulanceVehicle } from "../../types/type/hospitalType/HospitalAmbulance.type"
+import { ambulanceFilters } from "../../constants/hospitalConstants/hospitalAmbulance.constants" // CHANGED: mock list removed
+import { filterAmbulances } from "../../services/helper/hospitalHelper/hospitalAmbulance.helper" // CHANGED: fromAmbulanceForm removed
+import { useAppDispatch, useAppSelector } from "../../hooks/useRedux" // CHANGED
+import {
+  changeAmbulanceStatusThunk,
+  completeAmbulanceTripThunk,
+  deleteAmbulanceThunk,
+  dispatchAmbulanceThunk,
+  getAmbulancesThunk,
+  saveAmbulanceThunk,
+} from "../../store/slice/hospital.slice" // CHANGED
+import type {
+  AmbulanceFilter,
+  AmbulanceFormValues,
+  AmbulanceTripValues,
+  AmbulanceVehicle,
+} from "../../types/type/hospitalType/HospitalAmbulance.type" // CHANGED: AmbulanceTrip -> AmbulanceTripValues
 
 const Ambulances = () => {
-  // Local copy (UI only, nothing is saved)
-  const [ambulances, setAmbulances] = useState<AmbulanceVehicle[]>(hospitalAmbulanceList)
+  const dispatch = useAppDispatch() // CHANGED
+  const { ambulances, isLoading } = useAppSelector((state) => state.hospital) // CHANGED: real ambulances from the API
+
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<AmbulanceVehicle | undefined>()
   const [search, setSearch] = useState("")
   const [filter, setFilter] = useState<AmbulanceFilter>("all")
   const [message, setMessage] = useState("")
 
+  // CHANGED: load when the page opens (new hospital gets an empty list)
+  useEffect(() => {
+    dispatch(getAmbulancesThunk())
+  }, [dispatch])
+
   const shownAmbulances = filterAmbulances(ambulances, search, filter)
   const countByStatus = (status: AmbulanceVehicle["status"]) => ambulances.filter((item) => item.status === status).length
-
-  // Changes one ambulance and shows a message
-  const updateAmbulance = (ambulanceId: string, change: Partial<AmbulanceVehicle>, text: string) => {
-    setAmbulances((prev) => prev.map((item) => (item.id === ambulanceId ? { ...item, ...change } : item)))
-    setMessage(text)
-  }
-
-  const getVehicleNo = (ambulanceId: string) => ambulances.find((item) => item.id === ambulanceId)?.vehicleNo ?? ""
 
   const openAdd = () => {
     setEditing(undefined)
@@ -46,39 +59,65 @@ const Ambulances = () => {
     setEditing(undefined)
   }
 
-  const saveAmbulance = (values: AmbulanceFormValues) => {
-    const saved = fromAmbulanceForm(values, editing)
+  // CHANGED: saves on the backend (add or edit)
+  const saveAmbulance = async (values: AmbulanceFormValues) => {
+    const response = await dispatch(saveAmbulanceThunk({ id: editing?.id, values }))
 
-    if (editing) {
-      setAmbulances((prev) => prev.map((item) => (item.id === editing.id ? saved : item)))
-      setMessage(`${saved.vehicleNo} updated.`)
+    if (saveAmbulanceThunk.fulfilled.match(response)) {
+      setMessage(response.payload.message)
+      closeForm()
     } else {
-      setAmbulances((prev) => [...prev, saved])
-      setMessage(`${saved.vehicleNo} added.`)
+      toast.error(response.payload?.message ?? "Could not save the ambulance.")
     }
-    closeForm()
   }
 
-  const deleteAmbulance = (ambulance: AmbulanceVehicle) => {
+  // CHANGED: deletes on the backend
+  const deleteAmbulance = async (ambulance: AmbulanceVehicle) => {
     if (!window.confirm(`Delete ambulance ${ambulance.vehicleNo}?`)) return
-    setAmbulances((prev) => prev.filter((item) => item.id !== ambulance.id))
-    setMessage(`${ambulance.vehicleNo} deleted.`)
+
+    const response = await dispatch(deleteAmbulanceThunk(ambulance.id))
+
+    if (deleteAmbulanceThunk.fulfilled.match(response)) {
+      setMessage(response.payload.message)
+    } else {
+      toast.error(response.payload?.message ?? "Could not delete the ambulance.")
+    }
   }
 
-  const dispatchAmbulance = (ambulanceId: string, trip: AmbulanceTrip) =>
-    updateAmbulance(ambulanceId, { status: "on-duty", trip }, `${getVehicleNo(ambulanceId)} sent to ${trip.pickup}.`)
+  // CHANGED: available -> on-duty on the backend
+  const dispatchAmbulance = async (ambulanceId: string, trip: AmbulanceTripValues) => {
+    const response = await dispatch(dispatchAmbulanceThunk({ id: ambulanceId, trip }))
 
-  const completeTrip = (ambulanceId: string) =>
-    updateAmbulance(ambulanceId, { status: "available", trip: undefined }, `${getVehicleNo(ambulanceId)} is back and available.`)
+    if (dispatchAmbulanceThunk.fulfilled.match(response)) {
+      setMessage(response.payload.message)
+    } else {
+      toast.error(response.payload?.message ?? "Could not send the ambulance.")
+    }
+  }
 
-  const toggleMaintenance = (ambulanceId: string) => {
+  // CHANGED: on-duty -> available on the backend
+  const completeTrip = async (ambulanceId: string) => {
+    const response = await dispatch(completeAmbulanceTripThunk(ambulanceId))
+
+    if (completeAmbulanceTripThunk.fulfilled.match(response)) {
+      setMessage(response.payload.message)
+    } else {
+      toast.error(response.payload?.message ?? "Could not complete the trip.")
+    }
+  }
+
+  // CHANGED: available <-> maintenance on the backend
+  const toggleMaintenance = async (ambulanceId: string) => {
     const current = ambulances.find((item) => item.id === ambulanceId)
     if (!current) return
 
-    if (current.status === "maintenance") {
-      updateAmbulance(ambulanceId, { status: "available" }, `${current.vehicleNo} is back in service.`)
+    const status = current.status === "maintenance" ? "available" : "maintenance"
+    const response = await dispatch(changeAmbulanceStatusThunk({ id: ambulanceId, status }))
+
+    if (changeAmbulanceStatusThunk.fulfilled.match(response)) {
+      setMessage(response.payload.message)
     } else {
-      updateAmbulance(ambulanceId, { status: "maintenance" }, `${current.vehicleNo} sent to maintenance.`)
+      toast.error(response.payload?.message ?? "Could not change the status.")
     }
   }
 
@@ -146,7 +185,12 @@ const Ambulances = () => {
         </div>
       </div>
 
-      {shownAmbulances.length === 0 ? (
+      {/* CHANGED: loading -> empty (no ambulances yet) -> no match -> list */}
+      {isLoading && ambulances.length === 0 ? (
+        <p className={`${hospitalCardClass} text-center text-sm text-hospital-muted`}>Loading ambulances...</p>
+      ) : ambulances.length === 0 ? (
+        <p className={`${hospitalCardClass} text-center text-sm text-hospital-muted`}>No ambulances yet. Add your first ambulance.</p>
+      ) : shownAmbulances.length === 0 ? (
         <p className={`${hospitalCardClass} text-center text-sm text-hospital-muted`}>No ambulances match your search.</p>
       ) : (
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">

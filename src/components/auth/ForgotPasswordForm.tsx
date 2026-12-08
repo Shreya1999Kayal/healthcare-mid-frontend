@@ -11,11 +11,12 @@ import type { ForgotPasswordPayload } from "../../types/interface/forgotPassword
 
 const ForgotPasswordForm = () => {
   const dispatch = useAppDispatch()
-  const { isLoading, isError } = useAppSelector((state) => state.auth)
+  const { isLoading } = useAppSelector((state) => state.auth)
 
   const {
     register,
     reset,
+    setError, // CHANGED: to show the server error under the email field
     handleSubmit,
     formState: { errors },
   } = useForm<ForgotPasswordPayload>({
@@ -29,6 +30,10 @@ const ForgotPasswordForm = () => {
     if (forgotPasswordUseThuk.fulfilled.match(response)) {
       toast.success("OTP sent to your email")
       reset() // the slice switches the dialog to ResetPassword
+    } else {
+      // CHANGED: e.g. "This email is not registered. Please sign up first." shown below the email
+      const message = (response.payload as { message?: string })?.message ?? "Something went wrong"
+      setError("email", { type: "server", message })
     }
   }
 
@@ -49,12 +54,6 @@ const ForgotPasswordForm = () => {
           register={register(input.name)}
         />
       ))}
-
-      {isError && (
-        <Typography color="error" variant="body2">
-          {isError}
-        </Typography>
-      )}
 
       <Button variant="contained" type="submit" disabled={isLoading}>
         {isLoading ? <CircularProgress size={24} /> : "Send Code"}

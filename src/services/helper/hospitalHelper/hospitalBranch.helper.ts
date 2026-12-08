@@ -1,4 +1,4 @@
-import type { BranchFilter, BranchFormErrors, BranchFormValues, HospitalBranch } from "../../../types/type/hospitalType/HospitalBranch.type"
+import type { BranchFilter, BranchFormErrors, BranchFormValues, BranchPayload, HospitalBranch } from "../../../types/type/hospitalType/HospitalBranch.type"
 
 export const validateBranch = (form: BranchFormValues): BranchFormErrors => {
   const errors: BranchFormErrors = {}
@@ -8,8 +8,10 @@ export const validateBranch = (form: BranchFormValues): BranchFormErrors => {
   if (!form.city.trim()) errors.city = "City is required"
   if (!form.address.trim()) errors.address = "Address is required"
   if (!/^\d{6}$/.test(form.pincode.trim())) errors.pincode = "Enter a 6-digit pincode"
-  if (!/^\+?[\d\s-]{10,15}$/.test(form.phone.trim())) errors.phone = "Enter a valid phone number"
-  if (!form.beds || Number(form.beds) <= 0) errors.beds = "Total beds must be more than 0"
+  // CHANGED: same rule as the backend (exactly 10 digits, spaces ignored)
+  if (!/^\d{10}$/.test(form.phone.replace(/\s/g, ""))) errors.phone = "Enter a 10-digit phone number"
+  // CHANGED: whole numbers only
+  if (!Number.isInteger(Number(form.beds)) || Number(form.beds) <= 0) errors.beds = "Total beds must be a whole number more than 0"
 
   return errors
 }
@@ -23,21 +25,22 @@ export const toBranchForm = (branch: HospitalBranch): BranchFormValues => ({
   manager: branch.manager,
   beds: String(branch.beds),
   emergency24x7: branch.emergency24x7,
+  lat: branch.lat ?? null, // CHANGED
+  lng: branch.lng ?? null, // CHANGED
 })
 
-// current = branch being edited; empty when adding a new one
-export const fromBranchForm = (form: BranchFormValues, current?: HospitalBranch): HospitalBranch => ({
-  id: current?.id ?? `br${Date.now()}`,
-  isMain: current?.isMain ?? false,
-  status: current?.status ?? "active",
+// CHANGED: form -> backend body
+export const toBranchPayload = (form: BranchFormValues): BranchPayload => ({
   name: form.name.trim(),
   city: form.city.trim(),
   address: form.address.trim(),
   pincode: form.pincode.trim(),
-  phone: form.phone.trim(),
+  phone: form.phone.replace(/\s/g, ""),
   manager: form.manager.trim(),
   beds: Number(form.beds),
   emergency24x7: form.emergency24x7,
+  lat: form.lat, // CHANGED: ER map pin
+  lng: form.lng, // CHANGED
 })
 
 // Status tab + search box (name, city or manager)

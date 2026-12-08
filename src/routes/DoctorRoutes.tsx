@@ -16,13 +16,18 @@ import DoctorQueue from "../pages/doctor/DoctorQueue"
 import DoctorAppointments from "../pages/doctor/DoctorAppointments"
 import DoctorApplication from "../pages/doctor/DoctorApplication"
 import DoctorDashboard from "../pages/doctor/DoctorDashboard"
+import RoleProtect from "../components/auth/RoleProtect"
 
 
 // Every section ends with the doctor id: /doctorDashboard/<section>/:id
 // /doctorDashboard alone shows a list of the sample doctors (see DoctorLayout)
 export const doctorRoutes: RouteObject = {
   path: DOCTOR_BASE_PATH,
-  element: <DoctorLayout />,
+  element: (
+    <RoleProtect roles={["doctor"]}>
+      <DoctorLayout />
+    </RoleProtect>
+  ),
   children: [
     { path: "dashboard/:id", element: <DoctorDashboard /> },
     { path: "application/:id", element: <DoctorApplication /> },

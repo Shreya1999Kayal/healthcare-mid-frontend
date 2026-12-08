@@ -16,12 +16,17 @@ import { bloodRoutes } from "./BloodRoutes";
 import { donorRoutes } from "./DonorRoutes";
 import { adminRoutes } from "./AdminRoutes";
 import { patientRoutes } from "./PatientRoutes";
+import AuthenticationProtect from "../components/auth/AuthenticationProtect";
+import AdminProtect from "../components/auth/AdminProtect";
+import AdminLogin from "../pages/admin/AdminLogin";
+import { ADMIN_LOGIN_PATH } from "../constants/authConstants/auth.constants";
+import AmbulanceTrack from "../pages/public/AmbulanceTrack"; // CHANGED: driver link (public, no navbar)
 
 
 
 
 
-
+ 
 const Routes = createBrowserRouter([
   {
     element: <PublicWrapper />,
@@ -40,12 +45,21 @@ const Routes = createBrowserRouter([
       
     ],
   },
-  doctorRoutes,
-  hospitalRoutes,
-  bloodRoutes,
-  donorRoutes,
-  adminRoutes,
-  patientRoutes,
+  {
+    element: <AuthenticationProtect />,
+    children: [doctorRoutes, hospitalRoutes, bloodRoutes, donorRoutes, patientRoutes],
+  },
+   { path: ADMIN_LOGIN_PATH, element: <AdminLogin /> },
+
+  // CHANGED: admin dashboard only for the logged in admin (was open to everyone)
+  {
+    element: <AdminProtect />,
+    children: [adminRoutes],
+  },
+
+  // CHANGED: ambulance driver opens this from WhatsApp (no login)
+  { path: "/track/:token", element: <AmbulanceTrack /> },
+
   { path: "*", element: <NotFound /> },
  
 ])

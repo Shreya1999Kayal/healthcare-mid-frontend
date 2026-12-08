@@ -1,9 +1,9 @@
 import StatusBadge from "./StatusBadge"
 import { doctorCardClass } from "../../constants/doctorConstants/doctorDashboard.constants"
-import { getChamberName } from "../../services/helper/doctorHelper/doctorDashboard.helper"
 import type { ConsultationPatientListProps } from "../../types/interface/doctorInterface/DoctorConsultations.interface"
 
-const ConsultationPatientList = ({ appointments, chambers, selectedId, onSelect }: ConsultationPatientListProps) => {
+// CHANGED: name + chamber name come from the API (no chambers prop, no mock mode)
+const ConsultationPatientList = ({ appointments, selectedId, onSelect }: ConsultationPatientListProps) => {
   return (
     <section className={doctorCardClass}>
       <h2 className="mb-4 text-lg font-bold text-doctor-navy">Today's patients</h2>
@@ -26,11 +26,11 @@ const ConsultationPatientList = ({ appointments, chambers, selectedId, onSelect 
                   }`}
                 >
                   <div className="flex items-center justify-between gap-2">
-                    <p className="font-semibold text-doctor-navy">{appointment.patient}</p>
+                    <p className="font-semibold text-doctor-navy">{appointment.patientName}</p>
                     <StatusBadge status={appointment.status} />
                   </div>
                   <p className="mt-1 text-xs text-doctor-muted">
-                    {appointment.time} · {getChamberName(chambers, appointment.chamberId)} · {appointment.mode}
+                    {appointment.time} · {appointment.chamberName}
                   </p>
                 </button>
               </li>

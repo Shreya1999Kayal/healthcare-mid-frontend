@@ -33,9 +33,9 @@ const ApplicationForm = ({ application, onSubmit, onCancel }: ApplicationFormPro
     setErrors((prev) => ({ ...prev, [name]: undefined }))
   }
 
-  // UI only: keeps the file name, nothing is uploaded
+  // CHANGED: keeps the real File so it is uploaded on submit
   const pickFile = (key: ApplicationDocumentKey, file: File) => {
-    setDocuments((prev) => ({ ...prev, [key]: { fileName: file.name, uploadedOn: formatIsoDate(DOCTOR_TODAY) } }))
+    setDocuments((prev) => ({ ...prev, [key]: { fileName: file.name, uploadedOn: formatIsoDate(DOCTOR_TODAY), file } }))
     setErrors((prev) => ({ ...prev, [key]: undefined }))
   }
 
@@ -90,7 +90,7 @@ const ApplicationForm = ({ application, onSubmit, onCancel }: ApplicationFormPro
       <section className={`${doctorCardClass} flex flex-col gap-4`}>
         <div>
           <h2 className="text-lg font-bold text-doctor-navy">Documents</h2>
-          <p className="text-sm text-doctor-muted">PDF or image. Upload a clear scan of the full page.</p>
+          <p className="text-sm text-doctor-muted">PDF only, up to 5 MB. Upload a clear scan of the full page.</p> {/* CHANGED: backend takes PDF only */}
         </div>
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {applicationDocuments.map((config) => (

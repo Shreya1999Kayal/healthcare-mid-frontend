@@ -1,15 +1,17 @@
 import DoctorAvatar from "./DoctorAvatar"
 import { doctorCardClass } from "../../constants/doctorConstants/doctorDashboard.constants"
-import { genderLabel } from "../../constants/doctorConstants/doctorPatients.constants"
-import { getChamberName } from "../../services/helper/doctorHelper/doctorDashboard.helper"
+import { formatIsoDate } from "../../services/helper/doctorHelper/doctorDashboard.helper"
 import type { PatientSummaryProps } from "../../types/interface/doctorInterface/DoctorConsultations.interface"
 
-const PatientSummary = ({ patient, appointment, chambers, consultations }: PatientSummaryProps) => {
+// CHANGED: patient profile + past visits from the API
+const PatientSummary = ({ detail }: PatientSummaryProps) => {
+  const { patient, appointment, pastVisits } = detail
+
   const info = [
-    { label: "Age", value: `${patient.age} yrs` },
-    { label: "Gender", value: genderLabel[patient.gender] },
-    { label: "Blood group", value: patient.bloodGroup },
-    { label: "Phone", value: patient.phone },
+    { label: "Age", value: patient.age ? `${patient.age} yrs` : "—" },
+    { label: "Gender", value: patient.gender || "—" },
+    { label: "Blood group", value: patient.bloodGroup || "—" },
+    { label: "Phone", value: patient.phone || "—" },
   ]
 
   return (
@@ -19,7 +21,7 @@ const PatientSummary = ({ patient, appointment, chambers, consultations }: Patie
         <div>
           <h2 className="text-xl font-bold text-doctor-navy">{patient.name}</h2>
           <p className="text-sm text-doctor-muted">
-            {appointment.reason} · {appointment.time} · {getChamberName(chambers, appointment.chamberId)}
+            {appointment.reason || "General visit"} · {appointment.time} · {appointment.chamberName}
           </p>
         </div>
       </div>
@@ -28,22 +30,22 @@ const PatientSummary = ({ patient, appointment, chambers, consultations }: Patie
         {info.map((item) => (
           <div key={item.label} className="rounded-xl bg-doctor-bg p-3">
             <p className="text-xs text-doctor-muted">{item.label}</p>
-            <p className="text-sm font-semibold text-doctor-navy">{item.value}</p>
+            <p className="text-sm font-semibold capitalize text-doctor-navy">{item.value}</p>
           </div>
         ))}
       </div>
 
       <h3 className="mb-2 mt-5 text-xs font-bold uppercase tracking-wide text-doctor-muted">Past visits</h3>
-      {consultations.length === 0 ? (
+      {pastVisits.length === 0 ? (
         <p className="text-sm text-doctor-muted">First visit with you.</p>
       ) : (
         <ul className="divide-y divide-doctor-border">
-          {consultations.map((consultation) => (
-            <li key={consultation.id} className="py-2.5">
+          {pastVisits.map((visit) => (
+            <li key={visit.id} className="py-2.5">
               <p className="text-sm font-semibold text-doctor-navy">
-                {consultation.date} · {consultation.diagnosis}
+                {formatIsoDate(visit.date)} · {visit.diagnosis || visit.reason || "Visit"}
               </p>
-              <p className="text-xs text-doctor-muted">{consultation.symptoms}</p>
+              {visit.symptoms && <p className="text-xs text-doctor-muted">{visit.symptoms}</p>}
             </li>
           ))}
         </ul>

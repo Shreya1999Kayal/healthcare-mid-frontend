@@ -1,6 +1,4 @@
-import { appointmentStatusStyles } from "./doctorDashboard.constants"
-import type { AppointmentStatus } from "../../types/type/doctorType/DoctorDashboard.type"
-import type { ActionTone, AppointmentAction, AppointmentTab } from "../../types/type/doctorType/DoctorAppointments.type"
+import type { ActionTone, AppointmentAction, AppointmentTab, DoctorApiStatus } from "../../types/type/doctorType/DoctorAppointments.type"
 
 // Value of the status filter that shows every status
 export const ALL_STATUSES = "all"
@@ -11,32 +9,21 @@ export const appointmentTabs: AppointmentTab[] = [
   { id: "past", label: "Past" },
 ]
 
-// All 10 statuses, in the same order as the badge styles
-export const appointmentStatusList = Object.keys(appointmentStatusStyles) as AppointmentStatus[]
+// Statuses a patient booking can have (same as the doctor appointments API)
+export const doctorApiStatuses: DoctorApiStatus[] = ["pending", "confirmed", "completed", "cancelled"]
 
-const bookedActions: AppointmentAction[] = [
-  { label: "Mark no-show", next: "no-show", tone: "neutral" },
-  { label: "Cancel", next: "cancelled", tone: "danger" },
-]
-
-// Buttons shown for each status (empty = no action left)
-export const appointmentActions: Record<AppointmentStatus, AppointmentAction[]> = {
+// Buttons the API allows. Complete is hidden for a future visit in the helper.
+export const appointmentActions: Record<DoctorApiStatus, AppointmentAction[]> = {
   pending: [
-    { label: "Approve", next: "confirmed", tone: "primary" },
-    { label: "Reject", next: "rejected", tone: "danger" },
+    { label: "Confirm", next: "confirmed", tone: "primary" },
+    { label: "Cancel", next: "cancelled", tone: "danger" },
   ],
-  "reschedule-requested": [
-    { label: "Accept reschedule", next: "rescheduled", tone: "primary" },
-    { label: "Decline", next: "confirmed", tone: "neutral" },
+  confirmed: [
+    { label: "Mark completed", next: "completed", tone: "primary" },
+    { label: "Cancel", next: "cancelled", tone: "danger" },
   ],
-  confirmed: bookedActions,
-  rescheduled: bookedActions,
-  "checked-in": [],
-  "in-consultation": [],
   completed: [],
   cancelled: [],
-  rejected: [],
-  "no-show": [],
 }
 
 export const actionToneClass: Record<ActionTone, string> = {

@@ -14,7 +14,7 @@ import {
   UserRound,
   Users,
 } from "lucide-react"
-import type { AdminAccount, AdminNavLink } from "../../types/type/adminType/AdminDashboard.type"
+import type { AdminNavLink } from "../../types/type/adminType/AdminDashboard.type"
 
 // Start of every admin dashboard URL
 export const ADMIN_BASE_PATH = "/adminDashboard"
@@ -49,5 +49,3 @@ export const adminNavLinks: AdminNavLink[] = [
   { label: "Feedback and reviews", section: "feedback", icon: MessageSquare },
 ]
 
-// The only admin (placeholder until login is built)
-export const adminAccount: AdminAccount = { id: "a1", name: "Seva Admin", email: "admin@seva.in" }

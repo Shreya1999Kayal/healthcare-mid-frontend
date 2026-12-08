@@ -72,6 +72,32 @@ export const loginFns = async (data: LoginPayload): Promise<LoginResponse> => {
   }
 }
 
+//same as loginFns, but calls the admin login API
+export const adminLoginFns = async (data: LoginPayload): Promise<LoginResponse> => {
+  try {
+    const response = await api.post(`${endpoints.admin.login}`, data)
+    const body = response?.data
+
+    if (body?.success) {
+      const result = body?.data ?? body
+      const accessToken = result?.accessToken ?? body?.accessToken
+      const refreshToken = result?.refreshToken ?? body?.refreshToken
+      const user = result?.user ?? body?.user
+
+      if (accessToken) Cookie.set("accessToken", accessToken)
+      if (refreshToken) Cookie.set("refreshToken", refreshToken)
+      if (user?.role) Cookie.set("role", user.role)
+      if (user) Cookie.set("user", JSON.stringify(user)) // cookie can only hold a string
+
+      return { ...body, accessToken, refreshToken, user }
+    }
+    return body
+  } catch (error) {
+    console.log("Error in adminLoginFns - ", error)
+    return getErrorResponse(error)
+  }
+}
+
 export const forgotPasswordFns = async (data: ForgotPasswordPayload): Promise<ApiResponse> => {
   try {
     const response = await api.post(`${endpoints.auth.forgotPassword}`, data)

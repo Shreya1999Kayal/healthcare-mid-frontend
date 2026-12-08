@@ -1,4 +1,5 @@
 import type { HospitalReview, HospitalReviewStarFilter } from "../../types/type/hospitalType/HospitalReview.type"
+import type { HospitalReviewSummary } from "../../types/type/hospitalType/HospitalReview.type" // CHANGED
 
 export const hospitalReviewStarTabs: { value: HospitalReviewStarFilter; label: string }[] = [
   { value: "all", label: "All" },
@@ -8,6 +9,14 @@ export const hospitalReviewStarTabs: { value: HospitalReviewStarFilter; label: s
   { value: "2", label: "2 stars" },
   { value: "1", label: "1 star" },
 ]
+
+
+// CHANGED: before the API answers
+export const emptyHospitalReviewSummary: HospitalReviewSummary = {
+  averageRating: 0,
+  totalReviews: 0,
+  starCounts: { "1": 0, "2": 0, "3": 0, "4": 0, "5": 0 },
+}
 
 // Placeholder data, replace with real data from the API later
 export const hospitalReviews: HospitalReview[] = [

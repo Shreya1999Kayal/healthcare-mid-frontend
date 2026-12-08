@@ -2,7 +2,7 @@ import { Link, useParams } from "react-router-dom"
 import type { RecentNotificationsProps } from "../../types/interface/doctorInterface/DoctorDashboard.interface"
 import { doctorCardClass } from "../../constants/doctorConstants/doctorDashboard.constants"
 import { doctorPath } from "../../services/helper/doctorHelper/doctorDashboard.helper"
-
+import { formatDoctorNotificationTime } from "../../services/helper/doctorHelper/doctorNotifications.helper" // CHANGED
 
 const RecentNotifications = ({ notifications }: RecentNotificationsProps) => {
   const { id = "" } = useParams()
@@ -19,16 +19,18 @@ const RecentNotifications = ({ notifications }: RecentNotificationsProps) => {
           <li key={notification.id} className="flex items-start gap-3">
             <span
               className={`mt-1.5 h-2.5 w-2.5 shrink-0 rounded-full ${
-                notification.unread ? "bg-doctor-primary" : "bg-doctor-border"
+                !notification.isRead ? "bg-doctor-primary" : "bg-doctor-border" 
               }`}
             />
             <div>
               <p className="text-sm text-doctor-navy">{notification.message}</p>
-              <p className="text-xs text-doctor-muted">{notification.time}</p>
+              <p className="text-xs text-doctor-muted">{formatDoctorNotificationTime(notification.createdAt)}</p> {/* CHANGED */}
             </div>
           </li>
         ))}
       </ul>
+
+      {notifications.length === 0 && <p className="text-sm text-doctor-muted">No notifications yet.</p>} {/* CHANGED */}
     </section>
   )
 }

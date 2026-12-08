@@ -1,21 +1,35 @@
-import { useState } from "react"
+import { useEffect, useState } from "react" // CHANGED: useEffect to load from the API
 import { CircleCheck, Layers, Plus, Search, Stethoscope } from "lucide-react"
+import { toast } from "sonner" // CHANGED: show API errors
 import DepartmentCard from "../../components/hospital/DepartmentCard"
 import DepartmentForm from "../../components/hospital/DepartmentForm"
 import HospitalSummaryCard from "../../components/hospital/HospitalSummaryCard"
 import { hospitalCardClass, hospitalFieldClass } from "../../constants/hospitalConstants/hospitalDashboard.constants"
-import { departmentFilters, hospitalDepartments } from "../../constants/hospitalConstants/hospitalDepartment.constants"
-import { filterDepartments, fromDepartmentForm } from "../../services/helper/hospitalHelper/hospitalDepartment.helper"
+import { departmentFilters } from "../../constants/hospitalConstants/hospitalDepartment.constants" // CHANGED: mock hospitalDepartments removed
+import { filterDepartments } from "../../services/helper/hospitalHelper/hospitalDepartment.helper" // CHANGED: fromDepartmentForm removed
+import { useAppDispatch, useAppSelector } from "../../hooks/useRedux" // CHANGED
+import {
+  deleteDepartmentThunk,
+  getDepartmentsThunk,
+  saveDepartmentThunk,
+  updateDepartmentStatusThunk,
+} from "../../store/slice/hospital.slice" // CHANGED
 import type { DepartmentFilter, DepartmentFormValues, HospitalDepartment } from "../../types/type/hospitalType/HospitalDepartment.type"
 
 const Departments = () => {
-  // Local copy (UI only, nothing is saved)
-  const [departments, setDepartments] = useState<HospitalDepartment[]>(hospitalDepartments)
+  const dispatch = useAppDispatch() // CHANGED
+  const { departments, isLoading } = useAppSelector((state) => state.hospital) // CHANGED: real departments from the API
+
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<HospitalDepartment | undefined>()
   const [search, setSearch] = useState("")
   const [filter, setFilter] = useState<DepartmentFilter>("all")
   const [message, setMessage] = useState("")
+
+  // CHANGED: load when the page opens (new hospital gets an empty list)
+  useEffect(() => {
+    dispatch(getDepartmentsThunk())
+  }, [dispatch])
 
   const shownDepartments = filterDepartments(departments, search, filter)
   const openCount = departments.filter((department) => department.status === "open").length
@@ -39,27 +53,44 @@ const Departments = () => {
     setEditing(undefined)
   }
 
-  const saveDepartment = (values: DepartmentFormValues) => {
-    if (editing) {
-      setDepartments((prev) => prev.map((item) => (item.id === editing.id ? fromDepartmentForm(values, item) : item)))
-      setMessage(`${values.name} updated.`)
+  // CHANGED: saves on the backend (add or edit)
+  const saveDepartment = async (values: DepartmentFormValues) => {
+    const response = await dispatch(saveDepartmentThunk({ id: editing?.id, values }))
+
+    if (saveDepartmentThunk.fulfilled.match(response)) {
+      setMessage(response.payload.message)
+      closeForm()
     } else {
-      setDepartments((prev) => [...prev, fromDepartmentForm(values)])
-      setMessage(`${values.name} added.`)
+      toast.error(response.payload?.message ?? "Could not save the department.")
     }
-    closeForm()
   }
 
-  const deleteDepartment = (department: HospitalDepartment) => {
+  // CHANGED: deletes on the backend
+  const deleteDepartment = async (department: HospitalDepartment) => {
     if (!window.confirm(`Delete the ${department.name} department?`)) return
-    setDepartments((prev) => prev.filter((item) => item.id !== department.id))
-    setMessage(`${department.name} deleted.`)
+
+    const response = await dispatch(deleteDepartmentThunk(department.id))
+
+    if (deleteDepartmentThunk.fulfilled.match(response)) {
+      setMessage(response.payload.message)
+    } else {
+      toast.error(response.payload?.message ?? "Could not delete the department.")
+    }
   }
 
-  const toggleStatus = (departmentId: string) => {
-    setDepartments((prev) =>
-      prev.map((item) => (item.id === departmentId ? { ...item, status: item.status === "open" ? "closed" : "open" } : item)),
-    )
+  // CHANGED: opens / closes on the backend
+  const toggleStatus = async (departmentId: string) => {
+    const department = departments.find((item) => item.id === departmentId)
+    if (!department) return
+
+    const next = department.status === "open" ? "closed" : "open"
+    const response = await dispatch(updateDepartmentStatusThunk({ id: departmentId, status: next }))
+
+    if (updateDepartmentStatusThunk.fulfilled.match(response)) {
+      setMessage(response.payload.message)
+    } else {
+      toast.error(response.payload?.message ?? "Could not change the department status.")
+    }
   }
 
   return (
@@ -131,7 +162,14 @@ const Departments = () => {
         </div>
       </div>
 
-      {shownDepartments.length === 0 ? (
+      {/* CHANGED: loading -> empty (no departments yet) -> no search match -> list */}
+      {isLoading && departments.length === 0 ? (
+        <p className={`${hospitalCardClass} text-center text-sm text-hospital-muted`}>Loading departments...</p>
+      ) : departments.length === 0 ? (
+        <p className={`${hospitalCardClass} text-center text-sm text-hospital-muted`}>
+          No departments yet. Add your first department.
+        </p>
+      ) : shownDepartments.length === 0 ? (
         <p className={`${hospitalCardClass} text-center text-sm text-hospital-muted`}>No departments match your search.</p>
       ) : (
         <div className="grid gap-6 md:grid-cols-2 xl:grid-cols-3">

@@ -1,3 +1,9 @@
+// CHANGED: one saved photo (id = Mongo _id, used to delete it)
+export type HospitalPhoto = {
+  id: string
+  url: string
+}
+
 export type HospitalProfileDetails = {
   name: string
   tagline: string
@@ -20,14 +26,13 @@ export type HospitalProfileDetails = {
   facilities: string[]
   insurance: string[]
   accreditations: string[]
-  photos: string[] // image URLs
+  photos: HospitalPhoto[] // CHANGED: was string[], now comes from Cloudinary via the API
 }
 
-// Extra details that are not in the verification form
-export type HospitalProfileExtras = Pick<
-  HospitalProfileDetails,
-  "tagline" | "website" | "about" | "openingHours" | "emergency24x7" | "specialities" | "facilities" | "insurance" | "accreditations" | "photos"
->
+// CHANGED: PUT /hospital/profile body - name, registration no. and photos are not sent
+export type HospitalProfilePayload = Omit<HospitalProfileDetails, "name" | "registrationNo" | "photos">
+
+// CHANGED: HospitalProfileExtras removed (it was only for the mock data)
 
 // Everything is text in the form; lists are one item per line
 export type HospitalProfileFormValues = {

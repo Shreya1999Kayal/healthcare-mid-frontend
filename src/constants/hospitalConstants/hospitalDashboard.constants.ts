@@ -24,7 +24,6 @@ import type {
   HospitalAppointmentStatus,
   HospitalBed,
   HospitalNavLink,
-  HospitalNotification,
   HospitalStatusStyle,
 } from "../../types/type/hospitalType/HospitalDashboard.type"
 
@@ -84,13 +83,7 @@ export const hospitalTodayAppointments: HospitalAppointment[] = [
   { id: "ha5", patient: "Rohit Das", doctor: "Dr. Amit Roy", department: "Cardiology", time: "4:00 PM", status: "cancelled" },
 ]
 
-export const hospitalNotifications: HospitalNotification[] = [
-  { id: "hn1", type: "emergency", message: "Emergency case arriving by ambulance WB 06 CD 5678", time: "3 min ago", unread: true, link: "emergency" },
-  { id: "hn2", type: "bed", message: "ICU is 90% full: only 2 beds left", time: "20 min ago", unread: true, link: "beds" },
-  { id: "hn3", type: "appointment", message: "New appointment for Dr. Kavita Shah at 12:00 PM", time: "1 hour ago", unread: true, link: "appointments" },
-  { id: "hn4", type: "blood", message: "O- blood request sent to Lifeline Blood Bank", time: "3 hours ago", unread: false, link: "blood" },
-  { id: "hn5", type: "system", message: "Monthly report for October is ready", time: "Yesterday", unread: false, link: "reports" },
-]
+// CHANGED: hospitalNotifications mock removed (hospital Notifications come from the API now)
 
 export const ambulanceStatusStyles: Record<AmbulanceStatus, HospitalStatusStyle> = {
   available: { label: "Available", className: "bg-emerald-50 text-emerald-700" },

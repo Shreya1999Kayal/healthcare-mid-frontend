@@ -1,33 +1,51 @@
-export type StaffRole = "admin" | "receptionist" | "nurse" | "bed-manager" | "ambulance-coordinator" | "blood-officer"
+// CHANGED: same values as STAFF_STATUS / STAFF_SHIFTS / STAFF_PERMISSIONS in the backend
+export type StaffStatus = "active" | "inactive"
 
-export type StaffStatus = "active" | "invited" | "suspended"
+export type StaffShift = "morning" | "evening" | "night"
+
+export type StaffPermission = "departments" | "beds" | "ambulances" | "emergency" | "blood-stock" | "branches"
+
+// CHANGED: status filter on the page (replaces the role filter)
+export type StaffFilter = "all" | StaffStatus
 
 export type HospitalStaff = {
   id: string
   name: string
   email: string
   phone: string
-  role: StaffRole
-  permissions: string[] // sidebar sections this person can open, e.g. "beds"
+  designation: string // CHANGED: free text, e.g. Nurse (replaces role)
+  department: string // CHANGED: optional
+  shift: StaffShift // CHANGED
+  permissions: StaffPermission[] // sections this person is given (only saved for now)
   status: StaffStatus
-  lastActive: string
-  isOwner: boolean // main account: can't be edited or removed
 }
 
 export type StaffFormValues = {
   name: string
   email: string
   phone: string
-  role: string
-  permissions: string[] // from the checkboxes
+  designation: string
+  department: string
+  shift: string
+  status: string
+  permissions: StaffPermission[] // from the checkboxes
 }
 
-// Text fields only (permissions are checkboxes)
+// Text fields and selects (permissions are checkboxes)
 export type StaffFieldName = Exclude<keyof StaffFormValues, "permissions">
 
-export type StaffFormErrors = Partial<Record<StaffFieldName | "permissions", string>>
+export type StaffFormErrors = Partial<Record<StaffFieldName, string>>
 
 export type StaffPermissionOption = {
-  value: string // section, e.g. "beds"
-  label: string // e.g. "Beds and ICU"
+  value: StaffPermission
+  label: string
+}
+
+// CHANGED: body sent to the backend
+export type StaffPayload = Omit<HospitalStaff, "id">
+
+// CHANGED: thunk input (same idea as Department)
+export type StaffSaveRequest = {
+  id?: string // empty = add, filled = edit
+  values: StaffFormValues
 }

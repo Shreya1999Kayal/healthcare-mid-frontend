@@ -4,6 +4,15 @@ import type {
   AdminApplication,
   AdminVerificationStatus,
 } from "../../../types/type/adminType/AdminVerification.type"
+// CHANGED: doctor labels too
+import {
+  adminDoctorDetailLabels,
+  adminDoctorDocumentTitles,
+  adminHospitalDetailLabels,
+  adminHospitalDocumentTitles,
+} from "../../../constants/adminConstants/adminVerification.constants"
+import type { ApiResponse } from "../../../types/interface/auth.interface"
+import type { ApiAdminApplication } from "../../../types/type/adminType/AdminVerification.type"
 
 // Applications of these roles with this status
 export const countApplications = (
@@ -50,4 +59,40 @@ export const validateRejectReason = (reason: string) => {
   if (!text) return "Write the reason for rejecting"
   if (text.length < ADMIN_REJECT_MIN_LENGTH) return `Write at least ${ADMIN_REJECT_MIN_LENGTH} characters`
   return ""
+}
+
+// CHANGED: "2026-11-30T10:00:00.000Z" -> "2026-11-30", empty -> ""
+export const toIsoDay = (value?: string | null) => (value ? value.slice(0, 10) : "")
+
+// CHANGED: backend application -> AdminApplication; labels picked by role (doctor or hospital)
+export const fromApiApplication = (data: ApiAdminApplication): AdminApplication => {
+  const detailLabels = data.role === "doctor" ? adminDoctorDetailLabels : adminHospitalDetailLabels
+  const documentTitles = data.role === "doctor" ? adminDoctorDocumentTitles : adminHospitalDocumentTitles
+
+  return {
+    id: data.id,
+    applicantId: data.applicantId,
+    name: data.name,
+    city: data.city,
+    role: data.role,
+    status: data.status,
+    submittedOn: toIsoDay(data.submittedOn),
+    reviewedOn: toIsoDay(data.reviewedOn),
+    adminRemarks: data.adminRemarks ?? "",
+    details: Object.keys(detailLabels).map((key) => ({
+      label: detailLabels[key],
+      value: String(data.details[key] ?? ""),
+    })),
+    documents: Object.keys(documentTitles).map((key) => ({
+      title: documentTitles[key],
+      fileName: data.documents[key]?.fileName ?? "",
+      url: data.documents[key]?.url ?? "",
+    })),
+  }
+}
+
+// CHANGED: reads data.applications from the list reply
+export const getApplicationsFromResponse = (response: ApiResponse) => {
+  const data = response.data as { applications: ApiAdminApplication[] }
+  return data.applications.map(fromApiApplication)
 }

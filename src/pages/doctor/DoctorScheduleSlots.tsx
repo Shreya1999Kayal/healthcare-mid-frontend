@@ -1,103 +1,206 @@
-import { useState } from "react"
+import { useEffect } from "react"
 import { useOutletContext, useSearchParams } from "react-router-dom"
 import LeaveManager from "../../components/doctor/LeaveManager"
 import SlotPreview from "../../components/doctor/SlotPreview"
 import SpecialScheduleManager from "../../components/doctor/SpecialScheduleManager"
 import WeeklyScheduleForm from "../../components/doctor/WeeklyScheduleForm"
-import { ALL_CHAMBERS, doctorAppointments, doctorChambers, doctorFieldClass } from "../../constants/doctorConstants/doctorDashboard.constants"
-import { doctorLeaves, doctorSchedules, specialSchedules } from "../../constants/doctorConstants/doctorSchedule.constants"
-import { getChamberName } from "../../services/helper/doctorHelper/doctorDashboard.helper"
+import { ALL_CHAMBERS, doctorFieldClass } from "../../constants/doctorConstants/doctorDashboard.constants" // CHANGED: mock doctorChambers / doctorAppointments removed
+import { useAppDispatch, useAppSelector } from "../../hooks/useRedux"
+import {
+  addDoctorLeaveThunk,
+  addDoctorSpecialThunk,
+  getDoctorScheduleThunk,
+  getDoctorSlotsThunk,
+  removeDoctorLeaveThunk,
+  removeDoctorSpecialThunk,
+  resetScheduleForms,
+  saveDoctorScheduleThunk,
+  setLeaveField,
+  setPreviewDate,
+  setScheduleError,
+  setScheduleField,
+  setSpecialField,
+  toggleScheduleDay,
+} from "../../store/slice/doctor.slice" // CHANGED
+import { toDashboardChambers } from "../../services/helper/doctorHelper/doctorChambers.helper" // CHANGED
+import { getLeaveFormError, getScheduleFormError, getSpecialFormError } from "../../services/helper/doctorHelper/doctorSchedule.helper" // CHANGED
 import type { DoctorOutletContext } from "../../types/interface/doctorInterface/DoctorDashboard.interface"
-import type { ChamberSchedule, DoctorLeave, LeaveFormValues, SpecialFormValues, SpecialSchedule } from "../../types/type/doctorType/DoctorSchedule.type"
 
 const DoctorScheduleSlots = () => {
   const { chamberId } = useOutletContext<DoctorOutletContext>()
-  // ?chamber=ch2 picks the chamber when the topbar shows "All chambers" (used by "Edit schedule")
+  const dispatch = useAppDispatch()
   const [searchParams, setSearchParams] = useSearchParams()
+
+  // CHANGED: everything from Redux (API), no mock constants and no useState
+  const {
+    chambers,
+    isChambersLoading,
+    schedule,
+    leaves,
+    specials,
+    slotPreview,
+    previewDate,
+    scheduleForm,
+    leaveForm,
+    specialForm,
+    isScheduleLoading,
+    isScheduleSaving,
+    isSlotsLoading,
+    scheduleError,
+    scheduleMessage,
+  } = useAppSelector((state) => state.doctor)
+
+  // ?chamber=<id> picks the chamber when the topbar shows "All chambers"; else the first real chamber
   const chamberParam = searchParams.get("chamber")
-  const pickedChamber = doctorChambers.some((chamber) => chamber.id === chamberParam) ? chamberParam! : doctorChambers[0].id
+  const pickedChamber = chambers.some((chamber) => chamber.id === chamberParam) ? chamberParam! : (chambers[0]?.id ?? "")
   const activeChamberId = chamberId === ALL_CHAMBERS ? pickedChamber : chamberId
+  const activeChamber = chambers.find((chamber) => chamber.id === activeChamberId)
 
-  // Local copies (UI only, nothing is saved)
-  const [schedules, setSchedules] = useState<ChamberSchedule[]>(doctorSchedules)
-  const [leaves, setLeaves] = useState<DoctorLeave[]>(doctorLeaves)
-  const [specials, setSpecials] = useState<SpecialSchedule[]>(specialSchedules)
-  const [message, setMessage] = useState("")
+  // CHANGED: new chamber -> empty forms + load its schedule, leaves, specials
+  useEffect(() => {
+    if (!activeChamberId) return
+    dispatch(resetScheduleForms(activeChamberId))
+    dispatch(getDoctorScheduleThunk(activeChamberId))
+  }, [dispatch, activeChamberId])
 
-  const schedule = schedules.find((item) => item.chamberId === activeChamberId)
-  const chamberName = getChamberName(doctorChambers, activeChamberId)
-  const chamberLeaves = leaves.filter((leave) => leave.chamberId === ALL_CHAMBERS || leave.chamberId === activeChamberId)
-  const chamberSpecials = specials.filter((special) => special.chamberId === activeChamberId)
+  // CHANGED: slots reload when chamber, date, schedule, leaves, specials or bookings switch change
+  useEffect(() => {
+    if (!activeChamberId) return
+    dispatch(getDoctorSlotsThunk({ chamberId: activeChamberId, date: previewDate }))
+  }, [dispatch, activeChamberId, previewDate, schedule, leaves, specials, activeChamber?.available])
 
-  const saveSchedule = (updated: ChamberSchedule) => {
-    setSchedules((prev) => prev.map((item) => (item.chamberId === updated.chamberId ? updated : item)))
-    setMessage(`Weekly schedule saved for ${chamberName}.`)
+  // CHANGED: check on the frontend first, then call the API
+  const saveSchedule = () => {
+    const error = getScheduleFormError(scheduleForm)
+    if (error) {
+      dispatch(setScheduleError(error))
+      return
+    }
+    dispatch(saveDoctorScheduleThunk({ chamberId: activeChamberId, data: scheduleForm }))
   }
 
-  const addLeave = (leave: LeaveFormValues) => setLeaves((prev) => [...prev, { ...leave, id: `l-${Date.now()}` }])
-  const removeLeave = (id: string) => setLeaves((prev) => prev.filter((leave) => leave.id !== id))
+  const addLeave = () => {
+    const error = getLeaveFormError(leaveForm)
+    if (error) {
+      dispatch(setScheduleError(error))
+      return
+    }
+    dispatch(addDoctorLeaveThunk(leaveForm))
+  }
 
-  const addSpecial = (special: SpecialFormValues) =>
-    setSpecials((prev) => [...prev, { ...special, id: `s-${Date.now()}`, chamberId: activeChamberId }])
-  const removeSpecial = (id: string) => setSpecials((prev) => prev.filter((special) => special.id !== id))
+  const removeLeave = (id: string) => {
+    if (!window.confirm("Remove this leave?")) return
+    dispatch(removeDoctorLeaveThunk(id))
+  }
+
+  const addSpecial = () => {
+    const error = getSpecialFormError(specialForm)
+    if (error) {
+      dispatch(setScheduleError(error))
+      return
+    }
+    dispatch(addDoctorSpecialThunk({ ...specialForm, chamberId: activeChamberId }))
+  }
+
+  const removeSpecial = (id: string) => {
+    if (!window.confirm("Remove this special day?")) return
+    dispatch(removeDoctorSpecialThunk(id))
+  }
+
+  // CHANGED: no chamber yet -> nothing to schedule
+  if (isChambersLoading && chambers.length === 0) {
+    return <p className="text-sm text-doctor-muted">Loading chambers...</p>
+  }
+
+  if (chambers.length === 0) {
+    return (
+      <div className="flex flex-col gap-2">
+        <h1 className="text-2xl font-extrabold text-doctor-navy md:text-3xl">Schedule and slots</h1>
+        <p className="rounded-md bg-doctor-bg px-4 py-3 text-sm text-doctor-muted">
+          Add a chamber first, then set its weekly schedule here.
+        </p>
+      </div>
+    )
+  }
 
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold text-doctor-navy md:text-3xl">Schedule and slots</h1>
-          <p className="text-sm text-doctor-muted">{chamberName}</p>
+          <p className="text-sm text-doctor-muted">{activeChamber ? activeChamber.name : "Unknown chamber"}</p>
         </div>
 
         {chamberId === ALL_CHAMBERS && (
           <select
             value={activeChamberId}
-            onChange={(e) => {
-              setMessage("")
-              setSearchParams({ chamber: e.target.value }, { replace: true })
-            }}
+            onChange={(e) => setSearchParams({ chamber: e.target.value }, { replace: true })}
             aria-label="Choose chamber to edit"
             className={doctorFieldClass}
           >
-            {doctorChambers.map((chamber) => (
+            {chambers.map((chamber) => (
               <option key={chamber.id} value={chamber.id}>
-                {chamber.hospital}
+                {chamber.name}
               </option>
             ))}
           </select>
         )}
       </div>
 
-      {message && (
+      {scheduleMessage && (
         <p className="rounded-md bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700" role="status">
-          {message}
+          {scheduleMessage}
+        </p>
+      )}
+      {scheduleError && (
+        <p className="rounded-md bg-red-50 px-4 py-3 text-sm font-semibold text-red-700" role="alert">
+          {scheduleError}
         </p>
       )}
 
-      {schedule && (
-        <div className="grid gap-6 xl:grid-cols-2">
-          {/* key resets the form when another chamber is picked */}
-          <WeeklyScheduleForm key={activeChamberId} schedule={schedule} onSave={saveSchedule} />
-          <SlotPreview schedule={schedule} leaves={leaves} specials={specials} appointments={doctorAppointments} />
-        </div>
-      )}
+      {isScheduleLoading ? (
+        <p className="text-sm text-doctor-muted">Loading schedule...</p>
+      ) : (
+        <>
+          <div className="grid gap-6 xl:grid-cols-2">
+            {/* CHANGED: form shows even with no schedule, so the first one can be added */}
+            <WeeklyScheduleForm
+              form={scheduleForm}
+              isNew={schedule === null}
+              isSaving={isScheduleSaving}
+              onToggleDay={(day) => dispatch(toggleScheduleDay(day))}
+              onChange={(field) => dispatch(setScheduleField(field))}
+              onSubmit={saveSchedule}
+            />
+            <SlotPreview
+              preview={slotPreview}
+              date={previewDate}
+              isLoading={isSlotsLoading}
+              onDateChange={(date) => dispatch(setPreviewDate(date))}
+            />
+          </div>
 
-      <div className="grid gap-6 xl:grid-cols-2">
-        <LeaveManager
-          key={`leave-${activeChamberId}`}
-          leaves={chamberLeaves}
-          chambers={doctorChambers}
-          defaultChamberId={activeChamberId}
-          onAdd={addLeave}
-          onRemove={removeLeave}
-        />
-        <SpecialScheduleManager
-          key={`special-${activeChamberId}`}
-          specials={chamberSpecials}
-          onAdd={addSpecial}
-          onRemove={removeSpecial}
-        />
-      </div>
+          <div className="grid gap-6 xl:grid-cols-2">
+            <LeaveManager
+              leaves={leaves}
+              chambers={toDashboardChambers(chambers)}
+              form={leaveForm}
+              isSaving={isScheduleSaving}
+              onChange={(field) => dispatch(setLeaveField(field))}
+              onSubmit={addLeave}
+              onRemove={removeLeave}
+            />
+            <SpecialScheduleManager
+              specials={specials}
+              form={specialForm}
+              isSaving={isScheduleSaving}
+              onChange={(field) => dispatch(setSpecialField(field))}
+              onSubmit={addSpecial}
+              onRemove={removeSpecial}
+            />
+          </div>
+        </>
+      )}
     </div>
   )
 }

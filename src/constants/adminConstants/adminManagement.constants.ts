@@ -18,8 +18,9 @@ import type {
   AdminFeedback,
   AdminFeedbackStatus,
   AdminFilterOption,
-  AdminHospital,
   AdminHospitalCapacity,
+  AdminHospitalTab, // CHANGED
+  AdminDoctorTab, // CHANGED: doctor details tabs
   AdminProviderStatus,
   AdminReviewTarget,
   AdminUser,
@@ -79,6 +80,15 @@ export const adminProviderStatusStyles: Record<AdminProviderStatus, AdminStatusS
   active: { label: "Active", className: "bg-emerald-50 text-emerald-700" },
   suspended: { label: "Suspended", className: "bg-slate-100 text-slate-600" },
 }
+
+// CHANGED: hospital account badge (true = active)
+export const adminHospitalActiveStyles: Record<"active" | "inactive", AdminStatusStyle> = {
+  active: { label: "Active", className: "bg-emerald-50 text-emerald-700" },
+  inactive: { label: "Inactive", className: "bg-slate-100 text-slate-600" },
+}
+
+// CHANGED: rows per page (same as the category sample)
+export const adminPageLimits = [5, 10, 15]
 
 export const adminCampStatusStyles: Record<AdminCampStatus, AdminStatusStyle> = {
   upcoming: { label: "Upcoming", className: "bg-sky-50 text-sky-700" },
@@ -155,12 +165,6 @@ export const adminDoctors: AdminDoctor[] = [
   { id: "d6", name: "Dr. Sourav Pal", specialisation: "Cardiology", qualification: "MBBS, MD", hospital: "Sunrise Clinic", city: "Durgapur", phone: "9830012006", experience: 6, appointments: 64, rating: 3.2, reviews: 21, approvedOn: "2026-10-14", status: "suspended" },
 ]
 
-export const adminHospitals: AdminHospital[] = [
-  { id: "h1", name: "Seva City Hospital", city: "Kolkata", phone: "9830013002", hospitalType: "Multi-speciality", branches: ["Salt Lake", "Howrah"], departments: ["General Medicine", "Cardiology", "Orthopaedics", "Paediatrics"], doctors: 24, totalBeds: 320, approvedOn: "2026-11-12", status: "active" },
-  { id: "h3", name: "Riverside Hospital", city: "Kolkata", phone: "9830013003", hospitalType: "General", branches: ["New Town"], departments: ["General Medicine", "Dermatology"], doctors: 12, totalBeds: 140, approvedOn: "2026-09-01", status: "active" },
-  { id: "h4", name: "Sunrise Clinic", city: "Durgapur", phone: "9830013004", hospitalType: "Clinic", branches: [], departments: ["Cardiology"], doctors: 4, totalBeds: 30, approvedOn: "2026-10-10", status: "suspended" },
-]
-
 export const adminBloodBanks: AdminBloodBank[] = [
   { id: "bb1", name: "City Blood Bank", city: "Kolkata", phone: "9830014004", linkedHospital: "Seva City Hospital", status: "active", stock: { "A+": 22, "A-": 3, "B+": 30, "B-": 4, "AB+": 9, "AB-": 1, "O+": 35, "O-": 2 } },
   { id: "bb3", name: "Red Drop Blood Bank", city: "Howrah", phone: "9830014005", linkedHospital: "Riverside Hospital", status: "active", stock: { "A+": 12, "A-": 6, "B+": 18, "B-": 7, "AB+": 5, "AB-": 5, "O+": 20, "O-": 6 } },
@@ -226,3 +230,36 @@ export const adminFeedback: AdminFeedback[] = [
   { id: "fb5", author: "Ananya Mitra", target: "doctor", targetId: "d1", targetName: "Dr. Leslie Alexander", rating: 2, comment: "Had to wait two hours past my slot.", postedOn: "2026-11-20", status: "approved", reviewedOn: "2026-11-21", adminRemarks: "" },
   { id: "fb6", author: "Anonymous", target: "hospital", targetId: "h1", targetName: "Seva City Hospital", rating: 1, comment: "Spam: buy cheap medicines at this link", postedOn: "2026-11-19", status: "rejected", reviewedOn: "2026-11-19", adminRemarks: "Spam link, not a real review." },
 ]
+
+// CHANGED: tab pills on the admin hospital details page (like the ward filters)
+export const adminHospitalTabs: { value: AdminHospitalTab; label: string }[] = [
+  { value: "overview", label: "Overview" },
+  { value: "branches", label: "Branches" },
+  { value: "departments", label: "Departments" },
+  { value: "doctors", label: "Doctors" },
+  { value: "beds", label: "Beds and ICU" },
+  { value: "ambulances", label: "Ambulances" },
+]
+
+// CHANGED: tabs on the admin doctor details page
+export const adminDoctorTabs: { value: AdminDoctorTab; label: string }[] = [
+  { value: "overview", label: "Overview" },
+  { value: "appointments", label: "Appointments" },
+  { value: "queue", label: "Queue" },
+  { value: "consultations", label: "Consultations" },
+  { value: "patients", label: "Patients" },
+  { value: "prescriptions", label: "Prescriptions" },
+  { value: "followUps", label: "Follow-ups" },
+  { value: "chambers", label: "Chambers" },
+  { value: "schedule", label: "Schedule and slots" },
+]
+
+// CHANGED: text for tabs whose API is not built yet
+export const adminDoctorEmptyText: Partial<Record<AdminDoctorTab, string>> = {
+  appointments: "No appointments yet.",
+  queue: "No patients in the queue.",
+  consultations: "No consultations yet.",
+  patients: "No patients yet.",
+  prescriptions: "No prescriptions yet.",
+  followUps: "No follow-ups yet.",
+}

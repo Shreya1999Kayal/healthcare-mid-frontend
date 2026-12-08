@@ -3,7 +3,8 @@ import { HOSPITAL_BASE_PATH } from "../../constants/hospitalConstants/hospitalDa
 import { BLOOD_BANK_BASE_PATH } from "../../constants/blood/bloodBankConstants/bloodBankDashboard.constants"
 import { DONOR_BASE_PATH } from "../../constants/blood/donorConstants/donorDashboard.constants"
 import { PATIENT_BASE_PATH } from "../../constants/patientConstants/patientDashboard.constants"
-import type { UserRole } from "../../types/type/auth.type"
+import type { AuthRole, UserRole } from "../../types/type/auth.type"
+import { ADMIN_BASE_PATH } from "../../constants/adminConstants/adminDashboard.constants"
 
 // Where each role lands after login
 const dashboardBasePaths: Record<UserRole, string> = {
@@ -16,7 +17,8 @@ const dashboardBasePaths: Record<UserRole, string> = {
 }
 
 // ("doctor", "d1") -> "/doctorDashboard/dashboard/d1"
-export const getDashboardPath = (role: UserRole, userId: string) => `${dashboardBasePaths[role]}/dashboard/${userId}`
+export const getDashboardPath = (role: AuthRole, userId: string) =>
+  role === "admin" ? ADMIN_BASE_PATH : `${dashboardBasePaths[role]}/dashboard/${userId}`
 
 // keep the lock after page refresh
 export const saveLoginLock = (attempts: number, lockUntil: number | null) => {

@@ -1,16 +1,28 @@
-import type { ConsultationMode } from "./DoctorDashboard.type"
-
+// Same values the queue API sends
 export type QueueStatus = "waiting" | "checked-in" | "in-consultation" | "done"
 
+export type QueueAction = "check-in" | "skip" | "done" | "call-next"
+
 export type QueueItem = {
-  id: string
+  id: string // appointment id
   token: number // per chamber, in booking order
-  patient: string
-  age: number
-  gender: "M" | "F"
+  order: number // place in line (skip moves it to the end)
+  patientName: string
+  patientEmail: string
   reason: string
   time: string
-  mode: ConsultationMode
   chamberId: string
+  chamberName: string
   status: QueueStatus
+}
+
+export type QueueChamberGroup = {
+  chamberId: string
+  chamberName: string
+  items: QueueItem[]
+}
+
+export type DoctorQueueResponse = {
+  queue: QueueItem[]
+  avgMinutes: number
 }

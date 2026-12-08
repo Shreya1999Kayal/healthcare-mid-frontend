@@ -1,23 +1,40 @@
-import type { DoctorNotificationType } from "./DoctorDashboard.type"
-import type { ConsultationType } from "./DoctorProfile.type"
+// CHANGED: same shape as the backend Doctor.settings
 
-export type PasswordFormValues = {
-  current: string
-  next: string
-  confirm: string
-}
+export type AppLanguage = "English" | "Hindi" | "Bengali"
 
-export type NotificationChannel = "email" | "sms"
+export type SlotDuration = 15 | 30 | 45 | 60
 
-export type NotificationPreferences = {
-  types: Record<DoctorNotificationType, boolean>
-  channels: Record<NotificationChannel, boolean>
-}
-
-export type AppLanguage = "English" | "Bengali" | "Hindi"
-
-export type PracticeSettings = {
-  defaultFee: string
-  consultationType: ConsultationType
+export type DoctorSettings = {
+  emailNotifications: boolean
+  smsNotifications: boolean
+  appointmentReminders: boolean
+  acceptNewPatients: boolean
+  slotDuration: SlotDuration
+  showPhone: boolean
+  showEmail: boolean
   language: AppLanguage
+}
+
+// Section 3 on the page
+export type PracticeSettings = Pick<DoctorSettings, "acceptNewPatients" | "slotDuration" | "showPhone" | "showEmail" | "language">
+
+// Only the keys whose value is true/false (used for the switch lists)
+export type BooleanSettingKey = {
+  [K in keyof DoctorSettings]: DoctorSettings[K] extends boolean ? K : never
+}[keyof DoctorSettings]
+
+// PUT /doctor/settings body: only what changed
+export type SettingsUpdateRequest = Partial<DoctorSettings>
+
+// PUT /doctor/settings/password body (same names as the backend)
+export type ChangePasswordRequest = {
+  currentPassword: string
+  newPassword: string
+  confirmPassword: string
+}
+
+export type SettingSwitch = {
+  key: BooleanSettingKey
+  label: string
+  hint: string
 }

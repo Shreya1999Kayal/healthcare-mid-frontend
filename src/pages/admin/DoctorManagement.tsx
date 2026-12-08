@@ -1,142 +1,220 @@
-import { useState } from "react"
-import { Star, Stethoscope, UserCheck, UserX } from "lucide-react"
+import { useEffect } from "react"
+import { useNavigate } from "react-router-dom"
+import { Stethoscope, UserCheck, UserX } from "lucide-react"
+import { toast } from "sonner"
 import AdminFilterBar from "../../components/admin/AdminFilterBar"
-import AdminInfoModal from "../../components/admin/AdminInfoModal"
-import AdminMessage from "../../components/admin/AdminMessage"
 import AdminPageHeader from "../../components/admin/AdminPageHeader"
 import AdminStatusBadge from "../../components/admin/AdminStatusBadge"
 import AdminSummaryCard from "../../components/admin/AdminSummaryCard"
 import AdminTable from "../../components/admin/AdminTable"
+import { adminCardClass, adminFieldClass } from "../../constants/adminConstants/adminDashboard.constants"
 import {
-  ADMIN_ALL,
   adminCellClass,
   adminDangerButtonClass,
-  adminDoctors,
-  adminProviderStatusStyles,
+  adminHospitalActiveStyles,
+  adminOutlineButtonClass,
+  adminPageLimits,
   adminRowClass,
   adminSuccessButtonClass,
   adminViewButtonClass,
 } from "../../constants/adminConstants/adminManagement.constants"
-import { formatAdminDate } from "../../services/helper/adminHelper/adminDashboard.helper"
+import { adminPath } from "../../services/helper/adminHelper/adminDashboard.helper"
+import { listOptions, styleOptions } from "../../services/helper/adminHelper/adminManagement.helper"
+import { useAppDispatch, useAppSelector } from "../../hooks/useRedux"
 import {
-  formatRating,
-  listOptions,
-  matchesOption,
-  matchesSearch,
-  styleOptions,
-} from "../../services/helper/adminHelper/adminManagement.helper"
-import type { AdminDoctor, AdminProviderStatus } from "../../types/type/adminType/AdminManagement.type"
+  deleteDoctorThunk,
+  getAdminDoctorsThunk,
+  setLimit,
+  setNext,
+  setPrev,
+  setSearch,
+  setSpecialisation,
+  setStatus,
+  toggleDoctorActiveThunk,
+} from "../../store/slice/adminDoctor.slice"
+import type { AdminDoctorRow } from "../../types/type/adminType/AdminManagement.type"
 
+// CHANGED: whole page now uses the API + Redux (mock adminDoctors, useState, Suspend and the modal removed)
+// Same flow as HospitalManagement
 const DoctorManagement = () => {
-  // Local copy (UI only, nothing is saved)
-  const [doctors, setDoctors] = useState<AdminDoctor[]>(adminDoctors)
-  const [search, setSearch] = useState("")
-  const [specialisation, setSpecialisation] = useState(ADMIN_ALL)
-  const [status, setStatus] = useState(ADMIN_ALL)
-  const [openId, setOpenId] = useState("")
-  const [message, setMessage] = useState("")
-
-  const shownDoctors = doctors.filter(
-    (doctor) =>
-      matchesSearch(search, [doctor.name, doctor.hospital, doctor.id]) &&
-      matchesOption(specialisation, doctor.specialisation) &&
-      matchesOption(status, doctor.status),
+  const dispatch = useAppDispatch()
+  const navigate = useNavigate()
+  const { isLoading, isError, adminDoctors, stats, specialisations, filters, pagination } = useAppSelector(
+    (state) => state.adminDoctor,
   )
-  const openDoctor = doctors.find((doctor) => doctor.id === openId)
-  const countStatus = (value: AdminProviderStatus) => doctors.filter((doctor) => doctor.status === value).length
 
-  const toggleSuspend = (doctor: AdminDoctor) => {
-    const next: AdminProviderStatus = doctor.status === "active" ? "suspended" : "active"
-    if (next === "suspended" && !window.confirm(`Suspend ${doctor.name}? Patients will not be able to book them.`)) return
+  // load again when page, limit or a filter changes
+  useEffect(() => {
+    dispatch(
+      getAdminDoctorsThunk({
+        page: pagination.page,
+        limit: pagination.limit,
+        search: filters.search,
+        specialisation: filters.specialisation,
+        status: filters.status,
+      }),
+    )
+  }, [dispatch, pagination.page, pagination.limit, filters.search, filters.specialisation, filters.status])
 
-    setDoctors((prev) => prev.map((item) => (item.id === doctor.id ? { ...item, status: next } : item)))
-    setMessage(`${doctor.name} is now ${adminProviderStatusStyles[next].label.toLowerCase()}.`)
+  const reload = () =>
+    dispatch(
+      getAdminDoctorsThunk({
+        page: pagination.page,
+        limit: pagination.limit,
+        search: filters.search,
+        specialisation: filters.specialisation,
+        status: filters.status,
+      }),
+    )
+
+  const toggleActive = async (doctor: AdminDoctorRow) => {
+    if (doctor.isActive && !window.confirm(`Make ${doctor.name} inactive? The doctor will not be able to log in.`)) return
+
+    const response = await dispatch(toggleDoctorActiveThunk(doctor.userId))
+
+    if (toggleDoctorActiveThunk.fulfilled.match(response)) {
+      toast.success(response.payload.message)
+    } else {
+      toast.error(response.payload?.message ?? "Could not change the doctor status.")
+    }
+  }
+
+  const deleteDoctor = async (doctor: AdminDoctorRow) => {
+    const sure = window.confirm(
+      `Delete ${doctor.name}? This permanently deletes the doctor, chambers and schedule. This cannot be undone.`,
+    )
+    if (!sure) return
+
+    const response = await dispatch(deleteDoctorThunk(doctor.userId))
+
+    if (deleteDoctorThunk.fulfilled.match(response)) {
+      toast.success(response.payload.message)
+      reload() // refill the page and the cards
+    } else {
+      toast.error(response.payload?.message ?? "Could not delete the doctor.")
+    }
   }
 
   return (
     <div className="flex flex-col gap-6">
-      <AdminPageHeader title="Doctor management" subtitle="Approved doctors, their work and ratings." />
-      <AdminMessage message={message} />
+      <AdminPageHeader title="Doctor management" subtitle="Approved doctors, their chambers and schedule." />
 
       <div className="grid gap-4 sm:grid-cols-3">
-        <AdminSummaryCard label="Approved doctors" value={doctors.length} hint="All statuses" icon={Stethoscope} />
-        <AdminSummaryCard label="Active" value={countStatus("active")} hint="Taking appointments" icon={UserCheck} />
-        <AdminSummaryCard label="Suspended" value={countStatus("suspended")} hint="Hidden from patients" icon={UserX} />
+        <AdminSummaryCard label="Approved doctors" value={stats.total} hint="All accounts" icon={Stethoscope} />
+        <AdminSummaryCard label="Active" value={stats.active} hint="Can log in" icon={UserCheck} />
+        <AdminSummaryCard label="Inactive" value={stats.inactive} hint="Login blocked" icon={UserX} />
       </div>
 
       <AdminFilterBar
-        search={search}
-        onSearch={setSearch}
-        placeholder="Search doctor, hospital or ID"
+        search={filters.search}
+        onSearch={(value) => dispatch(setSearch(value))}
+        placeholder="Search doctor name or email"
         filters={[
           {
             label: "All specialisations",
-            value: specialisation,
-            options: listOptions(doctors.map((doctor) => doctor.specialisation)),
-            onChange: setSpecialisation,
+            value: filters.specialisation,
+            options: listOptions(specialisations),
+            onChange: (value) => dispatch(setSpecialisation(value)),
           },
-          { label: "All statuses", value: status, options: styleOptions(adminProviderStatusStyles), onChange: setStatus },
+          {
+            label: "All statuses",
+            value: filters.status,
+            options: styleOptions(adminHospitalActiveStyles), // active / inactive (same badge as hospitals)
+            onChange: (value) => dispatch(setStatus(value)),
+          },
         ]}
       />
 
-      <AdminTable
-        headers={["Doctor", "Specialisation", "Hospital", "Appointments", "Rating", "Status", "Actions"]}
-        isEmpty={shownDoctors.length === 0}
-      >
-        {shownDoctors.map((doctor) => (
-          <tr key={doctor.id} className={adminRowClass}>
-            <td className={adminCellClass}>
-              <p className="font-semibold text-admin-navy">{doctor.name}</p>
-              <p className="text-xs text-admin-muted">{doctor.qualification}</p>
-            </td>
-            <td className={`${adminCellClass} text-admin-navy`}>{doctor.specialisation}</td>
-            <td className={`${adminCellClass} text-admin-navy`}>{doctor.hospital}</td>
-            <td className={`${adminCellClass} text-admin-navy`}>{doctor.appointments}</td>
-            <td className={adminCellClass}>
-              <span className="flex items-center gap-1 font-semibold text-admin-navy">
-                <Star size={14} className="fill-amber-400 text-amber-400" />
-                {formatRating(doctor.rating)}
-                <span className="text-xs font-normal text-admin-muted">({doctor.reviews})</span>
-              </span>
-            </td>
-            <td className={adminCellClass}>
-              <AdminStatusBadge style={adminProviderStatusStyles[doctor.status]} />
-            </td>
-            <td className={adminCellClass}>
-              <div className="flex flex-wrap gap-2">
-                <button type="button" onClick={() => setOpenId(doctor.id)} className={adminViewButtonClass}>
-                  View
-                </button>
-                <button
-                  type="button"
-                  onClick={() => toggleSuspend(doctor)}
-                  className={doctor.status === "active" ? adminDangerButtonClass : adminSuccessButtonClass}
-                >
-                  {doctor.status === "active" ? "Suspend" : "Reactivate"}
-                </button>
-              </div>
-            </td>
-          </tr>
-        ))}
-      </AdminTable>
-
-      {openDoctor && (
-        <AdminInfoModal
-          title={openDoctor.name}
-          subtitle={`${openDoctor.specialisation} · ${openDoctor.hospital}`}
-          onClose={() => setOpenId("")}
-          details={[
-            { label: "Doctor ID", value: openDoctor.id },
-            { label: "Qualification", value: openDoctor.qualification },
-            { label: "City", value: openDoctor.city },
-            { label: "Phone", value: openDoctor.phone },
-            { label: "Experience", value: `${openDoctor.experience} years` },
-            { label: "Appointments", value: String(openDoctor.appointments) },
-            { label: "Rating", value: `${formatRating(openDoctor.rating)} / 5 (${openDoctor.reviews} reviews)` },
-            { label: "Approved on", value: formatAdminDate(openDoctor.approvedOn) },
-          ]}
-        />
+      {isLoading ? (
+        <p className={`${adminCardClass} text-center text-sm text-admin-muted`}>Loading doctors...</p>
+      ) : isError ? (
+        <p className={`${adminCardClass} text-center text-sm font-semibold text-red-600`}>{isError}</p>
+      ) : (
+        <AdminTable
+          headers={["Doctor", "Specialisation", "Experience", "Chambers", "Appointments", "Rating", "Account", "Actions"]}
+          isEmpty={adminDoctors.length === 0}
+        >
+          {adminDoctors.map((doctor) => (
+            <tr key={doctor.id} className={adminRowClass}>
+              <td className={adminCellClass}>
+                <p className="font-semibold text-admin-navy">{doctor.name}</p>
+                <p className="text-xs text-admin-muted">
+                  {doctor.qualification} · {doctor.doctorCode}
+                </p>
+              </td>
+              <td className={`${adminCellClass} text-admin-navy`}>{doctor.specialisation}</td>
+              <td className={`${adminCellClass} text-admin-navy`}>{doctor.experience} yrs</td>
+              <td className={`${adminCellClass} text-admin-navy`}>{doctor.chambers}</td>
+              {/* no appointment / review API yet */}
+              <td className={`${adminCellClass} text-admin-muted`}>—</td>
+              <td className={`${adminCellClass} text-admin-muted`}>—</td>
+              <td className={adminCellClass}>
+                <AdminStatusBadge style={adminHospitalActiveStyles[doctor.isActive ? "active" : "inactive"]} />
+              </td>
+              <td className={adminCellClass}>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => navigate(adminPath(`doctors/${doctor.userId}/overview`))}
+                    className={adminViewButtonClass}
+                  >
+                    View
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => toggleActive(doctor)}
+                    className={doctor.isActive ? adminOutlineButtonClass : adminSuccessButtonClass}
+                  >
+                    {doctor.isActive ? "Make inactive" : "Make active"}
+                  </button>
+                  <button type="button" onClick={() => deleteDoctor(doctor)} className={adminDangerButtonClass}>
+                    Delete
+                  </button>
+                </div>
+              </td>
+            </tr>
+          ))}
+        </AdminTable>
       )}
+
+      {/* Pagination (same as HospitalManagement) */}
+      <div className={`${adminCardClass} flex flex-wrap items-center justify-between gap-3`}>
+        <select
+          value={pagination.limit}
+          onChange={(e) => dispatch(setLimit(Number(e.target.value)))}
+          aria-label="Rows per page"
+          className={adminFieldClass}
+        >
+          {adminPageLimits.map((limit) => (
+            <option key={limit} value={limit}>
+              {limit} per page
+            </option>
+          ))}
+        </select>
+
+        <p className="text-sm text-admin-muted">
+          Page {pagination.page} of {pagination.totalPages || 1} · {pagination.totalItems} doctors
+        </p>
+
+        <div className="flex gap-2">
+          <button
+            type="button"
+            disabled={pagination.page === 1}
+            onClick={() => dispatch(setPrev())}
+            className={`${adminOutlineButtonClass} disabled:opacity-40`}
+          >
+            Prev
+          </button>
+          <button
+            type="button"
+            disabled={pagination.page >= pagination.totalPages}
+            onClick={() => dispatch(setNext())}
+            className={`${adminOutlineButtonClass} disabled:opacity-40`}
+          >
+            Next
+          </button>
+        </div>
+      </div>
     </div>
   )
 }

@@ -1,32 +1,44 @@
-import type { DashboardChamber, DoctorAppointment } from "../../type/doctorType/DoctorDashboard.type"
-import type { DoctorPatient } from "../../type/doctorType/DoctorPatients.type"
-import type { DoctorPrescription, MedicineField, PrescriptionMedicine } from "../../type/doctorType/DoctorPrescriptions.type"
+import type { UseFormRegister } from "react-hook-form"
+import type {
+  DoctorPrescription,
+  PendingVisit,
+  PrescriptionFormValues,
+} from "../../type/doctorType/DoctorPrescriptions.type"
 
+// CHANGED: props use API data (no mock patients / chambers / appointments)
 export interface PrescriptionsTableProps {
   prescriptions: DoctorPrescription[]
-  chambers: DashboardChamber[]
   onView: (prescriptionId: string) => void
 }
 
 export interface MedicineRowProps {
-  medicine: PrescriptionMedicine
   index: number
   canRemove: boolean
-  onChange: (medicineId: string, field: MedicineField, value: string) => void
-  onRemove: (medicineId: string) => void
+  register: UseFormRegister<PrescriptionFormValues>
+  onRemove: (index: number) => void
 }
 
 export interface PrescriptionFormProps {
-  patients: DoctorPatient[]
-  chambers: DashboardChamber[]
-  appointments: DoctorAppointment[]
-  initialPatientId: string
-  onSave: (prescription: DoctorPrescription) => void
+  visits: PendingVisit[]
+  initialAppointmentId: string
+  isSaving: boolean
+  onSave: (values: PrescriptionFormValues) => void
   onCancel: () => void
 }
 
 export interface PrescriptionViewProps {
   prescription: DoctorPrescription
-  chambers: DashboardChamber[]
   onClose: () => void
+}
+
+// CHANGED: redux state (page uses no useState)
+export interface DoctorPrescriptionState {
+  prescriptions: DoctorPrescription[]
+  pendingVisits: PendingVisit[]
+  isLoading: boolean
+  isSaving: boolean
+  error: string | null
+  query: string
+  viewId: string | null
+  showForm: boolean
 }

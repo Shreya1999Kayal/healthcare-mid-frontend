@@ -1,50 +1,60 @@
-import { useState } from "react"
+import { useEffect } from "react"
 import { Link, useOutletContext } from "react-router-dom"
 import { Phone } from "lucide-react"
+import PatientAvatar from "../../components/patient/PatientAvatar"
 import {
   patientCardClass,
   patientDangerButtonClass,
   patientOutlineButtonClass,
 } from "../../constants/patientConstants/patientDashboard.constants"
-import { PATIENT_ALL, patientFavoriteTypeLabels } from "../../constants/patientConstants/patientCare.constants"
+import { patientFavoriteTabs } from "../../constants/patientConstants/patientCare.constants"
 import { patientPath } from "../../services/helper/patientHelper/patientDashboard.helper"
+import { filterFavorites } from "../../services/helper/patientHelper/patientCare.helper"
+import { useAppDispatch, useAppSelector } from "../../hooks/useRedux"
+import { getMyFavoritesThunk, removeFavoriteThunk, setFavoriteFilter } from "../../store/slice/patientFavorite.slice"
 import type { PatientOutletContext } from "../../types/interface/patientInterface/PatientDashboard.interface"
 import type { PatientFavorite } from "../../types/type/patientType/PatientCare.type"
 
+// CHANGED: API + Redux (no useState, no mock list)
 const Favorites = () => {
-  const { patient, favorites, onRemoveFavorite } = useOutletContext<PatientOutletContext>()
-  const [favoriteType, setFavoriteType] = useState(PATIENT_ALL)
+  const { patient } = useOutletContext<PatientOutletContext>() // only for the patient id in links
+  const dispatch = useAppDispatch()
+  const { favorites, favoriteFilter, isLoading, error } = useAppSelector((state) => state.patientFavorite)
 
-  const shownFavorites = favorites.filter((item) => favoriteType === PATIENT_ALL || item.favoriteType === favoriteType)
-  const tabs = [{ value: PATIENT_ALL, label: "All" }, ...Object.entries(patientFavoriteTypeLabels).map(([value, label]) => ({ value, label }))]
+  useEffect(() => {
+    dispatch(getMyFavoritesThunk())
+  }, [dispatch])
 
-  // Main button of each card
+  const shownFavorites = filterFavorites(favorites, favoriteFilter)
+
+  // CHANGED: links open the patient details pages
   const getAction = (item: PatientFavorite) => {
-    if (item.favoriteType === "doctor") return { label: "Book", to: patientPath("appointments", patient.id) }
-    if (item.favoriteType === "hospital") return { label: "View hospital", to: `/hospitals/${item.itemId}` }
-    return { label: "Request blood", to: patientPath("bloodRequests", patient.id) }
+    if (item.favoriteType === "doctor") {
+      return { label: "Book", to: `${patientPath("findDoctors", patient.id)}/doctor/${item.itemId}` }
+    }
+    return { label: "View hospital", to: `${patientPath("findHospitals", patient.id)}/hospital/${item.itemId}` }
   }
 
   const remove = (item: PatientFavorite) => {
     if (!window.confirm(`Remove ${item.name} from saved?`)) return
-    onRemoveFavorite(item.id)
+    dispatch(removeFavoriteThunk({ id: item.id, itemId: item.itemId }))
   }
 
   return (
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="text-2xl font-extrabold text-patient-navy md:text-3xl">Saved</h1>
-        <p className="text-sm text-patient-muted">Doctors, hospitals and blood banks you saved from the website.</p>
+        <p className="text-sm text-patient-muted">Doctors and hospitals you saved.</p>
       </div>
 
       <div className="flex flex-wrap gap-2">
-        {tabs.map((option) => (
+        {patientFavoriteTabs.map((option) => (
           <button
             key={option.value}
             type="button"
-            onClick={() => setFavoriteType(option.value)}
+            onClick={() => dispatch(setFavoriteFilter(option.value))}
             className={`rounded-full px-4 py-2 text-sm font-semibold ${
-              favoriteType === option.value
+              favoriteFilter === option.value
                 ? "bg-patient-primary text-white"
                 : "border border-patient-border bg-white text-patient-navy hover:bg-patient-bg"
             }`}
@@ -54,25 +64,44 @@ const Favorites = () => {
         ))}
       </div>
 
-      {shownFavorites.length === 0 ? (
+      {isLoading && <p className="text-sm text-patient-muted">Loading saved items...</p>}
+
+      {!isLoading && error && <p className={`${patientCardClass} text-center text-sm text-red-600`}>{error}</p>}
+
+      {!isLoading && !error && shownFavorites.length === 0 && (
         <p className={`${patientCardClass} text-center text-sm text-patient-muted`}>
-          Nothing saved here. Use the heart button on the website to save.
+          Nothing saved here. Use the heart button in Find doctors or Find hospitals.
         </p>
-      ) : (
+      )}
+
+      {!isLoading && !error && shownFavorites.length > 0 && (
         <div className="grid gap-4 md:grid-cols-2">
           {shownFavorites.map((item) => {
             const action = getAction(item)
 
             return (
               <article key={item.id} className={`${patientCardClass} flex flex-col gap-3`}>
-                <div>
-                  <p className="font-bold text-patient-navy">{item.name}</p>
-                  <p className="text-sm text-patient-muted">{item.detail}</p>
+                <div className="flex items-center gap-3">
+                  {item.photo ? (
+                    <img src={item.photo} alt={item.name} className="h-12 w-12 shrink-0 rounded-full object-cover" />
+                  ) : (
+                    <PatientAvatar name={item.name} className="h-12 w-12" />
+                  )}
+                  <div className="min-w-0">
+                    <p className="truncate font-bold text-patient-navy">
+                      {item.favoriteType === "doctor" ? `Dr. ${item.name}` : item.name}
+                    </p>
+                    <p className="truncate text-sm text-patient-muted">{item.detail}</p>
+                  </div>
                 </div>
-                {/* Logged in, so the contact is shown */}
-                <a href={`tel:${item.phone}`} className="flex items-center gap-2 text-sm font-semibold text-patient-primary-dark">
-                  <Phone size={16} /> {item.phone}
-                </a>
+
+                {/* CHANGED: doctor phone only when the doctor allows it */}
+                {item.phone && (
+                  <a href={`tel:${item.phone}`} className="flex items-center gap-2 text-sm font-semibold text-patient-primary-dark">
+                    <Phone size={16} /> {item.phone}
+                  </a>
+                )}
+
                 <div className="flex flex-wrap gap-2">
                   <Link to={action.to} className={patientOutlineButtonClass}>
                     {action.label}

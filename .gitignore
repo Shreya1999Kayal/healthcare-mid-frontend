@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# CHANGED: your frontend .gitignore did not ignore .env
+.env

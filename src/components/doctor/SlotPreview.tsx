@@ -1,13 +1,12 @@
-import { useState } from "react"
-import { DOCTOR_TODAY, doctorCardClass, doctorFieldClass } from "../../constants/doctorConstants/doctorDashboard.constants"
+// CHANGED: slots come from the API (GET /schedule/slots), no useState, no frontend calculation
+import { doctorCardClass, doctorFieldClass } from "../../constants/doctorConstants/doctorDashboard.constants"
 import { formatIsoDate } from "../../services/helper/doctorHelper/doctorDashboard.helper"
-import { getSlotPreview, getWeekDay } from "../../services/helper/doctorHelper/doctorSchedule.helper"
+import { getWeekDay } from "../../services/helper/doctorHelper/doctorSchedule.helper"
 import type { SlotPreviewProps } from "../../types/interface/doctorInterface/DoctorSchedule.interface"
 
-const SlotPreview = ({ schedule, leaves, specials, appointments }: SlotPreviewProps) => {
-  const [date, setDate] = useState(DOCTOR_TODAY)
-  const preview = getSlotPreview(schedule, leaves, specials, appointments, date)
-  const free = preview.slots.filter((slot) => !slot.booked).length
+const SlotPreview = ({ preview, date, isLoading, onDateChange }: SlotPreviewProps) => {
+  const slots = preview ? preview.slots : []
+  const free = slots.filter((slot) => !slot.booked).length
 
   return (
     <section className={doctorCardClass}>
@@ -16,7 +15,7 @@ const SlotPreview = ({ schedule, leaves, specials, appointments }: SlotPreviewPr
         <input
           type="date"
           value={date}
-          onChange={(e) => e.target.value && setDate(e.target.value)}
+          onChange={(e) => e.target.value && onDateChange(e.target.value)}
           aria-label="Preview date"
           className={doctorFieldClass}
         />
@@ -25,7 +24,10 @@ const SlotPreview = ({ schedule, leaves, specials, appointments }: SlotPreviewPr
         {getWeekDay(date)}, {formatIsoDate(date)}
       </p>
 
-      {preview.status !== "open" ? (
+      {isLoading && <p className="mt-4 text-sm text-doctor-muted">Loading slots...</p>}
+
+      {/* CHANGED: leave / closed / paused all come from backend status */}
+      {!isLoading && preview && preview.status !== "open" && (
         <p
           className={`mt-4 rounded-xl px-4 py-3 text-sm font-semibold ${
             preview.status === "leave" ? "bg-red-50 text-red-600" : "bg-doctor-bg text-doctor-muted"
@@ -33,13 +35,15 @@ const SlotPreview = ({ schedule, leaves, specials, appointments }: SlotPreviewPr
         >
           {preview.label}
         </p>
-      ) : (
+      )}
+
+      {!isLoading && preview && preview.status === "open" && (
         <>
           <p className="mt-4 text-sm text-doctor-navy">
-            <span className="font-semibold">{preview.hours}</span> · {preview.label} · {free} of {preview.slots.length} free
+            <span className="font-semibold">{preview.hours}</span> · {preview.label} · {free} of {slots.length} free
           </p>
           <div className="mt-3 grid grid-cols-3 gap-2 sm:grid-cols-4">
-            {preview.slots.map((slot) => (
+            {slots.map((slot) => (
               <span
                 key={slot.time}
                 className={`rounded-md px-2 py-2 text-center text-xs font-semibold ${

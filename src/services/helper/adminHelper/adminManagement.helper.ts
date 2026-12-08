@@ -11,6 +11,9 @@ import type {
   AdminDonorEligibility,
   AdminFilterOption,
 } from "../../../types/type/adminType/AdminManagement.type"
+// CHANGED
+import type { ApiResponse } from "../../../types/interface/auth.interface"
+import type { AdminDoctorRow, AdminDoctorStats, AdminHospital, AdminPagination, ApiAdminHospital } from "../../../types/type/adminType/AdminManagement.type"
 
 // Search box: true when the box is empty or any value contains the text
 export const matchesSearch = (search: string, values: string[]) => {
@@ -62,3 +65,26 @@ export const getPercent = (part: number, total: number) => (total === 0 ? 0 : Ma
 
 // 4.56 -> "4.6"
 export const formatRating = (rating: number) => rating.toFixed(1)
+
+// CHANGED: backend hospital -> AdminHospital ("2026-11-30T..." -> "2026-11-30")
+export const fromApiHospital = (data: ApiAdminHospital): AdminHospital => ({
+  ...data,
+  approvedOn: data.approvedOn ? data.approvedOn.slice(0, 10) : "",
+})
+
+// CHANGED: reads data.hospitals + data.pagination from the list reply
+export const getHospitalsFromResponse = (response: ApiResponse) => {
+  const data = response.data as { hospitals: ApiAdminHospital[]; pagination: AdminPagination }
+  return { hospitals: data.hospitals.map(fromApiHospital), pagination: data.pagination }
+}
+
+// CHANGED: reads the doctor list reply
+export const getDoctorsFromResponse = (response: ApiResponse) => {
+  const data = response.data as {
+    doctors: AdminDoctorRow[]
+    stats: AdminDoctorStats
+    specialisations: string[]
+    pagination: AdminPagination
+  }
+  return data
+}

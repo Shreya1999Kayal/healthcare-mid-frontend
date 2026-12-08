@@ -46,9 +46,21 @@ const ApplicationSummary = ({ application, onEdit }: ApplicationSummaryProps) =>
                 <FileText size={18} className="shrink-0 text-doctor-primary-dark" />
                 <div className="min-w-0">
                   <p className="text-sm font-semibold text-doctor-navy">{config.title}</p>
-                  <p className="truncate text-xs text-doctor-muted">
-                    {file.fileName ? `${file.fileName} · ${file.uploadedOn}` : "Not uploaded"}
-                  </p>
+                  {/* CHANGED: file name opens the PDF from Cloudinary */}
+                  {file.url ? (
+                    <a
+                      href={file.url}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="block truncate text-xs font-semibold text-doctor-primary-dark underline"
+                    >
+                      {file.fileName} · {file.uploadedOn}
+                    </a>
+                  ) : (
+                    <p className="truncate text-xs text-doctor-muted">
+                      {file.fileName ? `${file.fileName} · ${file.uploadedOn}` : "Not uploaded"}
+                    </p>
+                  )}
                 </div>
               </li>
             )

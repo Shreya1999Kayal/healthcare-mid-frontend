@@ -1,14 +1,16 @@
 import type { ReactNode } from "react"
 import type { LucideIcon } from "lucide-react"
-import type { HospitalAmbulance, HospitalAppointment, HospitalBed, HospitalNotification } from "../../type/hospitalType/HospitalDashboard.type"
-import type { HospitalAccount, VerificationDocuments, VerificationFormValues } from "../../type/hospitalType/HospitalVerification.type"
+import type { HospitalNotification } from "../../type/hospitalType/HospitalDashboard.type" // CHANGED: mock types no longer needed here
+import type { HospitalWard } from "../../type/hospitalType/HospitalBed.type" // CHANGED
+import type { AmbulanceVehicle } from "../../type/hospitalType/HospitalAmbulance.type" // CHANGED
+import type { HospitalApiAppointment } from "../../type/hospitalType/HospitalAppointment.type" // CHANGED
+import type { HospitalAccount, VerificationDocuments, VerificationFormValues } from "../../type/hospitalType/HospitalVerification.type" // CHANGED
 
 export interface HospitalOutletContext {
   hospital: HospitalAccount // current hospital (from :id) with the live verification
-  notifications: HospitalNotification[]
-  onMarkRead: (notificationId: string) => void
-  onMarkAllRead: () => void
-  onSubmitVerification: (details: VerificationFormValues, documents: VerificationDocuments) => void
+  // CHANGED: notifications, onMarkRead, onMarkAllRead removed (Redux now)
+  // CHANGED: details + PDFs are sent; true = saved
+  onSubmitVerification: (details: VerificationFormValues, documents: VerificationDocuments) => Promise<boolean>
 }
 
 export interface HospitalAvatarProps {
@@ -50,15 +52,15 @@ export interface HospitalFormFieldProps {
 
 
 export interface BedAvailabilityProps {
-  beds: HospitalBed[]
+  beds: HospitalWard[] // CHANGED: real wards from the API
 }
 
 export interface AmbulanceStatusListProps {
-  ambulances: HospitalAmbulance[]
+  ambulances: AmbulanceVehicle[] // CHANGED: real ambulances from the API
 }
 
 export interface TodayHospitalAppointmentsProps {
-  appointments: HospitalAppointment[]
+  appointments: HospitalApiAppointment[] // CHANGED: real bookings from the API
 }
 
 export interface HospitalRecentNotificationsProps {

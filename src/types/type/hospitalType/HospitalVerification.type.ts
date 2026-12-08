@@ -12,6 +12,8 @@ export type VerificationDocumentKey = "registrationCertificate" | "nabhCertifica
 export type VerificationFile = {
   fileName: string // empty when not uploaded
   uploadedOn: string
+  url?: string // CHANGED: Cloudinary link from the backend
+  file?: File // CHANGED: picked PDF, sent with the form (not saved yet)
 }
 
 export type VerificationDocuments = Record<VerificationDocumentKey, VerificationFile>
@@ -69,4 +71,28 @@ export type HospitalAccount = {
   name: string
   city: string
   verification: HospitalVerification
+}
+
+export type ApiVerificationFile = {
+  fileName?: string
+  url?: string
+  uploadedOn?: string | null
+}
+
+export type ApiHospitalVerification = {
+  status: VerificationStatus
+  submittedOn?: string | null
+  reviewedOn?: string | null
+  adminRemarks?: string
+  details?: Omit<VerificationFormValues, "establishedYear" | "totalBeds"> & {
+    establishedYear: number
+    totalBeds: number
+  }
+  documents?: Partial<Record<VerificationDocumentKey, ApiVerificationFile>>
+}
+
+// CHANGED: what the submit thunk needs
+export type VerificationSubmitRequest = {
+  details: VerificationFormValues
+  documents: VerificationDocuments
 }

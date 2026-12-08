@@ -1,19 +1,59 @@
-import { useState } from "react"
+import { useEffect, useState } from "react"
 import ProfileForm from "../../components/doctor/ProfileForm"
 import ProfileView from "../../components/doctor/ProfileView"
-import { doctorProfileDetails } from "../../constants/doctorConstants/doctorProfile.constants"
-import type { DoctorProfileDetails } from "../../types/type/doctorType/DoctorProfile.type"
+import { useAppDispatch, useAppSelector } from "../../hooks/useRedux"
+import {
+  deleteDoctorPhotoThunk,
+  getDoctorProfileThunk,
+  updateDoctorProfileThunk,
+  uploadDoctorPhotoThunk,
+} from "../../store/slice/doctor.slice"
+import { toProfileUpdateRequest } from "../../services/helper/doctorHelper/doctorProfile.helper"
+import type { ProfileFormValues } from "../../types/type/doctorType/DoctorProfile.type"
 
 const DoctorProfile = () => {
-  // Local copy (UI only, nothing is saved)
-  const [profile, setProfile] = useState<DoctorProfileDetails>(doctorProfileDetails)
+  const dispatch = useAppDispatch()
+  // CHANGED: profile comes from Redux (API), no dummy constants
+  const { profile, isProfileLoading, isProfileSaving, isPhotoLoading, profileError } = useAppSelector(
+    (state) => state.doctor,
+  )
+
   const [editing, setEditing] = useState(false)
   const [message, setMessage] = useState("")
 
-  const saveProfile = (updated: DoctorProfileDetails) => {
-    setProfile(updated)
-    setEditing(false)
-    setMessage("Profile updated.")
+  // CHANGED: load once when the page opens
+  useEffect(() => {
+    dispatch(getDoctorProfileThunk())
+  }, [dispatch])
+
+  // CHANGED: stays on the form if it failed (error shown from profileError)
+  const saveProfile = async (values: ProfileFormValues) => {
+    try {
+      const response = await dispatch(updateDoctorProfileThunk(toProfileUpdateRequest(values))).unwrap()
+      setEditing(false)
+      setMessage(response.message)
+    } catch {
+      setMessage("")
+    }
+  }
+
+  const uploadPhoto = async (file: File) => {
+    try {
+      const response = await dispatch(uploadDoctorPhotoThunk(file)).unwrap()
+      setMessage(response.message)
+    } catch {
+      setMessage("")
+    }
+  }
+
+  const deletePhoto = async () => {
+    if (!window.confirm("Remove your profile photo?")) return
+    try {
+      const response = await dispatch(deleteDoctorPhotoThunk()).unwrap()
+      setMessage(response.message)
+    } catch {
+      setMessage("")
+    }
   }
 
   const startEditing = () => {
@@ -28,19 +68,35 @@ const DoctorProfile = () => {
         <p className="text-sm text-doctor-muted">Your details as patients see them.</p>
       </div>
 
-      {message && !editing && (
+      {message && (
         <p className="rounded-md bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700" role="status">
           {message}
         </p>
       )}
 
-      {editing ? (
-        <ProfileForm profile={profile} onSave={saveProfile} onCancel={() => setEditing(false)} />
-      ) : (
-        <ProfileView profile={profile} onEdit={startEditing} />
+      {profileError && (
+        <p className="rounded-md bg-red-50 px-4 py-3 text-sm font-semibold text-red-700" role="alert">
+          {profileError}
+        </p>
       )}
+
+      {isProfileLoading && !profile && <p className="text-sm text-doctor-muted">Loading profile...</p>}
+
+      {profile &&
+        (editing ? (
+          <ProfileForm
+            profile={profile}
+            isSaving={isProfileSaving}
+            isPhotoLoading={isPhotoLoading}
+            onSave={saveProfile}
+            onPhotoUpload={uploadPhoto}
+            onPhotoDelete={deletePhoto}
+            onCancel={() => setEditing(false)}
+          />
+        ) : (
+          <ProfileView profile={profile} onEdit={startEditing} />
+        ))}
     </div>
   )
 }
-
 export default DoctorProfile

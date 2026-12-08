@@ -38,3 +38,17 @@ export type DepartmentField = {
   placeholder?: string
   fullWidth?: boolean
 }
+
+// CHANGED: body sent to the backend (doctors as a number, services as an array)
+export type DepartmentPayload = Omit<HospitalDepartment, "id" | "status">
+
+// CHANGED: thunk inputs (same idea as Branch)
+export type DepartmentSaveRequest = {
+  id?: string // empty = add, filled = edit
+  values: DepartmentFormValues
+}
+
+export type DepartmentStatusRequest = {
+  id: string
+  status: DepartmentStatus
+}

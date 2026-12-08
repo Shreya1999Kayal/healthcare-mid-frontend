@@ -1,19 +1,15 @@
-import type { DoctorAppointment } from "../../../types/type/doctorType/DoctorDashboard.type"
-import type { DoctorPrescription, PrescriptionMedicine } from "../../../types/type/doctorType/DoctorPrescriptions.type"
+import { ALL_CHAMBERS } from "../../../constants/doctorConstants/doctorDashboard.constants"
+import type { DoctorPrescription } from "../../../types/type/doctorType/DoctorPrescriptions.type"
 
-let medicineCount = 0
-
-// Blank medicine row with its own id
-export const createEmptyMedicine = (): PrescriptionMedicine => {
-  medicineCount += 1
-  return { id: `m-new-${medicineCount}`, name: "", dosage: "", frequency: "Once a day", duration: "", instructions: "" }
-}
-
+// CHANGED: works on API data
 export const searchPrescriptions = (prescriptions: DoctorPrescription[], query: string) => {
   const term = query.trim().toLowerCase()
-  return term ? prescriptions.filter((prescription) => prescription.patient.toLowerCase().includes(term)) : prescriptions
+  if (!term) return prescriptions
+  return prescriptions.filter((prescription) => (prescription.patient?.name || "").toLowerCase().includes(term))
 }
 
-// Chamber of the patient's first appointment, used to pre-fill the form
-export const getDefaultChamber = (patientId: string, appointments: DoctorAppointment[]) =>
-  appointments.find((appointment) => appointment.patientId === patientId)?.chamberId ?? ""
+// Topbar chamber select
+export const filterPrescriptionsByChamber = (prescriptions: DoctorPrescription[], chamberId: string) =>
+  chamberId === ALL_CHAMBERS
+    ? prescriptions
+    : prescriptions.filter((prescription) => String(prescription.chamber?.id) === chamberId)

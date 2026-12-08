@@ -1,13 +1,12 @@
-import { genderLabel } from "../../constants/doctorConstants/doctorPatients.constants"
-import { getLastVisit, getPatientChamberNames } from "../../services/helper/doctorHelper/doctorPatients.helper"
+import { formatDate, showValue } from "../../services/helper/doctorHelper/doctorPatients.helper"
 import type { PatientsTableProps } from "../../types/interface/doctorInterface/DoctorPatients.interface"
 
 const columns = ["Patient", "Age", "Gender", "Blood group", "Last visit", "Chamber", ""]
 
-const PatientsTable = ({ patients, appointments, chambers, onView }: PatientsTableProps) => {
+const PatientsTable = ({ patients, onView }: PatientsTableProps) => {
   return (
     <div className="overflow-x-auto rounded-2xl border border-doctor-border bg-white shadow-sm shadow-doctor-navy/10">
-      <table className="w-full min-w-[48rem] text-left text-sm">
+      <table className="w-full min-w-3xl text-left text-sm">
         <thead className="bg-doctor-bg-soft text-doctor-navy">
           <tr>
             {columns.map((column) => (
@@ -22,16 +21,27 @@ const PatientsTable = ({ patients, appointments, chambers, onView }: PatientsTab
             <tr key={patient.id} className="border-t border-doctor-border">
               <td className="px-4 py-3">
                 <p className="font-semibold text-doctor-navy">{patient.name}</p>
-                <p className="text-xs text-doctor-muted">{patient.phone}</p>
+                <p className="text-xs text-doctor-muted">{patient.phone || patient.email}</p>
               </td>
-              <td className="px-4 py-3 text-doctor-muted">{patient.age}</td>
-              <td className="px-4 py-3 text-doctor-muted">{genderLabel[patient.gender]}</td>
+              <td className="px-4 py-3 text-doctor-muted">{showValue(patient.age)}</td>
+              <td className="px-4 py-3 text-doctor-muted">{showValue(patient.gender)}</td>
               <td className="px-4 py-3">
-                <span className="rounded-full bg-red-50 px-2.5 py-1 text-xs font-bold text-red-600">{patient.bloodGroup}</span>
+                {patient.bloodGroup ? (
+                  <span className="rounded-full bg-red-50 px-2.5 py-1 text-xs font-bold text-red-600">
+                    {patient.bloodGroup}
+                  </span>
+                ) : (
+                  <span className="text-doctor-muted">—</span>
+                )}
               </td>
-              <td className="whitespace-nowrap px-4 py-3 text-doctor-muted">{getLastVisit(patient)}</td>
+              <td className="whitespace-nowrap px-4 py-3 text-doctor-muted">
+                {patient.lastVisit ? formatDate(patient.lastVisit) : "No visit yet"}
+                {patient.nextVisit && (
+                  <p className="text-xs text-doctor-primary-dark">Next: {formatDate(patient.nextVisit)}</p>
+                )}
+              </td>
               <td className="px-4 py-3 text-doctor-muted">
-                {getPatientChamberNames(patient.id, appointments, chambers).join(", ")}
+                {patient.chambers.map((chamber) => chamber.name).join(", ")}
               </td>
               <td className="px-4 py-3 text-right">
                 <button

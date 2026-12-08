@@ -1,114 +1,157 @@
-import { useState, type FormEvent } from "react"
+import { useEffect, type FormEvent } from "react"
 import PatientFormField from "./PatientFormField"
 import {
-  PATIENT_TODAY,
   patientCardClass,
   patientFieldClass,
   patientOutlineButtonClass,
   patientPrimaryButtonClass,
 } from "../../constants/patientConstants/patientDashboard.constants"
-import { emptyBookingValues, patientTimeSlots } from "../../constants/patientConstants/patientCare.constants"
-import { doctorsList } from "../../constants/public/doctors.constants"
-import { formatPatientTime, hasErrors } from "../../services/helper/patientHelper/patientDashboard.helper"
-import { validateBooking } from "../../services/helper/patientHelper/patientCare.helper"
+import { patientSlotStatusClass } from "../../constants/patientConstants/patientDoctor.constants"
+import { formatPatientDate } from "../../services/helper/patientHelper/patientDashboard.helper"
+import { formatPatientFee, getPatientTodayIso } from "../../services/helper/patientHelper/patientDoctor.helper"
+import { validateReschedule } from "../../services/helper/patientHelper/patientCare.helper"
+import { useAppDispatch, useAppSelector } from "../../hooks/useRedux"
+import {
+  clearPatientSelectedDoctor,
+  getPatientDoctorByIdThunk,
+  getPatientDoctorSlotsThunk,
+} from "../../store/slice/patientDoctor.slice"
+import { setRescheduleError, setRescheduleField } from "../../store/slice/patientAppointment.slice"
 import type { PatientBookingFormProps } from "../../types/interface/patientInterface/PatientDashboard.interface"
-import type { PatientBookingErrors, PatientBookingValues } from "../../types/type/patientType/PatientCare.type"
 
-// Book a new appointment, or reschedule one (doctor locked)
-const PatientBookingForm = ({
-  title,
-  appointments,
-  initial = emptyBookingValues,
-  editingId = "",
-  lockDoctor = false,
-  onSave,
-  onCancel,
-}: PatientBookingFormProps) => {
-  const [form, setForm] = useState<PatientBookingValues>(initial)
-  const [errors, setErrors] = useState<PatientBookingErrors>({})
+// CHANGED: reschedule only (new bookings start from Find Doctors). No useState, no mock doctors / slots:
+// chambers come from the doctor API, slots from the real slot API, form values from Redux
+const PatientBookingForm = ({ appointment, onSave, onCancel }: PatientBookingFormProps) => {
+  const dispatch = useAppDispatch()
+  const { rescheduleForm, rescheduleError, isActionLoading } = useAppSelector((state) => state.patientAppointment)
+  const { selectedDoctor, isDoctorLoading, doctorError, slotPreview, isSlotsLoading, slotsError } = useAppSelector(
+    (state) => state.patientDoctor,
+  )
 
-  const doctor = doctorsList.find((item) => item.id === form.doctorId)
+  const doctorId = appointment.doctor ? appointment.doctor.id : ""
+  const chambers = selectedDoctor ? selectedDoctor.chambers : []
+  const pickedChamber = chambers.find((chamber) => chamber.id === rescheduleForm.chamberId)
 
-  const change = (name: keyof PatientBookingValues, value: string) => {
-    setForm((prev) => ({ ...prev, [name]: value }))
-    setErrors((prev) => ({ ...prev, [name]: "" }))
-  }
+  // load this doctor's chambers; clear them when the form closes
+  useEffect(() => {
+    if (doctorId) dispatch(getPatientDoctorByIdThunk(doctorId))
+    return () => {
+      dispatch(clearPatientSelectedDoctor())
+    }
+  }, [dispatch, doctorId])
+
+  // chamber or date changed -> load slots
+  useEffect(() => {
+    if (doctorId && rescheduleForm.chamberId && rescheduleForm.date) {
+      dispatch(getPatientDoctorSlotsThunk({ doctorId, chamberId: rescheduleForm.chamberId, date: rescheduleForm.date }))
+    }
+  }, [dispatch, doctorId, rescheduleForm.chamberId, rescheduleForm.date])
 
   const submit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    const found = validateBooking(form, appointments, editingId)
-    if (hasErrors(found)) {
-      setErrors(found)
+    const problem = validateReschedule(rescheduleForm)
+    if (problem) {
+      dispatch(setRescheduleError(problem))
       return
     }
-    onSave(form)
+    onSave()
   }
 
   return (
     <form onSubmit={submit} className={`${patientCardClass} flex flex-col gap-4`} noValidate>
-      <h2 className="text-lg font-bold text-patient-navy">{title}</h2>
-
-      <div className="grid gap-4 md:grid-cols-2">
-        <PatientFormField label="Doctor" required error={errors.doctorId} className="md:col-span-2">
-          <select
-            value={form.doctorId}
-            onChange={(e) => change("doctorId", e.target.value)}
-            disabled={lockDoctor}
-            className={patientFieldClass}
-          >
-            <option value="">Choose a doctor</option>
-            {doctorsList.map((item) => (
-              <option key={item.id} value={item.id}>
-                {item.name} · {item.speciality}
-              </option>
-            ))}
-          </select>
-        </PatientFormField>
-
-        {doctor && (
-          <p className="rounded-md bg-patient-bg px-3 py-2 text-sm text-patient-navy md:col-span-2">
-            Chamber: <span className="font-semibold">{doctor.hospital}</span>, {doctor.location} · Fee ₹{doctor.fee}
-          </p>
-        )}
-
-        <PatientFormField label="Date" required error={errors.date}>
-          <input
-            type="date"
-            min={PATIENT_TODAY}
-            value={form.date}
-            onChange={(e) => change("date", e.target.value)}
-            className={patientFieldClass}
-          />
-        </PatientFormField>
-
-        <PatientFormField label="Time slot" required error={errors.time}>
-          <select value={form.time} onChange={(e) => change("time", e.target.value)} className={patientFieldClass}>
-            <option value="">Choose a slot</option>
-            {patientTimeSlots.map((slot) => (
-              <option key={slot} value={slot}>
-                {formatPatientTime(slot)}
-              </option>
-            ))}
-          </select>
-        </PatientFormField>
-
-        <PatientFormField label="Reason for visit" required error={errors.reason} className="md:col-span-2">
-          <textarea
-            rows={3}
-            value={form.reason}
-            onChange={(e) => change("reason", e.target.value)}
-            placeholder="Example: fever for 3 days"
-            className={patientFieldClass}
-          />
-        </PatientFormField>
+      <div>
+        <h2 className="text-lg font-bold text-patient-navy">
+          Reschedule with {appointment.doctor ? appointment.doctor.name : "doctor"}
+        </h2>
+        <p className="text-sm text-patient-muted">
+          Now: {formatPatientDate(appointment.date)} at {appointment.time}
+          {appointment.chamber && ` · ${appointment.chamber.name}`}
+        </p>
       </div>
+
+      {isDoctorLoading && <p className="text-sm text-patient-muted">Loading chambers...</p>}
+      {doctorError && <p className="text-sm text-red-600">{doctorError}</p>}
+
+      {selectedDoctor && (
+        <div className="grid gap-4 md:grid-cols-2">
+          <PatientFormField label="Chamber" required>
+            <select
+              value={rescheduleForm.chamberId}
+              onChange={(e) => dispatch(setRescheduleField({ name: "chamberId", value: e.target.value }))}
+              className={patientFieldClass}
+            >
+              <option value="">Choose a chamber</option>
+              {chambers.map((chamber) => (
+                <option key={chamber.id} value={chamber.id}>
+                  {chamber.name}
+                  {chamber.city && `, ${chamber.city}`}
+                </option>
+              ))}
+            </select>
+          </PatientFormField>
+
+          <PatientFormField label="Date" required>
+            <input
+              type="date"
+              min={getPatientTodayIso()}
+              value={rescheduleForm.date}
+              onChange={(e) => dispatch(setRescheduleField({ name: "date", value: e.target.value }))}
+              className={patientFieldClass}
+            />
+          </PatientFormField>
+
+          {pickedChamber && (
+            <p className="rounded-md bg-patient-bg px-3 py-2 text-sm text-patient-navy md:col-span-2">
+              {pickedChamber.address}
+              {pickedChamber.room && ` · Room ${pickedChamber.room}`} · Fee {formatPatientFee(pickedChamber.fee)}
+            </p>
+          )}
+        </div>
+      )}
+
+      {/* slots */}
+      {isSlotsLoading && <p className="text-sm text-patient-muted">Loading slots...</p>}
+      {slotsError && <p className="text-sm text-red-600">{slotsError}</p>}
+
+      {!isSlotsLoading && slotPreview && rescheduleForm.chamberId && (
+        <div className="flex flex-col gap-3">
+          <div className={`rounded-md border px-3 py-2 text-sm ${patientSlotStatusClass[slotPreview.status]}`}>
+            {slotPreview.label}
+            {slotPreview.hours && ` · ${slotPreview.hours}`}
+          </div>
+
+          {slotPreview.status === "open" && (
+            <div className="flex flex-wrap gap-2">
+              {slotPreview.slots.map((slot) => (
+                <button
+                  key={slot.time}
+                  type="button"
+                  disabled={slot.booked}
+                  onClick={() => dispatch(setRescheduleField({ name: "time", value: slot.time }))}
+                  className={`rounded-md border px-3 py-2 text-sm ${
+                    slot.booked
+                      ? "border-gray-200 bg-gray-100 text-gray-400 line-through"
+                      : rescheduleForm.time === slot.time
+                        ? "border-patient-primary bg-patient-primary text-white"
+                        : "border-patient-border bg-white text-patient-navy hover:bg-patient-bg"
+                  }`}
+                >
+                  {slot.time}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
+      {rescheduleError && <p className="text-sm font-semibold text-red-600">{rescheduleError}</p>}
 
       <div className="flex justify-end gap-3">
         <button type="button" onClick={onCancel} className={patientOutlineButtonClass}>
-          Cancel
+          Close
         </button>
-        <button type="submit" className={patientPrimaryButtonClass}>
-          {editingId ? "Save new time" : "Request appointment"}
+        <button type="submit" disabled={isActionLoading} className={patientPrimaryButtonClass}>
+          {isActionLoading ? "Saving..." : "Save new time"}
         </button>
       </div>
     </form>

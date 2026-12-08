@@ -5,6 +5,8 @@ import type {
   PatientProfileErrors,
   PatientProfileValues,
 } from "../../../types/type/patientType/PatientDashboard.type"
+import type { ApiResponse } from "../../../types/interface/auth.interface" // CHANGED
+import type { PatientDashboardData, PatientNotification } from "../../../types/type/patientType/PatientDashboard.type" // CHANGED: PatientNotification for notifications
 
 // ("appointments", "p1") -> "/patientDashboard/appointments/p1"
 export const patientPath = (section: string, patientId: string) => `${PATIENT_BASE_PATH}/${section}/${patientId}`
@@ -66,4 +68,31 @@ export const validatePassword = (form: PatientPasswordValues): PatientPasswordEr
   if (form.confirm !== form.next) errors.confirm = "Passwords do not match"
 
   return errors
+}
+
+// CHANGED: new, response.data -> { stats, nextAppointment, recentAppointments }
+export const getDashboardFromResponse = (response: ApiResponse) => {
+  return response.data as PatientDashboardData
+}
+
+// CHANGED: API -> notifications list
+export const getNotificationsFromResponse = (response: ApiResponse) => {
+  const data = response.data as { notifications: PatientNotification[] }
+  return data.notifications
+}
+
+// CHANGED: API -> unread count
+export const getUnreadCountFromResponse = (response: ApiResponse) => {
+  const data = response.data as { count: number }
+  return data.count
+}
+
+// CHANGED: createdAt -> "Just now" / "5 min ago" / "3 hours ago" / "21 Nov 2026"
+export const formatNotificationTime = (createdAt: string) => {
+  const minutes = Math.floor((Date.now() - new Date(createdAt).getTime()) / 60000)
+  if (minutes < 1) return "Just now"
+  if (minutes < 60) return `${minutes} min ago`
+  const hours = Math.floor(minutes / 60)
+  if (hours < 24) return `${hours} hour${hours > 1 ? "s" : ""} ago`
+  return formatPatientDate(createdAt.slice(0, 10)) // "2026-11-21..." -> "21 Nov 2026"
 }

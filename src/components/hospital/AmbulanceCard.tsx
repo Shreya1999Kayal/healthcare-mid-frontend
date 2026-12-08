@@ -3,7 +3,7 @@ import { CircleCheck, Navigation, Pencil, Phone, Trash2, UserRound, Wrench } fro
 import { ambulanceStatusStyles, hospitalCardClass, hospitalFieldClass } from "../../constants/hospitalConstants/hospitalDashboard.constants"
 import { ambulanceTypeLabels } from "../../constants/hospitalConstants/hospitalAmbulance.constants"
 import { formatIsoDate } from "../../services/helper/hospitalHelper/hospitalDashboard.helper"
-import { getTimeNow, validateTrip } from "../../services/helper/hospitalHelper/hospitalAmbulance.helper"
+import { formatTripTime, validateTrip } from "../../services/helper/hospitalHelper/hospitalAmbulance.helper" // CHANGED: getTimeNow -> formatTripTime
 import type { AmbulanceCardProps } from "../../types/interface/hospitalInterface/HospitalAmbulance.interface"
 import type { TripFormErrors } from "../../types/type/hospitalType/HospitalAmbulance.type"
 
@@ -29,7 +29,7 @@ const AmbulanceCard = ({ ambulance, onDispatch, onCompleteTrip, onToggleMaintena
     const found = validateTrip(patient, pickup)
     setErrors(found)
     if (Object.keys(found).length > 0) return
-    onDispatch(ambulance.id, { patient: patient.trim(), pickup: pickup.trim(), startedAt: getTimeNow() })
+    onDispatch(ambulance.id, { patient: patient.trim(), pickup: pickup.trim() }) // CHANGED: backend sets the start time
     closeDispatch()
   }
 
@@ -66,7 +66,7 @@ const AmbulanceCard = ({ ambulance, onDispatch, onCompleteTrip, onToggleMaintena
       {/* Current trip */}
       {isOnDuty && ambulance.trip && (
         <div className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
-          <p className="font-bold">On a trip since {ambulance.trip.startedAt}</p>
+          <p className="font-bold">On a trip since {formatTripTime(ambulance.trip.startedAt)}</p> {/* CHANGED */}
           <p>Patient: {ambulance.trip.patient}</p>
           <p>Pickup: {ambulance.trip.pickup}</p>
         </div>

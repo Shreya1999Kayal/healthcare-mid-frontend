@@ -1,26 +1,25 @@
-import { useState } from "react"
-import { useOutletContext } from "react-router-dom"
+import { useEffect } from "react"
 import { MessageSquare, Star } from "lucide-react"
 import HospitalReviewCard from "../../components/hospital/HospitalReviewCard"
 import HospitalSummaryCard from "../../components/hospital/HospitalSummaryCard"
 import { hospitalCardClass } from "../../constants/hospitalConstants/hospitalDashboard.constants"
-import { hospitalReviewStarTabs, hospitalReviews } from "../../constants/hospitalConstants/hospitalReview.constants"
-import {
-  filterHospitalReviewsByStars,
-  getHospitalAverageRating,
-  getPublishedHospitalReviews,
-  sortHospitalReviews,
-} from "../../services/helper/hospitalHelper/hospitalReview.helper"
-import type { HospitalOutletContext } from "../../types/interface/hospitalInterface/HospitalDashboard.interface"
-import type { HospitalReviewStarFilter } from "../../types/type/hospitalType/HospitalReview.type"
+import { hospitalReviewStarTabs } from "../../constants/hospitalConstants/hospitalReview.constants"
+import { filterHospitalApiReviews, getStarTabCount } from "../../services/helper/hospitalHelper/hospitalReview.helper"
+import { useAppDispatch, useAppSelector } from "../../hooks/useRedux"
+import { getHospitalReviewsThunk, setReviewStars } from "../../store/slice/hospitalReview.slice"
 
+// CHANGED: API instead of mock data, no useState (all in hospitalReview.slice)
+// backend sends only this hospital's approved reviews
 const HospitalReviews = () => {
-  const { hospital } = useOutletContext<HospitalOutletContext>()
-  const [stars, setStars] = useState<HospitalReviewStarFilter>("all")
+  const dispatch = useAppDispatch()
+  const { reviews, summary, stars, isLoading, isError } = useAppSelector((state) => state.hospitalReview)
 
-  // Own reviews only, approved by the admin
-  const myReviews = getPublishedHospitalReviews(hospitalReviews, hospital.id)
-  const shownReviews = sortHospitalReviews(filterHospitalReviewsByStars(myReviews, stars))
+  // CHANGED: fresh list every time the page opens
+  useEffect(() => {
+    dispatch(getHospitalReviewsThunk())
+  }, [dispatch])
+
+  const shownReviews = filterHospitalApiReviews(reviews, stars)
 
   return (
     <div className="flex flex-col gap-6">
@@ -31,9 +30,17 @@ const HospitalReviews = () => {
         </p>
       </div>
 
+      {isError && <p className="rounded-md bg-red-50 px-4 py-3 text-sm font-semibold text-red-600">{isError}</p>}
+
+      {/* CHANGED: numbers from the backend summary */}
       <div className="grid gap-4 sm:grid-cols-2">
-        <HospitalSummaryCard label="Average rating" value={getHospitalAverageRating(myReviews)} hint="Out of 5" icon={Star} />
-        <HospitalSummaryCard label="Total reviews" value={myReviews.length} hint="Published reviews" icon={MessageSquare} />
+        <HospitalSummaryCard
+          label="Average rating"
+          value={summary.averageRating.toFixed(1)}
+          hint="Out of 5"
+          icon={Star}
+        />
+        <HospitalSummaryCard label="Total reviews" value={summary.totalReviews} hint="Published reviews" icon={MessageSquare} />
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -41,24 +48,28 @@ const HospitalReviews = () => {
           <button
             key={option.value}
             type="button"
-            onClick={() => setStars(option.value)}
+            onClick={() => dispatch(setReviewStars(option.value))} // CHANGED: Redux instead of useState
             className={`rounded-full px-4 py-2 text-sm font-semibold ${
               stars === option.value
                 ? "bg-hospital-primary text-white"
                 : "border border-hospital-border bg-white text-hospital-navy hover:bg-hospital-bg"
             }`}
           >
-            {option.label} ({filterHospitalReviewsByStars(myReviews, option.value).length})
+            {option.label} ({getStarTabCount(summary, option.value)})
           </button>
         ))}
       </div>
 
-      {shownReviews.length === 0 ? (
-        <p className={`${hospitalCardClass} text-center text-sm text-hospital-muted`}>No reviews here.</p>
+      {isLoading ? (
+        <p className={`${hospitalCardClass} text-center text-sm text-hospital-muted`}>Loading...</p>
+      ) : shownReviews.length === 0 ? (
+        <p className={`${hospitalCardClass} text-center text-sm text-hospital-muted`}>
+          {reviews.length === 0 ? "No approved reviews yet." : "No reviews here."}
+        </p>
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {shownReviews.map((review) => (
-            <HospitalReviewCard key={review.id} review={review} />
+            <HospitalReviewCard key={review._id} review={review} />
           ))}
         </div>
       )}

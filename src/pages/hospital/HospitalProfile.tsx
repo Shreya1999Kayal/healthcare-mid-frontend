@@ -1,47 +1,82 @@
-import { useState } from "react"
-import { useOutletContext } from "react-router-dom"
+import { useEffect } from "react" // CHANGED: useState removed, data and edit mode come from Redux
+import { toast } from "sonner" // CHANGED: show API messages
 import HospitalProfileForm from "../../components/hospital/HospitalProfileForm"
 import HospitalProfileView from "../../components/hospital/HospitalProfileView"
-import { buildHospitalProfile } from "../../services/helper/hospitalHelper/hospitalProfile.helper"
-import type { HospitalOutletContext } from "../../types/interface/hospitalInterface/HospitalDashboard.interface"
-import type { HospitalProfileDetails } from "../../types/type/hospitalType/HospitalProfile.type"
+import { useAppDispatch, useAppSelector } from "../../hooks/useRedux" // CHANGED
+import {
+  addHospitalPhotosThunk,
+  deleteHospitalPhotoThunk,
+  getHospitalProfileThunk,
+  setProfileEditing,
+  updateHospitalProfileThunk,
+} from "../../store/slice/hospital.slice" // CHANGED
+import { toHospitalPhotosFormData } from "../../services/helper/hospitalHelper/hospitalProfile.helper" // CHANGED
+import type { HospitalProfilePayload } from "../../types/type/hospitalType/HospitalProfile.type" // CHANGED
 
 const HospitalProfile = () => {
-  const { hospital } = useOutletContext<HospitalOutletContext>()
+  const dispatch = useAppDispatch() // CHANGED
+  const { profile, profileEditing, isLoading } = useAppSelector((state) => state.hospital) // CHANGED: real profile from the API
 
-  // Local copy (UI only, nothing is saved)
-  const [profile, setProfile] = useState<HospitalProfileDetails>(() => buildHospitalProfile(hospital))
-  const [editing, setEditing] = useState(false)
-  const [message, setMessage] = useState("")
+  // CHANGED: load when the page opens; back to view mode when leaving the page
+  useEffect(() => {
+    dispatch(getHospitalProfileThunk())
+    return () => {
+      dispatch(setProfileEditing(false))
+    }
+  }, [dispatch])
 
-  const saveProfile = (updated: HospitalProfileDetails) => {
-    setProfile(updated)
-    setEditing(false)
-    setMessage("Profile updated.")
+  // CHANGED: saves on the backend (reducer switches back to view mode)
+  const saveProfile = async (payload: HospitalProfilePayload) => {
+    const response = await dispatch(updateHospitalProfileThunk(payload))
+    if (updateHospitalProfileThunk.fulfilled.match(response)) {
+      toast.success(response.payload.message)
+    } else {
+      toast.error(response.payload?.message ?? "Could not update the profile.")
+    }
   }
 
-  const startEditing = () => {
-    setMessage("")
-    setEditing(true)
+  // CHANGED: uploads to Cloudinary through the backend
+  const addPhotos = async (files: File[]) => {
+    const response = await dispatch(addHospitalPhotosThunk(toHospitalPhotosFormData(files)))
+    if (addHospitalPhotosThunk.fulfilled.match(response)) {
+      toast.success(response.payload.message)
+    } else {
+      toast.error(response.payload?.message ?? "Could not add the photos.") // e.g. more than 5 photos
+    }
+  }
+
+  // CHANGED
+  const deletePhoto = async (photoId: string) => {
+    const response = await dispatch(deleteHospitalPhotoThunk(photoId))
+    if (deleteHospitalPhotoThunk.fulfilled.match(response)) {
+      toast.success(response.payload.message)
+    } else {
+      toast.error(response.payload?.message ?? "Could not delete the photo.")
+    }
+  }
+
+  // CHANGED: nothing to show until the API answers
+  if (!profile) {
+    return <p className="text-sm text-hospital-muted">{isLoading ? "Loading profile..." : "Could not load the profile."}</p>
   }
 
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-extrabold text-hospital-navy md:text-3xl">{editing ? "Edit profile" : "Hospital profile"}</h1>
+        <h1 className="text-2xl font-extrabold text-hospital-navy md:text-3xl">{profileEditing ? "Edit profile" : "Hospital profile"}</h1>
         <p className="text-sm text-hospital-muted">Your hospital details as patients see them.</p>
       </div>
 
-      {message && !editing && (
-        <p className="rounded-md bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700" role="status">
-          {message}
-        </p>
-      )}
-
-      {editing ? (
-        <HospitalProfileForm profile={profile} onSave={saveProfile} onCancel={() => setEditing(false)} />
+      {profileEditing ? (
+        <HospitalProfileForm
+          profile={profile}
+          onSave={saveProfile}
+          onCancel={() => dispatch(setProfileEditing(false))}
+          onAddPhotos={addPhotos}
+          onDeletePhoto={deletePhoto}
+        />
       ) : (
-        <HospitalProfileView profile={profile} onEdit={startEditing} />
+        <HospitalProfileView profile={profile} onEdit={() => dispatch(setProfileEditing(true))} />
       )}
     </div>
   )

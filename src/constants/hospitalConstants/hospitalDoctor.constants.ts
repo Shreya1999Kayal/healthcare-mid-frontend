@@ -1,45 +1,13 @@
-import { hospitalDepartments } from "./hospitalDepartment.constants"
-import type { HospitalStatusStyle } from "../../types/type/hospitalType/HospitalDashboard.type"
-import type {
-  DoctorAvailability,
-  HospitalDoctor,
-  HospitalDoctorField,
-  HospitalDoctorFormValues,
-} from "../../types/type/hospitalType/HospitalDoctor.type"
+import { departmentNameOptions } from "./hospitalDepartment.constants"
+import type { AppointmentDoctor } from "../../types/type/hospitalType/HospitalAppointment.type" // CHANGED
 
-// Value of the filters that shows everything
+// CHANGED: mock hospitalDoctors, form fields and availability removed - doctors come from the API
 export const ALL_OPTION = "all"
 
-export const doctorAvailabilityStyles: Record<DoctorAvailability, HospitalStatusStyle> = {
-  available: { label: "Available", className: "bg-emerald-50 text-emerald-700" },
-  "on-leave": { label: "On leave", className: "bg-amber-50 text-amber-700" },
-  "off-duty": { label: "Off duty", className: "bg-slate-100 text-slate-600" },
-}
+// CHANGED: kept ONLY for the Appointments section (still mock until its API is built) - the Doctors section does not use these
+export const doctorDepartmentOptions = departmentNameOptions
 
-export const doctorAvailabilityOptions = Object.keys(doctorAvailabilityStyles) as DoctorAvailability[]
-
-// Department names come from the Departments section
-export const doctorDepartmentOptions = hospitalDepartments.map((department) => department.name)
-
-export const hospitalDoctorFields: HospitalDoctorField[] = [
-  { name: "name", label: "Doctor name", required: true, placeholder: "e.g. Dr. Amit Roy" },
-  { name: "doctorCode", label: "Doctor ID", required: true, placeholder: "e.g. SEVA-DOC-1042" },
-  { name: "department", label: "Department", required: true, options: doctorDepartmentOptions },
-  { name: "speciality", label: "Speciality", required: true, placeholder: "e.g. Interventional cardiology" },
-  { name: "qualification", label: "Qualification", required: true, placeholder: "e.g. MBBS, MD" },
-  { name: "experience", label: "Experience (years)", required: true, type: "number" },
-  { name: "fee", label: "Consultation fee (₹)", required: true, type: "number" },
-  { name: "phone", label: "Phone", required: true, type: "tel", placeholder: "+91 98300 00000" },
-  { name: "timings", label: "Timings", required: true, placeholder: "e.g. Mon, Wed, Fri, 10 AM to 2 PM" },
-]
-
-export const emptyHospitalDoctorForm: HospitalDoctorFormValues = {
-  name: "", doctorCode: "", speciality: "", department: "", qualification: "",
-  experience: "", phone: "", fee: "", timings: "", availability: "available",
-}
-
-// Placeholder data, replace with real data from the API later
-export const hospitalDoctors: HospitalDoctor[] = [
+export const hospitalDoctors: AppointmentDoctor[] = [
   {
     id: "hd1", name: "Dr. Leslie Alexander", doctorCode: "SEVA-DOC-1001", speciality: "General Physician",
     department: "General Medicine", qualification: "MBBS, MD", experience: 12, phone: "+91 98300 55555",

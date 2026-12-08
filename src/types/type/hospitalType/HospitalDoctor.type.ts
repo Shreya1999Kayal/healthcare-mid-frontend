@@ -1,42 +1,16 @@
-export type DoctorAvailability = "available" | "on-leave" | "off-duty"
-
+// CHANGED: whole file replaced - doctors come from the API (admin-verified only), no form / mock types
 export type HospitalDoctor = {
-  id: string
+  id: string // Doctor _id (add / remove use this)
+  userId: string
   name: string
-  doctorCode: string // Seva doctor ID, e.g. SEVA-DOC-1001
-  speciality: string
-  department: string // must match a department name
-  qualification: string
-  experience: number // years
+  email: string
   phone: string
-  fee: number // consultation fee in ₹
-  timings: string
-  availability: DoctorAvailability
-}
-
-// Everything is text in the form
-export type HospitalDoctorFormValues = {
-  name: string
   doctorCode: string
-  speciality: string
-  department: string
+  specialisation: string
   qualification: string
-  experience: string
-  phone: string
-  fee: string
-  timings: string
-  availability: DoctorAvailability
-}
-
-export type HospitalDoctorFieldName = keyof HospitalDoctorFormValues
-
-export type HospitalDoctorFormErrors = Partial<Record<HospitalDoctorFieldName, string>>
-
-export type HospitalDoctorField = {
-  name: HospitalDoctorFieldName
-  label: string
-  required?: boolean
-  type?: "text" | "number" | "tel"
-  options?: string[] // shows a select
-  placeholder?: string
+  experience: number
+  photo: string
+  inPersonFee: number
+  onlineFee: number
+  addedOn: string | null // null in the "Add doctor" list
 }

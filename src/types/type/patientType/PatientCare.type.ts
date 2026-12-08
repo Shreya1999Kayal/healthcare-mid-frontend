@@ -5,49 +5,113 @@ export type PatientAppointmentStatus = "pending" | "confirmed" | "completed" | "
 
 export type PatientAppointmentTab = "upcoming" | "past" | "cancelled"
 
+export type PatientAppointmentPaymentStatus = "unpaid" | "paid" | "refunded" // CHANGED
+
+// CHANGED: same shape as backend toAppointmentData
+export type PatientAppointmentDoctor = {
+  id: string // Doctor _id
+  name: string
+  specialisation: string
+  photo: string
+}
+
+export type PatientAppointmentChamber = {
+  id: string
+  name: string
+  address: string
+  room: string
+}
+
 export type PatientAppointment = {
   id: string
-  doctorId: string // id in doctorsList
-  doctor: string
-  speciality: string
-  hospital: string // chamber
-  location: string
   date: string // yyyy-mm-dd
-  time: string // 24-hour "14:30"
+  time: string // "9:30 AM" (CHANGED: was 24-hour)
   reason: string
+  fee: number
+  paymentStatus: PatientAppointmentPaymentStatus // CHANGED: backend toAppointmentData sends it
   status: PatientAppointmentStatus
+  cancelReason: string
+  cancelledBy: "patient" | "doctor" | ""
+  doctor: PatientAppointmentDoctor | null
+  chamber: PatientAppointmentChamber | null
+  createdAt: string
 }
 
-export type PatientBookingValues = {
-  doctorId: string
+// CHANGED: reschedule form (PatientBookingValues / PatientBookingErrors removed)
+export type PatientRescheduleValues = {
+  chamberId: string
   date: string
   time: string
-  reason: string
 }
 
-export type PatientBookingErrors = Partial<Record<keyof PatientBookingValues, string>>
+// one field changed in the reschedule form
+export type PatientRescheduleField = {
+  name: keyof PatientRescheduleValues
+  value: string
+}
+
+export type PatientCancelPayload = {
+  id: string
+  cancelReason: string
+}
+
+export type PatientReschedulePayload = {
+  id: string
+  values: PatientRescheduleValues
+}
 
 // ---------- Medical records ----------
-export type PatientRecordType = "lab" | "scan" | "discharge" | "other"
+// CHANGED: same 6 values as backend MEDICAL_RECORD_TYPES
+export type PatientRecordType = "lab-report" | "scan" | "discharge-summary" | "prescription" | "vaccination" | "other"
 
+// CHANGED: uploaded file (same shape as backend toMedicalRecordData.file)
+export type PatientRecordFile = {
+  fileName: string
+  url: string
+  fileType: string
+  isPdf: boolean
+}
+
+// CHANGED: API shape (addedBy / doctor removed - API has only patient uploads)
 export type PatientRecord = {
   id: string
   title: string
   recordType: PatientRecordType
-  date: string
-  fileName: string
-  addedBy: "patient" | "doctor" // doctor records are read only
-  doctor: string // "" when the patient uploaded it
+  recordDate: string // "2026-11-20" (helper cuts the ISO date)
+  doctorName: string
+  hospitalName: string
+  notes: string
+  file: PatientRecordFile
+  createdAt: string // upload date
 }
 
+// CHANGED: form values (file is NOT here - File can't go in Redux)
 export type PatientRecordValues = {
   title: string
   recordType: string
-  date: string
-  fileName: string
+  recordDate: string
+  doctorName: string
+  hospitalName: string
+  notes: string
 }
 
-export type PatientRecordErrors = Partial<Record<keyof PatientRecordValues, string>>
+// CHANGED: "file" added for the file input error
+export type PatientRecordErrors = Partial<Record<keyof PatientRecordValues | "file", string>>
+
+// CHANGED: changeField payload
+export type PatientRecordField = {
+  name: keyof PatientRecordValues
+  value: string
+}
+
+// CHANGED: "" = form closed
+export type PatientRecordFormMode = "" | "add" | "edit"
+
+// CHANGED: updateRecordThunk payload
+export type PatientRecordUpdatePayload = {
+  id: string
+  formData: FormData
+}
 
 // ---------- Prescriptions ----------
 export type PatientMedicine = {
@@ -67,6 +131,52 @@ export type PatientPrescription = {
   diagnosis: string
   medicines: PatientMedicine[]
   advice: string
+}
+
+// ---------- Follow-ups ----------
+// CHANGED: tabs on the Follow-ups page
+export type PatientFollowUpTab = "upcoming" | "overdue" | "booked"
+
+// CHANGED: same shape as backend getMyFollowUps (toPrescriptionData + booking info)
+export type PatientFollowUpDoctor = {
+  id: string // Doctor _id
+  name: string
+  specialisation: string
+  qualification: string
+  registrationNo: string
+}
+
+export type PatientFollowUp = {
+  id: string // Prescription _id
+  diagnosis: string
+  medicines: PatientMedicine[]
+  advice: string
+  followUpDate: string // yyyy-mm-dd
+  visitDate: string // yyyy-mm-dd
+  visitTime: string // "9:30 AM"
+  appointmentId: string | null
+  doctor: PatientFollowUpDoctor | null
+  chamber: PatientAppointmentChamber | null
+  isBooked: boolean
+  bookedDate: string // "" when not booked
+  bookedTime: string
+  createdAt: string
+}
+
+// CHANGED: API shape of one prescription (backend toPrescriptionData)
+// Same as PatientFollowUp without the booking fields
+export type PatientPrescriptionData = {
+  id: string // Prescription _id
+  diagnosis: string
+  medicines: PatientMedicine[]
+  advice: string
+  followUpDate: string // "" when no follow-up
+  visitDate: string // yyyy-mm-dd
+  visitTime: string
+  appointmentId: string | null
+  doctor: PatientFollowUpDoctor | null // null = doctor removed
+  chamber: PatientAppointmentChamber | null
+  createdAt: string
 }
 
 // ---------- Blood requests ----------
@@ -96,16 +206,31 @@ export type PatientBloodRequestValues = {
 
 export type PatientBloodRequestErrors = Partial<Record<"bloodGroup" | "units" | "neededBy" | "hospital", string>>
 
-// ---------- Favourites ----------
-export type PatientFavoriteType = "doctor" | "hospital" | "bloodBank"
+// ---------- Favourites ---------- // CHANGED: API shape (bloodBank comes later with the blood part)
+export type PatientFavoriteType = "doctor" | "hospital"
+
+export type PatientFavoriteFilter = "all" | PatientFavoriteType // CHANGED: tabs
 
 export type PatientFavorite = {
+  id: string // Favorite _id
+  favoriteType: PatientFavoriteType
+  itemId: string // Doctor _id or Hospital _id
+  name: string
+  detail: string // specialisation / city
+  phone: string
+  photo: string
+}
+
+// CHANGED: only ids, for the heart buttons
+export type PatientSavedId = {
   id: string
   favoriteType: PatientFavoriteType
-  itemId: string // id on the public page
-  name: string
-  detail: string
-  phone: string
+  itemId: string
+}
+
+export type PatientAddFavoriteRequest = {
+  favoriteType: PatientFavoriteType
+  itemId: string
 }
 
 // ---------- Reviews ----------
@@ -147,4 +272,60 @@ export type PatientCampVisit = {
   id: string
   campName: string
   date: string
+}
+
+// ---------- Reviews (API) ----------
+// CHANGED: new types for the reviews API (old mock types above are left as they are)
+
+export type PatientReviewTab = "write" | "my"
+
+// CHANGED: what an API review is about
+export type PatientReviewApiTarget = "doctor" | "hospital"
+
+// CHANGED: same shape as backend getEligibleAppointments
+export type PatientReviewAppointment = {
+  appointmentId: string
+  targetType: PatientReviewApiTarget // CHANGED
+  date: string // yyyy-mm-dd
+  time: string // "9:30 AM"
+  doctorName: string
+  specialisation: string
+  doctorPhoto: string
+  hospitalName: string // CHANGED: "" when not a hospital visit
+  hospitalPhoto: string // CHANGED
+}
+
+// CHANGED: same shape as backend toFeedbackData
+export type PatientApiReview = {
+  _id: string
+  appointmentId: string
+  targetType: PatientReviewApiTarget // CHANGED
+  doctorId: string | null
+  doctorName: string
+  specialisation: string
+  doctorPhoto: string
+  hospitalId: string | null // CHANGED
+  hospitalName: string // CHANGED
+  hospitalPhoto: string // CHANGED
+  rating: number
+  comment: string
+  status: PatientReviewStatus
+  adminNote: string // reason when rejected
+  createdAt: string
+}
+
+// CHANGED: body for POST /patient/reviews
+export type PatientReviewFormValues = {
+  appointmentId: string
+  targetType: PatientReviewApiTarget // CHANGED
+  rating: number
+  comment: string
+}
+
+export type PatientReviewFormErrors = Partial<Record<"rating" | "comment", string>>
+
+// CHANGED: one field changed in the form (same idea as PatientRescheduleField)
+export type PatientReviewFormField = {
+  name: "rating" | "comment"
+  value: string | number
 }

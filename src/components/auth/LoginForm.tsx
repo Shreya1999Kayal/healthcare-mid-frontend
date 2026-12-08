@@ -1,5 +1,7 @@
+import { useReducer } from "react" // CHANGED: for the show / hide password toggle (no useState)
 import { useNavigate } from "react-router-dom"
-import { Box, Button, CircularProgress, Typography } from "@mui/material"
+import { Box, Button, CircularProgress, IconButton, InputAdornment, TextField, Typography } from "@mui/material" // CHANGED: IconButton, InputAdornment, TextField
+import { Eye, EyeOff } from "lucide-react" // CHANGED: eye icons
 import { yupResolver } from "@hookform/resolvers/yup"
 import { useForm } from "react-hook-form"
 import { toast } from "sonner"
@@ -16,6 +18,9 @@ const LoginForm = () => {
   const dispatch = useAppDispatch()
   const navigate = useNavigate()
   const { isLoading, isError, loginAttempts, loginLockUntil } = useAppSelector((state) => state.auth)
+
+  // CHANGED: false = hidden, every click flips it
+  const [showPassword, togglePassword] = useReducer((value: boolean) => !value, false)
 
   const {
     register,
@@ -43,17 +48,46 @@ const LoginForm = () => {
 
   return (
     <Box component="form" onSubmit={handleSubmit(onSubmit)} sx={{ display: "flex", flexDirection: "column", gap: 2, width: "100%", pt: 1 }}>
-      {LoginInputData.map((input) => (
-        <DynamicInput
-          key={input.name}
-          label={input.label}
-          type={input.type}
-          placeholder={input.placeholder}
-          error={!!errors[input.name]}
-          helperText={errors[input.name]?.message}
-          register={register(input.name)}
-        />
-      ))}
+      {LoginInputData.map((input) =>
+        // CHANGED: password gets its own field with the eye button; others still use DynamicInput
+        input.name === "password" ? (
+          <TextField
+            key={input.name}
+            type={showPassword ? "text" : "password"}
+            label={input.label}
+            placeholder={input.placeholder}
+            {...register(input.name)}
+            error={!!errors[input.name]}
+            helperText={errors[input.name]?.message}
+            fullWidth
+            slotProps={{
+              input: {
+                endAdornment: (
+                  <InputAdornment position="end">
+                    <IconButton
+                      onClick={togglePassword}
+                      edge="end"
+                      aria-label={showPassword ? "Hide password" : "Show password"}
+                    >
+                      {showPassword ? <EyeOff size={20} /> : <Eye size={20} />}
+                    </IconButton>
+                  </InputAdornment>
+                ),
+              },
+            }}
+          />
+        ) : (
+          <DynamicInput
+            key={input.name}
+            label={input.label}
+            type={input.type}
+            placeholder={input.placeholder}
+            error={!!errors[input.name]}
+            helperText={errors[input.name]?.message}
+            register={register(input.name)}
+          />
+        ),
+      )}
 
       <Typography
         onClick={() => dispatch(handleAuthModeChange("ForgotPassword"))}

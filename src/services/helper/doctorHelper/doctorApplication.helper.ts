@@ -1,6 +1,22 @@
 import { DOCTOR_TODAY } from "../../../constants/doctorConstants/doctorDashboard.constants"
-import { APPLICATION_SECTION, applicationDocuments, personalFields, professionalFields } from "../../../constants/doctorConstants/doctorApplication.constants"
-import type { ApplicationDocuments, ApplicationFormErrors, ApplicationFormValues, ApplicationStatus } from "../../../types/type/doctorType/DoctorApplication.type"
+import {
+  APPLICATION_SECTION,
+  applicationDocuments,
+  emptyApplicationForm, // CHANGED: empty form when nothing is sent yet
+  personalFields,
+  professionalFields,
+} from "../../../constants/doctorConstants/doctorApplication.constants"
+import { formatIsoDate } from "./doctorDashboard.helper" // CHANGED: ISO date -> "30 Nov 2026"
+import type { ApiResponse } from "../../../types/interface/auth.interface" // CHANGED
+import type {
+  ApiApplicationFile, // CHANGED
+  ApiDoctorApplication, // CHANGED
+  ApplicationDocuments,
+  ApplicationFormErrors,
+  ApplicationFormValues,
+  ApplicationStatus,
+  DoctorApplication, // CHANGED
+} from "../../../types/type/doctorType/DoctorApplication.type"
 
 const currentYear = Number(DOCTOR_TODAY.slice(0, 4))
 
@@ -38,4 +54,57 @@ export const validateApplication = (form: ApplicationFormValues, documents: Appl
   if (form.phone && !/^\d{10}$/.test(form.phone.replace(/\s/g, ""))) errors.phone = "Enter a 10-digit phone number" 
 
   return errors
+}
+
+// CHANGED: "2026-11-30T12:20:00.000Z" -> "30 Nov 2026", empty -> ""
+const toDisplayDate = (value?: string | null) => (value ? formatIsoDate(value.slice(0, 10)) : "")
+
+// CHANGED: one backend file -> the shape the form uses (url opens the PDF)
+const toApplicationFile = (file?: ApiApplicationFile) => ({
+  fileName: file?.fileName ?? "",
+  uploadedOn: toDisplayDate(file?.uploadedOn),
+  url: file?.url ?? "",
+})
+
+// CHANGED: backend application -> DoctorApplication used by every component
+export const fromApiApplication = (data: ApiDoctorApplication): DoctorApplication => ({
+  status: data.status,
+  submittedOn: toDisplayDate(data.submittedOn),
+  reviewedOn: toDisplayDate(data.reviewedOn),
+  adminRemarks: data.adminRemarks ?? "",
+  // not-submitted has no details -> empty form; numbers back to text for the inputs
+  details: data.details
+    ? {
+        ...data.details,
+        currentHospital: data.details.currentHospital ?? "",
+        passoutYear: String(data.details.passoutYear),
+        experience: String(data.details.experience),
+      }
+    : emptyApplicationForm,
+  documents: {
+    registrationCertificate: toApplicationFile(data.documents?.registrationCertificate),
+    identityProof: toApplicationFile(data.documents?.identityProof),
+    experienceCertificate: toApplicationFile(data.documents?.experienceCertificate),
+  },
+})
+
+// CHANGED: reads data.verification from any doctor application API reply
+export const getApplicationFromResponse = (response: ApiResponse) => {
+  const data = response.data as { verification: ApiDoctorApplication }
+  return fromApiApplication(data.verification)
+}
+
+// CHANGED: text fields + picked PDFs -> multipart body (field names = backend multer names)
+export const toApplicationFormData = (form: ApplicationFormValues, documents: ApplicationDocuments) => {
+  const formData = new FormData()
+  const payload = { ...form, phone: form.phone.replace(/\s/g, "") } // backend wants exactly 10 digits
+
+  Object.entries(payload).forEach(([key, value]) => formData.append(key, value))
+
+  applicationDocuments.forEach(({ key }) => {
+    const file = documents[key].file
+    if (file) formData.append(key, file) // only newly picked files are sent
+  })
+
+  return formData
 }

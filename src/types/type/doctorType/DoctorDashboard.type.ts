@@ -14,7 +14,7 @@ export type AppointmentStatus =
 
 export type AppointmentDay = "today" | "upcoming" | "past"
 export type ConsultationMode = "In-person" | "Online"
-export type DoctorNotificationType = "appointment" | "check-in" | "cancellation" | "reschedule" | "reminder"
+export type DoctorNotificationType = "appointment" | "cancellation" | "reschedule" | "system"
 
 
 
@@ -56,9 +56,9 @@ export type DoctorNotification = {
   id: string
   type: DoctorNotificationType
   message: string
-  time: string
-  unread: boolean
-  link: string // section that opens when clicked, e.g. "queue"
+  link: string // section that opens when clicked, e.g. "appointments"
+  isRead: boolean
+  createdAt: string
 }
 
 export type DoctorNavLink = {

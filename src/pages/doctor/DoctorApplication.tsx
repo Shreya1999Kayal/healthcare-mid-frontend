@@ -18,8 +18,10 @@ const DoctorApplication = () => {
   // A new doctor sees the form straight away; a rejected doctor opens it with "Edit and resubmit"
   const showForm = application.status === "not-submitted" || (editing && canEditApplication(application.status))
 
-  const submit = (details: ApplicationFormValues, documents: ApplicationDocuments) => {
-    onSubmitApplication(details, documents)
+  // CHANGED: waits for the API; stays on the form if it failed (error toast shown by the layout)
+  const submit = async (details: ApplicationFormValues, documents: ApplicationDocuments) => {
+    const saved = await onSubmitApplication(details, documents)
+    if (!saved) return
     setEditing(false)
     setMessage("Application sent. The admin will verify your details. Other sections open after approval.")
   }

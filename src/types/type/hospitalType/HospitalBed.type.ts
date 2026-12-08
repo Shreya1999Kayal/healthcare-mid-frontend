@@ -39,3 +39,17 @@ export type WardField = {
   options?: { value: string; label: string }[] // shows a select
   placeholder?: string
 }
+
+// CHANGED: body sent to the backend (numbers, not text)
+export type WardPayload = Omit<HospitalWard, "id">
+
+// CHANGED: thunk inputs (same idea as Department)
+export type WardSaveRequest = {
+  id?: string // empty = add, filled = edit
+  values: WardFormValues
+}
+
+export type WardOccupiedRequest = {
+  id: string
+  change: number // 1 = admit, -1 = discharge
+}

@@ -1,5 +1,13 @@
-import { ALL_ROLES, roleDefaultPermissions, staffPermissionOptions } from "../../../constants/hospitalConstants/hospitalStaff.constants"
-import type { HospitalStaff, StaffFormErrors, StaffFormValues, StaffRole } from "../../../types/type/hospitalType/HospitalStaff.type"
+import { staffPermissionOptions } from "../../../constants/hospitalConstants/hospitalStaff.constants"
+import type {
+  HospitalStaff,
+  StaffFilter,
+  StaffFormErrors,
+  StaffFormValues,
+  StaffPayload,
+  StaffShift,
+  StaffStatus,
+} from "../../../types/type/hospitalType/HospitalStaff.type"
 
 // "Riya Chatterjee" -> "RC"
 export const getStaffInitials = (name: string) =>
@@ -19,52 +27,52 @@ export const validateStaff = (form: StaffFormValues, staff: HospitalStaff[], cur
   const errors: StaffFormErrors = {}
   const email = form.email.trim().toLowerCase()
 
-  if (!form.name.trim()) errors.name = "Name is required"
+  if (form.name.trim().length < 2) errors.name = "Name is required" // CHANGED: min 2 like the backend
 
   if (!/^\S+@\S+\.\S+$/.test(email)) errors.email = "Enter a valid email"
   else if (staff.some((member) => member.email === email && member.id !== currentId)) errors.email = "This email is already used"
 
-  if (!/^\+?[\d\s-]{10,15}$/.test(form.phone.trim())) errors.phone = "Enter a valid phone number"
-  if (!form.role) errors.role = "Pick a role"
-  if (form.permissions.length === 0) errors.permissions = "Give access to at least 1 section"
+  if (!/^[0-9]{10}$/.test(form.phone.trim())) errors.phone = "Phone number must be exactly 10 digits" // CHANGED
+  if (form.designation.trim().length < 2) errors.designation = "Designation is required" // CHANGED: replaces role
 
-  return errors
+  return errors // CHANGED: permissions are optional (backend default is [])
 }
 
 export const toStaffForm = (member: HospitalStaff): StaffFormValues => ({
   name: member.name,
   email: member.email,
   phone: member.phone,
-  role: member.role,
+  designation: member.designation,
+  department: member.department,
+  shift: member.shift,
+  status: member.status,
   permissions: member.permissions,
 })
 
-// current = person being edited; empty when inviting a new one
-export const fromStaffForm = (form: StaffFormValues, current?: HospitalStaff): HospitalStaff => {
-  const role = form.role as StaffRole
+// CHANGED: body for POST / PUT (replaces fromStaffForm, the backend makes the id)
+export const toStaffPayload = (form: StaffFormValues): StaffPayload => ({
+  name: form.name.trim(),
+  email: form.email.trim().toLowerCase(),
+  phone: form.phone.trim(),
+  designation: form.designation.trim(),
+  department: form.department.trim(),
+  shift: form.shift as StaffShift,
+  status: form.status as StaffStatus,
+  permissions: form.permissions,
+})
 
-  return {
-    id: current?.id ?? `st${Date.now()}`,
-    status: current?.status ?? "invited",
-    lastActive: current?.lastActive ?? "Never",
-    isOwner: current?.isOwner ?? false,
-    name: form.name.trim(),
-    email: form.email.trim().toLowerCase(),
-    phone: form.phone.trim(),
-    role,
-    // Admin always has every section
-    permissions: role === "admin" ? roleDefaultPermissions.admin : form.permissions,
-  }
-}
-
-// Search (name or email) + role
-export const filterStaff = (staff: HospitalStaff[], search: string, role: string) => {
+// CHANGED: search (name, email, designation) + status pill
+export const filterStaff = (staff: HospitalStaff[], search: string, filter: StaffFilter) => {
   const text = search.trim().toLowerCase()
 
   return staff.filter((member) => {
-    const matchesSearch = !text || member.name.toLowerCase().includes(text) || member.email.includes(text)
-    const matchesRole = role === ALL_ROLES || member.role === role
+    const matchesSearch =
+      !text ||
+      member.name.toLowerCase().includes(text) ||
+      member.email.includes(text) ||
+      member.designation.toLowerCase().includes(text)
+    const matchesStatus = filter === "all" || member.status === filter
 
-    return matchesSearch && matchesRole
+    return matchesSearch && matchesStatus
   })
 }

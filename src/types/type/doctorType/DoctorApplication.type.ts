@@ -12,6 +12,8 @@ export type ApplicationStatusStyle = StatusStyle & {
 export type ApplicationFile = {
   fileName: string // empty when not uploaded
   uploadedOn: string
+  url?: string // CHANGED: Cloudinary link from the backend
+  file?: File // CHANGED: picked PDF, sent with the form (not saved yet)
 }
 
 export type ApplicationDocuments = Record<ApplicationDocumentKey, ApplicationFile>
@@ -65,8 +67,34 @@ export type DoctorApplication = {
   documents: ApplicationDocuments
 }
 
-// A registered doctor account (placeholder until login is built)
+// CHANGED: the logged in doctor (built from the auth user + the application from the API)
 export type DoctorAccount = DoctorSelf & {
   id: string
   application: DoctorApplication
+}
+
+// CHANGED: one file as the backend sends it
+export type ApiApplicationFile = {
+  fileName?: string
+  url?: string
+  uploadedOn?: string | null
+}
+
+// CHANGED: application as the backend sends it (numbers and ISO dates)
+export type ApiDoctorApplication = {
+  status: ApplicationStatus
+  submittedOn?: string | null
+  reviewedOn?: string | null
+  adminRemarks?: string
+  details?: Omit<ApplicationFormValues, "passoutYear" | "experience"> & {
+    passoutYear: number
+    experience: number
+  }
+  documents?: Partial<Record<ApplicationDocumentKey, ApiApplicationFile>>
+}
+
+// CHANGED: what the submit thunk needs
+export type ApplicationSubmitRequest = {
+  details: ApplicationFormValues
+  documents: ApplicationDocuments
 }

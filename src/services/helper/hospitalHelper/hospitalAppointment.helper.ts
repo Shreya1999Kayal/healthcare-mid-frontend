@@ -5,6 +5,7 @@ import type {
   AppointmentDayTab,
   BookingFormErrors,
   BookingFormValues,
+  HospitalApiAppointment, // CHANGED
   HospitalBooking,
 } from "../../../types/type/hospitalType/HospitalAppointment.type"
 
@@ -96,5 +97,43 @@ export const filterBookings = (
     const matchesStatus = status === ALL_OPTION || booking.status === status
 
     return matchesTab && matchesSearch && matchesDepartment && matchesStatus
+  })
+}
+
+// CHANGED: real today (HOSPITAL_TODAY is a mock date)
+export const getHospitalTodayIso = () => {
+  const today = new Date()
+  const month = String(today.getMonth() + 1).padStart(2, "0")
+  const day = String(today.getDate()).padStart(2, "0")
+  return `${today.getFullYear()}-${month}-${day}`
+}
+
+// CHANGED: "today" | "upcoming" | "past" from the real date
+export const getAppointmentDay = (date: string): AppointmentDayTab => {
+  const today = getHospitalTodayIso()
+  if (date === today) return "today"
+  return date > today ? "upcoming" : "past"
+}
+
+// CHANGED: day tab + search (patient name / email) + doctor + status
+export const filterHospitalAppointments = (
+  appointments: HospitalApiAppointment[],
+  tab: AppointmentDayTab,
+  search: string,
+  doctorId: string,
+  status: string,
+) => {
+  const text = search.trim().toLowerCase()
+
+  return appointments.filter((item) => {
+    const patientName = item.patient ? item.patient.name.toLowerCase() : ""
+    const patientEmail = item.patient ? item.patient.email.toLowerCase() : ""
+
+    const matchesTab = getAppointmentDay(item.date) === tab
+    const matchesSearch = !text || patientName.includes(text) || patientEmail.includes(text)
+    const matchesDoctor = doctorId === ALL_OPTION || item.doctor?.id === doctorId
+    const matchesStatus = status === ALL_OPTION || item.status === status
+
+    return matchesTab && matchesSearch && matchesDoctor && matchesStatus
   })
 }

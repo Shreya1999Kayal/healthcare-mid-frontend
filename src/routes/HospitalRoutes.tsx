@@ -13,17 +13,19 @@ import Ambulances from "../pages/hospital/Ambulances"
 import Appointments from "../pages/hospital/Appointments"
 import BloodManagement from "../pages/hospital/BloodManagement"
 import EmergencyManagement from "../pages/hospital/EmergencyManagement"
+import EmergencyCaseDetails from "../pages/hospital/EmergencyCaseDetails" // CHANGED: one case page
 import StaffPermissions from "../pages/hospital/StaffPermissions"
 import ReportsAnalytics from "../pages/hospital/ReportsAnalytics"
 import HospitalNotifications from "../pages/hospital/HospitalNotifications"
 import Settings from "../pages/hospital/Settings"
 import HospitalReviews from "../pages/hospital/HospitalReviews"
+import RoleProtect from "../components/auth/RoleProtect"
 
 // Every section ends with the hospital id: /hospitalDashboard/<section>/:id
 // /hospitalDashboard alone shows a list of the sample hospitals (see HospitalLayout)
 export const hospitalRoutes: RouteObject = {
     path: HOSPITAL_BASE_PATH,
-    element: <HospitalLayout />,
+    element: (<RoleProtect roles={["hospital"]}><HospitalLayout /></RoleProtect>),
     children: [
         { path: "dashboard/:id", element: <HospitalDashboard /> },
         { path: "verification/:id", element: <HospitalVerification /> },
@@ -36,6 +38,7 @@ export const hospitalRoutes: RouteObject = {
         { path: "appointments/:id", element: <Appointments /> },
         { path: "blood/:id", element: <BloodManagement /> },
         { path: "emergency/:id", element: <EmergencyManagement /> },
+        { path: "emergency/:id/case/:caseId", element: <EmergencyCaseDetails /> }, // CHANGED
         { path: "staff/:id", element: <StaffPermissions /> },
         { path: "reports/:id", element: <ReportsAnalytics /> },
         { path: "reviews/:id", element: <HospitalReviews /> },

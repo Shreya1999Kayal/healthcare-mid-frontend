@@ -1,30 +1,40 @@
 import type { PatientStatusStyle } from "../../types/type/patientType/PatientDashboard.type"
 import type {
-  PatientAppointment,
+  PatientAppointmentPaymentStatus, // CHANGED
   PatientAppointmentStatus,
   PatientAppointmentTab,
   PatientBloodRequest,
   PatientBloodRequestStatus,
   PatientBloodRequestValues,
-  PatientBookingValues,
   PatientCampVisit,
-  PatientFavorite,
-  PatientFavoriteType,
-  PatientPrescription,
-  PatientRecord,
+  PatientFavoriteFilter, // CHANGED
+  PatientFollowUpTab, // CHANGED
   PatientRecordType,
   PatientRecordValues,
+  PatientRescheduleValues, // CHANGED
   PatientReview,
   PatientReviewStatus,
   PatientReviewTarget,
   PatientReviewValues,
+  PatientReviewFormValues, // CHANGED
+  PatientReviewTab, // CHANGED
+  PatientReviewApiTarget, // CHANGED
 } from "../../types/type/patientType/PatientCare.type"
+import type {
+  PatientPaymentHistoryStatus, // CHANGED
+  PatientPaymentTab, // CHANGED
+} from "../../types/type/patientType/PatientPayment.type"
 
 // Value of the "All ..." option in selects
 export const PATIENT_ALL = "all"
 
 export const PATIENT_MAX_BLOOD_UNITS = 6
 export const PATIENT_REVIEW_MIN = 10
+export const PATIENT_REVIEW_MAX = 500 // CHANGED: same as backend REVIEW_COMMENT_MAX
+
+// CHANGED: same rules as backend medicalRecordUpload
+export const PATIENT_RECORD_FILE_TYPES = ["application/pdf", "image/jpeg", "image/png", "image/webp"]
+export const PATIENT_RECORD_MAX_SIZE = 5 * 1024 * 1024 // 5 MB
 
 export const patientAppointmentTabs: { value: PatientAppointmentTab; label: string }[] = [
   { value: "upcoming", label: "Upcoming" },
@@ -38,6 +48,59 @@ export const patientAppointmentStatusStyles: Record<PatientAppointmentStatus, Pa
   completed: { label: "Completed", className: "bg-emerald-50 text-emerald-700" },
   cancelled: { label: "Cancelled", className: "bg-red-50 text-red-600" },
 }
+
+// CHANGED: same as --color-patient-primary (Razorpay needs a plain hex)
+export const PATIENT_THEME_COLOR = "#0f9d76"
+
+// CHANGED: badge for paid / refunded bookings
+export const patientPaymentStatusStyles: Record<PatientAppointmentPaymentStatus, PatientStatusStyle> = {
+  unpaid: { label: "Unpaid", className: "bg-slate-100 text-slate-600" },
+  paid: { label: "Paid", className: "bg-emerald-50 text-emerald-700" },
+  refunded: { label: "Refunded", className: "bg-sky-50 text-sky-700" },
+}
+
+// CHANGED: Follow-ups tabs + badge
+export const patientFollowUpTabs: { value: PatientFollowUpTab; label: string }[] = [
+  { value: "upcoming", label: "Upcoming" },
+  { value: "overdue", label: "Overdue" },
+  { value: "booked", label: "Booked" },
+]
+
+export const patientFollowUpStatusStyles: Record<PatientFollowUpTab, PatientStatusStyle> = {
+  upcoming: { label: "Due soon", className: "bg-patient-bg-soft text-patient-primary-dark" },
+  overdue: { label: "Overdue", className: "bg-red-50 text-red-600" },
+  booked: { label: "Booked", className: "bg-emerald-50 text-emerald-700" },
+}
+
+// CHANGED: Payments tabs + badge
+export const patientPaymentTabs: { value: PatientPaymentTab; label: string }[] = [
+  { value: "all", label: "All" },
+  { value: "paid", label: "Paid" },
+  { value: "refunded", label: "Refunded" },
+  { value: "failed", label: "Failed" },
+]
+
+export const patientPaymentHistoryStatusStyles: Record<PatientPaymentHistoryStatus, PatientStatusStyle> = {
+  created: { label: "Processing", className: "bg-amber-50 text-amber-700" },
+  paid: { label: "Paid", className: "bg-emerald-50 text-emerald-700" },
+  refunded: { label: "Refunded", className: "bg-sky-50 text-sky-700" },
+  failed: { label: "Failed", className: "bg-red-50 text-red-600" },
+}
+
+// CHANGED: Reviews tabs + empty form
+export const patientReviewTabs: { value: PatientReviewTab; label: string }[] = [
+  { value: "write", label: "Write a review" },
+  { value: "my", label: "My reviews" },
+]
+
+// CHANGED: targetType added
+export const emptyReviewFormValues: PatientReviewFormValues = { appointmentId: "", targetType: "doctor", rating: 0, comment: "" }
+
+// CHANGED: Doctor / Hospital pills in the Write a Review tab
+export const patientReviewTargetTabs: { value: PatientReviewApiTarget; label: string }[] = [
+  { value: "doctor", label: "Doctors" },
+  { value: "hospital", label: "Hospitals" },
+]
 
 export const patientBloodRequestStatusStyles: Record<PatientBloodRequestStatus, PatientStatusStyle> = {
   pending: { label: "Pending", className: "bg-amber-50 text-amber-700" },
@@ -53,18 +116,22 @@ export const patientReviewStatusStyles: Record<PatientReviewStatus, PatientStatu
   rejected: { label: "Not published", className: "bg-red-50 text-red-600" },
 }
 
+// CHANGED: 6 backend types
 export const patientRecordTypeLabels: Record<PatientRecordType, string> = {
-  lab: "Lab report",
+  "lab-report": "Lab report",
   scan: "Scan / X-ray",
-  discharge: "Discharge summary",
+  "discharge-summary": "Discharge summary",
+  prescription: "Prescription",
+  vaccination: "Vaccination",
   other: "Other",
 }
 
-export const patientFavoriteTypeLabels: Record<PatientFavoriteType, string> = {
-  doctor: "Doctors",
-  hospital: "Hospitals",
-  bloodBank: "Blood banks",
-}
+// CHANGED: Saved tabs (blood banks come later)
+export const patientFavoriteTabs: { value: PatientFavoriteFilter; label: string }[] = [
+  { value: "all", label: "All" },
+  { value: "doctor", label: "Doctors" },
+  { value: "hospital", label: "Hospitals" },
+]
 
 export const patientReviewTargetLabels: Record<PatientReviewTarget, string> = {
   doctor: "Doctor",
@@ -73,73 +140,27 @@ export const patientReviewTargetLabels: Record<PatientReviewTarget, string> = {
   camp: "Camp",
 }
 
-// 9:00 to 17:30, every 30 minutes -> "09:00", "09:30" ...
-export const patientTimeSlots = Array.from({ length: 18 }, (_, index) => {
-  const minutes = 9 * 60 + index * 30
-  const hour = String(Math.floor(minutes / 60)).padStart(2, "0")
-  return `${hour}:${minutes % 60 === 0 ? "00" : "30"}`
-})
-
-export const emptyBookingValues: PatientBookingValues = { doctorId: "", date: "", time: "", reason: "" }
+// CHANGED: empty reschedule form (booking values + fixed time slots removed, slots come from the API)
+export const emptyRescheduleValues: PatientRescheduleValues = { chamberId: "", date: "", time: "" }
 
 export const emptyBloodRequestValues: PatientBloodRequestValues = {
   bloodGroup: "", units: "1", neededBy: "", hospital: "", emergency: false, note: "",
 }
 
-export const emptyRecordValues: PatientRecordValues = { title: "", recordType: "", date: "", fileName: "" }
+// CHANGED: new fields, fileName removed
+export const emptyRecordValues: PatientRecordValues = {
+  title: "", recordType: "", recordDate: "", doctorName: "", hospitalName: "", notes: "",
+}
 
 export const emptyReviewValues: PatientReviewValues = { optionKey: "", rating: 0, comment: "" }
 
 // ---------- Placeholder data (today = PATIENT_TODAY = 2026-11-26), same for every sample patient until the API ----------
-
-export const patientAppointments: PatientAppointment[] = [
-  { id: "pa1", doctorId: "2", doctor: "Dr. Kathryn Murphy", speciality: "Pediatric Medicine", hospital: "Seva City Hospital", location: "Salt Lake, Kolkata", date: "2026-11-28", time: "10:30", reason: "Fever follow-up", status: "confirmed" },
-  { id: "pa2", doctorId: "5", doctor: "Dr. Jenny Wilson", speciality: "Cardiologist", hospital: "HeartCare Institute", location: "Howrah, West Bengal", date: "2026-12-02", time: "16:00", reason: "Chest pain check", status: "pending" },
-  { id: "pa3", doctorId: "3", doctor: "Dr. Robert Fox", speciality: "Gastroenterologist", hospital: "Seva City Hospital", location: "Salt Lake, Kolkata", date: "2026-11-15", time: "11:00", reason: "Stomach pain", status: "completed" },
-  { id: "pa4", doctorId: "1", doctor: "Dr. Leslie Alexander", speciality: "Dental Surgery", hospital: "Green Cross Medical Centre", location: "Dum Dum, Kolkata", date: "2026-11-05", time: "12:30", reason: "Tooth ache", status: "completed" },
-  { id: "pa5", doctorId: "6", doctor: "Dr. Cody Fisher", speciality: "Neurologist", hospital: "Lifeline Trauma Centre", location: "Park Street, Kolkata", date: "2026-11-20", time: "09:30", reason: "Headache", status: "cancelled" },
-]
-
-export const patientRecords: PatientRecord[] = [
-  { id: "rec1", title: "Complete blood count", recordType: "lab", date: "2026-11-15", fileName: "cbc-report.pdf", addedBy: "doctor", doctor: "Dr. Robert Fox" },
-  { id: "rec2", title: "Abdomen ultrasound", recordType: "scan", date: "2026-11-15", fileName: "usg-abdomen.jpg", addedBy: "doctor", doctor: "Dr. Robert Fox" },
-  { id: "rec3", title: "Dental X-ray", recordType: "scan", date: "2026-11-05", fileName: "dental-xray.png", addedBy: "patient", doctor: "" },
-  { id: "rec4", title: "Thyroid test", recordType: "lab", date: "2026-10-12", fileName: "thyroid.pdf", addedBy: "patient", doctor: "" },
-]
-
-export const patientPrescriptions: PatientPrescription[] = [
-  {
-    id: "rx1", appointmentId: "pa3", doctor: "Dr. Robert Fox", speciality: "Gastroenterologist", hospital: "Seva City Hospital", date: "2026-11-15",
-    diagnosis: "Acid reflux",
-    medicines: [
-      { name: "Pantoprazole 40 mg", dose: "1 tablet", timing: "Before breakfast", days: 14 },
-      { name: "Antacid syrup", dose: "10 ml", timing: "After lunch and dinner", days: 7 },
-    ],
-    advice: "Avoid spicy and oily food. Do not lie down right after meals.",
-  },
-  {
-    id: "rx2", appointmentId: "pa4", doctor: "Dr. Leslie Alexander", speciality: "Dental Surgery", hospital: "Green Cross Medical Centre", date: "2026-11-05",
-    diagnosis: "Tooth decay (lower molar)",
-    medicines: [
-      { name: "Amoxicillin 500 mg", dose: "1 capsule", timing: "Three times a day", days: 5 },
-      { name: "Paracetamol 650 mg", dose: "1 tablet", timing: "When in pain", days: 3 },
-    ],
-    advice: "Rinse with warm salt water twice a day. Come back after 1 week.",
-  },
-]
 
 export const patientBloodRequests: PatientBloodRequest[] = [
   { id: "pbr1", bloodGroup: "O-", units: 2, neededBy: "2026-11-28", hospital: "Seva City Hospital", bloodBank: "", emergency: true, note: "Surgery on Friday", requestedOn: "2026-11-26", status: "pending" },
   { id: "pbr2", bloodGroup: "A+", units: 1, neededBy: "2026-11-30", hospital: "HeartCare Institute", bloodBank: "Red Drop Blood Bank", emergency: false, note: "", requestedOn: "2026-11-24", status: "accepted" },
   { id: "pbr3", bloodGroup: "B+", units: 2, neededBy: "2026-11-10", hospital: "Seva City Hospital", bloodBank: "Lifespring Voluntary Blood Bank", emergency: false, note: "For my father", requestedOn: "2026-11-07", status: "delivered" },
   { id: "pbr4", bloodGroup: "AB-", units: 1, neededBy: "2026-11-02", hospital: "Lifeline Trauma Centre", bloodBank: "", emergency: false, note: "", requestedOn: "2026-10-30", status: "rejected" },
-]
-
-export const patientFavorites: PatientFavorite[] = [
-  { id: "fav1", favoriteType: "doctor", itemId: "2", name: "Dr. Kathryn Murphy", detail: "Pediatric Medicine · Seva City Hospital", phone: "+91 33 0000 0001" },
-  { id: "fav2", favoriteType: "doctor", itemId: "5", name: "Dr. Jenny Wilson", detail: "Cardiologist · HeartCare Institute", phone: "+91 33 0000 0005" },
-  { id: "fav3", favoriteType: "hospital", itemId: "1", name: "Seva City Hospital", detail: "Salt Lake, Kolkata", phone: "+91 33 0000 0001" },
-  { id: "fav4", favoriteType: "bloodBank", itemId: "ob1", name: "Red Drop Blood Bank", detail: "Kolkata", phone: "+91 33 0000 0201" },
 ]
 
 export const patientCampVisits: PatientCampVisit[] = [

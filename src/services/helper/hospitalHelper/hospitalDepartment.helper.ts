@@ -2,6 +2,7 @@ import type {
   DepartmentFilter,
   DepartmentFormErrors,
   DepartmentFormValues,
+  DepartmentPayload, // CHANGED: for the backend body
   HospitalDepartment,
 } from "../../../types/type/hospitalType/HospitalDepartment.type"
 
@@ -26,10 +27,12 @@ export const validateDepartment = (
   }
 
   if (!form.head.trim()) errors.head = "Head doctor is required"
-  if (!form.doctors || Number(form.doctors) < 1) errors.doctors = "Add at least 1 doctor"
+  // CHANGED: whole numbers only, same as the backend
+  if (!Number.isInteger(Number(form.doctors)) || Number(form.doctors) < 1) errors.doctors = "Add at least 1 doctor"
   if (!form.floor.trim()) errors.floor = "Floor is required"
   if (!form.opdTimings.trim()) errors.opdTimings = "OPD timings are required"
-  if (form.phone && !/^\+?[\d\s-]{10,15}$/.test(form.phone.trim())) errors.phone = "Enter a valid phone number"
+  // CHANGED: phone is optional, but if filled it must be exactly 10 digits (same as the backend)
+  if (form.phone.trim() && !/^\d{10}$/.test(form.phone.replace(/\s/g, ""))) errors.phone = "Enter a 10-digit phone number"
 
   return errors
 }
@@ -44,15 +47,13 @@ export const toDepartmentForm = (department: HospitalDepartment): DepartmentForm
   services: department.services.join("\n"),
 })
 
-// current = department being edited; empty when adding a new one
-export const fromDepartmentForm = (form: DepartmentFormValues, current?: HospitalDepartment): HospitalDepartment => ({
-  id: current?.id ?? `dep${Date.now()}`,
-  status: current?.status ?? "open",
+// CHANGED: form -> backend body (replaces fromDepartmentForm, the backend now gives the id and status)
+export const toDepartmentPayload = (form: DepartmentFormValues): DepartmentPayload => ({
   name: form.name,
   head: form.head.trim(),
   doctors: Number(form.doctors),
   floor: form.floor.trim(),
-  phone: form.phone.trim(),
+  phone: form.phone.replace(/\s/g, ""),
   opdTimings: form.opdTimings.trim(),
   services: splitLines(form.services),
 })

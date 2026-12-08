@@ -1,5 +1,4 @@
-import type { AppointmentStatus, DashboardChamber, DoctorAppointment } from "../../type/doctorType/DoctorDashboard.type"
-import type { DoctorTabOption } from "../../type/doctorType/DoctorAppointments.type"
+import type { DoctorApiAppointment, DoctorApiStatus, DoctorTabOption } from "../../type/doctorType/DoctorAppointments.type"
 import type { ReactNode } from "react"
 
 export interface DoctorTabsProps<T extends string> {
@@ -16,9 +15,16 @@ export interface DoctorEmptyStateProps {
 }
 
 export interface AppointmentsTableProps {
-  appointments: DoctorAppointment[]
-  chambers: DashboardChamber[]
-  onStatusChange: (appointmentId: string, status: AppointmentStatus) => void
+  appointments: DoctorApiAppointment[]
+  updatingId: string | null
+  onStatusChange: (appointmentId: string, status: DoctorApiStatus) => void
+}
+
+export interface DoctorAppointmentState {
+  appointments: DoctorApiAppointment[]
+  isLoading: boolean
+  updatingId: string | null
+  error: string | null
 }
 
 export interface DoctorFormFieldProps {

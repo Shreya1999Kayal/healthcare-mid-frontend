@@ -1,11 +1,17 @@
 import { useState } from "react"
 import type { ChangeEvent, FormEvent } from "react"
+import { toast } from "sonner" // CHANGED
+import { LocateFixed } from "lucide-react" // CHANGED
 import HospitalFormField from "./HospitalFormField"
+import SevaMap from "../common/map/SevaMap" // CHANGED
 import { hospitalCardClass, hospitalFieldClass } from "../../constants/hospitalConstants/hospitalDashboard.constants"
 import { branchFields, emptyBranchForm } from "../../constants/hospitalConstants/hospitalBranch.constants"
 import { toBranchForm, validateBranch } from "../../services/helper/hospitalHelper/hospitalBranch.helper"
+import { getCurrentLocation } from "../../services/helper/common/location.helper" // CHANGED
+import { makeMarker } from "../../services/helper/common/map.helper" // CHANGED
 import type { BranchFormProps } from "../../types/interface/hospitalInterface/HospitalBranch.interface"
 import type { BranchFieldName, BranchFormErrors, BranchFormValues } from "../../types/type/hospitalType/HospitalBranch.type"
+import type { LatLng } from "../../types/type/map.type" // CHANGED
 
 const inputClass = `${hospitalFieldClass} w-full`
 
@@ -19,6 +25,16 @@ const BranchForm = ({ branch, onSave, onCancel }: BranchFormProps) => {
     const value = e.target.value
     setForm((prev) => ({ ...prev, [name]: value }))
     setErrors((prev) => ({ ...prev, [name]: undefined }))
+  }
+
+  // CHANGED: click on the map -> ER pin
+  const pickPoint = (point: LatLng) => setForm((prev) => ({ ...prev, lat: point.lat, lng: point.lng }))
+
+  // CHANGED: fill the pin from this device (when you are at the branch)
+  const pickMyLocation = async () => {
+    const { location, error } = await getCurrentLocation()
+    if (location) pickPoint(location)
+    else toast.error(error)
   }
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
@@ -56,6 +72,26 @@ const BranchForm = ({ branch, onSave, onCancel }: BranchFormProps) => {
         />
         Emergency open 24x7
       </label>
+
+      {/* CHANGED: ER location - patients get directions and ambulances find the ER from this pin */}
+      <div className="flex flex-col gap-2 md:col-span-2">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="text-sm font-semibold text-hospital-navy">ER location (click the map to drop the pin)</p>
+          <button
+            type="button"
+            onClick={pickMyLocation}
+            className="flex items-center gap-1 rounded-md border border-hospital-border px-3 py-1.5 text-xs font-semibold text-hospital-navy hover:bg-hospital-bg"
+          >
+            <LocateFixed size={14} /> Use my current location
+          </button>
+        </div>
+        <SevaMap markers={makeMarker("branch", "hospital", form.lat, form.lng)} heightClass="h-64" onPick={pickPoint} />
+        <p className="text-xs text-hospital-muted">
+          {form.lat !== null && form.lng !== null
+            ? `Pin set: ${form.lat.toFixed(5)}, ${form.lng.toFixed(5)}`
+            : "No pin yet. Patients will get directions by address only."}
+        </p>
+      </div>
 
       <div className="flex flex-wrap gap-3 md:col-span-2">
         <button type="submit" className="rounded-md bg-hospital-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-hospital-primary-dark">

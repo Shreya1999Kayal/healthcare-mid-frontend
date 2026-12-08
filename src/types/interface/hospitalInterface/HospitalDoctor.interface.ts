@@ -1,15 +1,21 @@
-import type { DoctorAvailability, HospitalDoctor, HospitalDoctorFormValues } from "../../type/hospitalType/HospitalDoctor.type"
+import type { HospitalDoctor } from "../../type/hospitalType/HospitalDoctor.type"
+
+// CHANGED: whole file replaced
+export interface HospitalDoctorState {
+  isLoading: boolean
+  isError: string | null
+  hospitalDoctors: HospitalDoctor[]
+  verifiedDoctors: HospitalDoctor[]
+  isPickerOpen: boolean // "Add doctor" card (kept in Redux, no useState)
+  isPickerLoading: boolean
+  search: string // search on my doctors
+  pickerSearch: string // search inside "Add doctor"
+  message: string
+  busyId: string // doctor being added / removed (its button is disabled)
+}
 
 export interface HospitalDoctorsTableProps {
   doctors: HospitalDoctor[]
-  onEdit: (doctor: HospitalDoctor) => void
+  busyId: string
   onRemove: (doctor: HospitalDoctor) => void
-  onAvailabilityChange: (doctorId: string, availability: DoctorAvailability) => void
-}
-
-export interface HospitalDoctorFormProps {
-  doctor?: HospitalDoctor // empty when adding a new doctor
-  doctors: HospitalDoctor[] // used to stop duplicate doctor IDs
-  onSave: (values: HospitalDoctorFormValues) => void
-  onCancel: () => void
 }

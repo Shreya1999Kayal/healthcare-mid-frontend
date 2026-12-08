@@ -1,14 +1,22 @@
-import type { QueueItem, QueueStatus } from "../../type/doctorType/DoctorQueue.type"
+import type { QueueAction, QueueItem, QueueStatus } from "../../type/doctorType/DoctorQueue.type"
 
 export interface QueueStatusBadgeProps {
   status: QueueStatus
 }
 
 export interface QueueBoardProps {
+  chamberId: string
   chamberName: string
   items: QueueItem[]
-  onCallNext: () => void
-  onSkip: (id: string) => void
-  onMarkDone: (id: string) => void
-  onCheckIn: (id: string) => void
+  avgMinutes: number
+  updatingId: string | null
+  onAction: (action: QueueAction, id: string) => void
+}
+
+export interface DoctorQueueState {
+  queue: QueueItem[]
+  avgMinutes: number
+  isLoading: boolean
+  updatingId: string | null // appointment id, or chamber id while "Call next" runs
+  error: string | null
 }

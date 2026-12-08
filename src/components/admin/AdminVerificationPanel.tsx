@@ -28,11 +28,14 @@ const AdminVerificationPanel = ({ title, subtitle, roles }: AdminVerificationPan
   const shownApplications = sortApplications(filterApplications(applications, roles, tab, search, role))
   const openApplication = applications.find((application) => application.id === openId)
 
-  const review = (decision: AdminReviewDecision, remarks: string) => {
+  // CHANGED: waits for the backend; sends applicantId (the user id) because approve / reject work on the account
+  const review = async (decision: AdminReviewDecision, remarks: string) => {
     if (!openApplication) return
-    onReview(openApplication.id, decision, remarks)
+    const name = openApplication.name
+    const saved = await onReview(openApplication.applicantId, decision, remarks)
+    if (!saved) return // error toast already shown by the layout
     setOpenId("")
-    setMessage(`${openApplication.name} was ${decision}.`)
+    setMessage(`${name} was ${decision}.`)
   }
 
   return (

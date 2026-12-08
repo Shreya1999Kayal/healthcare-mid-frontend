@@ -1,24 +1,34 @@
-import { useState } from "react"
-import { Ban, Mail, Search, UserPlus, UserRoundCheck, Users } from "lucide-react"
+import { useEffect, useState } from "react" // CHANGED: useEffect to load from the API
+import { Moon, Search, UserPlus, UserRoundCheck, Users, UserX } from "lucide-react"
+import { toast } from "sonner" // CHANGED: show API errors
 import HospitalSummaryCard from "../../components/hospital/HospitalSummaryCard"
 import StaffForm from "../../components/hospital/StaffForm"
 import StaffTable from "../../components/hospital/StaffTable"
 import { hospitalCardClass, hospitalFieldClass } from "../../constants/hospitalConstants/hospitalDashboard.constants"
-import { ALL_ROLES, hospitalStaff, staffRoleLabels, staffRoleOptions } from "../../constants/hospitalConstants/hospitalStaff.constants"
-import { filterStaff, fromStaffForm } from "../../services/helper/hospitalHelper/hospitalStaff.helper"
-import type { HospitalStaff, StaffFormValues, StaffStatus } from "../../types/type/hospitalType/HospitalStaff.type"
+import { staffStatusFilters } from "../../constants/hospitalConstants/hospitalStaff.constants" // CHANGED: mock hospitalStaff removed
+import { filterStaff, toStaffForm } from "../../services/helper/hospitalHelper/hospitalStaff.helper" // CHANGED
+import { useAppDispatch, useAppSelector } from "../../hooks/useRedux" // CHANGED
+import { deleteStaffThunk, getStaffThunk, saveStaffThunk } from "../../store/slice/hospital.slice" // CHANGED
+import type { HospitalStaff, StaffFilter, StaffFormValues, StaffStatus } from "../../types/type/hospitalType/HospitalStaff.type"
 
 const StaffPermissions = () => {
-  // Local copy (UI only, nothing is saved)
-  const [staff, setStaff] = useState<HospitalStaff[]>(hospitalStaff)
+  const dispatch = useAppDispatch() // CHANGED
+  const { staff, isLoading } = useAppSelector((state) => state.hospital) // CHANGED: real staff from the API
+
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<HospitalStaff | undefined>()
   const [search, setSearch] = useState("")
-  const [role, setRole] = useState(ALL_ROLES)
+  const [filter, setFilter] = useState<StaffFilter>("all") // CHANGED: status filter replaces role filter
   const [message, setMessage] = useState("")
 
-  const shownStaff = filterStaff(staff, search, role)
+  // CHANGED: load when the page opens (new hospital gets an empty list)
+  useEffect(() => {
+    dispatch(getStaffThunk())
+  }, [dispatch])
+
+  const shownStaff = filterStaff(staff, search, filter)
   const countByStatus = (status: StaffStatus) => staff.filter((member) => member.status === status).length
+  const nightCount = staff.filter((member) => member.shift === "night").length
 
   const openAdd = () => {
     setEditing(undefined)
@@ -38,33 +48,41 @@ const StaffPermissions = () => {
     setEditing(undefined)
   }
 
-  const saveStaff = (values: StaffFormValues) => {
-    const saved = fromStaffForm(values, editing)
+  // CHANGED: saves on the backend (add or edit)
+  const saveStaff = async (values: StaffFormValues) => {
+    const response = await dispatch(saveStaffThunk({ id: editing?.id, values }))
 
-    if (editing) {
-      setStaff((prev) => prev.map((member) => (member.id === editing.id ? saved : member)))
-      setMessage(`Access updated for ${saved.name}.`)
+    if (saveStaffThunk.fulfilled.match(response)) {
+      setMessage(response.payload.message)
+      closeForm()
     } else {
-      setStaff((prev) => [...prev, saved])
-      setMessage(`Invite sent to ${saved.email}.`)
+      toast.error(response.payload?.message ?? "Could not save the staff.") // e.g. email already used (409)
     }
-    closeForm()
   }
 
-  const toggleStatus = (member: HospitalStaff) => {
-    const next: StaffStatus = member.status === "active" ? "suspended" : "active"
-    if (next === "suspended" && !window.confirm(`Suspend ${member.name}? They won't be able to log in.`)) return
+  // CHANGED: no PATCH /status on the backend, so PUT the same data with the new status
+  const toggleStatus = async (member: HospitalStaff) => {
+    const next: StaffStatus = member.status === "active" ? "inactive" : "active"
+    const response = await dispatch(saveStaffThunk({ id: member.id, values: { ...toStaffForm(member), status: next } }))
 
-    setStaff((prev) => prev.map((item) => (item.id === member.id ? { ...item, status: next } : item)))
-    setMessage(next === "suspended" ? `${member.name} is suspended.` : `${member.name} is active again.`)
+    if (saveStaffThunk.fulfilled.match(response)) {
+      setMessage(next === "inactive" ? `${member.name} is inactive.` : `${member.name} is active again.`)
+    } else {
+      toast.error(response.payload?.message ?? "Could not change the status.")
+    }
   }
 
-  const resendInvite = (member: HospitalStaff) => setMessage(`Invite sent again to ${member.email}.`)
+  // CHANGED: deletes on the backend
+  const removeStaff = async (member: HospitalStaff) => {
+    if (!window.confirm(`Delete ${member.name}?`)) return
 
-  const removeStaff = (member: HospitalStaff) => {
-    if (!window.confirm(`Remove ${member.name}? They will lose all access.`)) return
-    setStaff((prev) => prev.filter((item) => item.id !== member.id))
-    setMessage(`${member.name} removed.`)
+    const response = await dispatch(deleteStaffThunk(member.id))
+
+    if (deleteStaffThunk.fulfilled.match(response)) {
+      setMessage(response.payload.message)
+    } else {
+      toast.error(response.payload?.message ?? "Could not delete the staff.")
+    }
   }
 
   return (
@@ -72,7 +90,7 @@ const StaffPermissions = () => {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold text-hospital-navy md:text-3xl">Staff and permissions</h1>
-          <p className="text-sm text-hospital-muted">Staff accounts and what each one can access.</p>
+          <p className="text-sm text-hospital-muted">Staff records and the sections each one manages.</p>
         </div>
         {!formOpen && (
           <button
@@ -80,7 +98,7 @@ const StaffPermissions = () => {
             onClick={openAdd}
             className="flex items-center gap-2 rounded-md bg-hospital-primary px-4 py-2 text-sm font-semibold text-white hover:bg-hospital-primary-dark"
           >
-            <UserPlus size={16} /> Invite staff
+            <UserPlus size={16} /> Add staff
           </button>
         )}
       </div>
@@ -91,46 +109,55 @@ const StaffPermissions = () => {
         </p>
       )}
 
+      {/* CHANGED: Invited / Suspended cards replaced */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <HospitalSummaryCard label="Total staff" value={staff.length} hint="Including you" icon={Users} />
-        <HospitalSummaryCard label="Active" value={countByStatus("active")} hint="Can log in" icon={UserRoundCheck} />
-        <HospitalSummaryCard label="Invited" value={countByStatus("invited")} hint="Not joined yet" icon={Mail} />
-        <HospitalSummaryCard label="Suspended" value={countByStatus("suspended")} hint="Can't log in" icon={Ban} />
+        <HospitalSummaryCard label="Total staff" value={staff.length} hint="In this hospital" icon={Users} />
+        <HospitalSummaryCard label="Active" value={countByStatus("active")} hint="Working now" icon={UserRoundCheck} />
+        <HospitalSummaryCard label="Inactive" value={countByStatus("inactive")} hint="Not working" icon={UserX} />
+        <HospitalSummaryCard label="Night shift" value={nightCount} hint="Staff on nights" icon={Moon} />
       </div>
 
       {formOpen && <StaffForm key={editing?.id ?? "new"} member={editing} staff={staff} onSave={saveStaff} onCancel={closeForm} />}
 
-      <div className={`${hospitalCardClass} flex flex-wrap items-center gap-3`}>
+      <div className={`${hospitalCardClass} flex flex-wrap items-center justify-between gap-3`}>
         <div className="relative w-full sm:w-72">
           <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-hospital-muted" />
           <input
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search name or email"
+            placeholder="Search name, email or designation"
             aria-label="Search staff"
             className={`${hospitalFieldClass} w-full pl-9`}
           />
         </div>
-        <select value={role} onChange={(e) => setRole(e.target.value)} aria-label="Filter by role" className={hospitalFieldClass}>
-          <option value={ALL_ROLES}>All roles</option>
-          {staffRoleOptions.map((option) => (
-            <option key={option} value={option}>
-              {staffRoleLabels[option]}
-            </option>
+        {/* CHANGED: status pills (same look as Departments) */}
+        <div className="flex gap-2">
+          {staffStatusFilters.map((option) => (
+            <button
+              key={option.value}
+              type="button"
+              onClick={() => setFilter(option.value)}
+              className={`rounded-full px-4 py-1.5 text-xs font-semibold ${
+                filter === option.value
+                  ? "bg-hospital-primary text-white"
+                  : "border border-hospital-border bg-white text-hospital-navy hover:bg-hospital-bg"
+              }`}
+            >
+              {option.label}
+            </button>
           ))}
-        </select>
+        </div>
       </div>
 
-      {shownStaff.length === 0 ? (
+      {/* CHANGED: loading -> empty (no staff yet) -> no search match -> table */}
+      {isLoading && staff.length === 0 ? (
+        <p className={`${hospitalCardClass} text-center text-sm text-hospital-muted`}>Loading staff...</p>
+      ) : staff.length === 0 ? (
+        <p className={`${hospitalCardClass} text-center text-sm text-hospital-muted`}>No staff yet. Add your first staff member.</p>
+      ) : shownStaff.length === 0 ? (
         <p className={`${hospitalCardClass} text-center text-sm text-hospital-muted`}>No staff match your search.</p>
       ) : (
-        <StaffTable
-          staff={shownStaff}
-          onEdit={openEdit}
-          onToggleStatus={toggleStatus}
-          onResendInvite={resendInvite}
-          onRemove={removeStaff}
-        />
+        <StaffTable staff={shownStaff} onEdit={openEdit} onToggleStatus={toggleStatus} onRemove={removeStaff} />
       )}
     </div>
   )

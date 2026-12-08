@@ -1,3 +1,4 @@
+import { useEffect } from "react" // CHANGED
 import { CalendarCheck, Star, Users, UserRoundCheck } from "lucide-react"
 import { Link, useOutletContext } from "react-router-dom"
 import NextAppointment from "../../components/doctor/NextAppointment"
@@ -6,10 +7,11 @@ import RecentNotifications from "../../components/doctor/RecentNotifications"
 import SummaryCard from "../../components/doctor/SummaryCard"
 import TodayAppointments from "../../components/doctor/TodayAppointments"
 import WeeklyChart from "../../components/doctor/WeeklyChart"
-import type { DoctorOutletContext } from "../../types/interface/doctorInterface/DoctorDashboard.interface"
 import { ALL_CHAMBERS, doctorAppointments, doctorChambers, weeklyAppointments } from "../../constants/doctorConstants/doctorDashboard.constants"
 import { doctorPath, filterByChamber } from "../../services/helper/doctorHelper/doctorDashboard.helper"
-
+import { useAppDispatch, useAppSelector } from "../../hooks/useRedux" // CHANGED
+import { getDoctorNotificationsThunk } from "../../store/slice/doctorNotification.slice" // CHANGED
+import type { DoctorOutletContext } from "../../types/interface/doctorInterface/DoctorDashboard.interface"
 
 const quickLinks = [
   { label: "Open queue", section: "queue" },
@@ -18,8 +20,16 @@ const quickLinks = [
 ]
 
 const DoctorDashboard = () => {
-  const { doctor, chamberId, notifications } = useOutletContext<DoctorOutletContext>()
+  const { doctor, chamberId } = useOutletContext<DoctorOutletContext>() // CHANGED: notifications removed from outlet context
+  const dispatch = useAppDispatch() // CHANGED
+  const { notifications } = useAppSelector((state) => state.doctorNotification) // CHANGED: real notifications from Redux
 
+  // CHANGED: load latest notifications for the "Latest notifications" card
+  useEffect(() => {
+    dispatch(getDoctorNotificationsThunk())
+  }, [dispatch])
+
+  // Still mock data (doctorAppointments, doctorChambers, weeklyAppointments) - will move to real API later
   const appointments = filterByChamber(doctorAppointments, chamberId)
   const selectedChambers =
     chamberId === ALL_CHAMBERS ? doctorChambers : doctorChambers.filter((chamber) => chamber.id === chamberId)
@@ -55,7 +65,6 @@ const DoctorDashboard = () => {
               {link.label}
             </Link>
           ))}
-
         </div>
       </div>
 
@@ -81,7 +90,7 @@ const DoctorDashboard = () => {
       <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
         <PatientsByChamber chambers={doctorChambers} />
         <WeeklyChart data={weeklyAppointments} />
-        <RecentNotifications notifications={notifications.slice(0, 4)} />
+        <RecentNotifications notifications={notifications.slice(0, 4)} /> {/* CHANGED: real data */}
       </div>
     </div>
   )

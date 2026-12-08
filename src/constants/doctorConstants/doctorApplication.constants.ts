@@ -1,4 +1,3 @@
-import { doctorProfile } from "./doctorDashboard.constants"
 import type {
   ApplicationDocumentConfig,
   ApplicationDocuments,
@@ -6,7 +5,6 @@ import type {
   ApplicationFormValues,
   ApplicationStatus,
   ApplicationStatusStyle,
-  DoctorAccount,
 } from "../../types/type/doctorType/DoctorApplication.type"
 
 // The only sidebar section that opens before the admin approves
@@ -67,7 +65,7 @@ export const professionalFields: ApplicationField[] = [
 ]
 
 export const personalFields: ApplicationField[] = [
-  { name: "phone", label: "Phone", required: true, type: "tel", placeholder: "+91 98300 00000" },
+  { name: "phone", label: "Phone", required: true, type: "tel", placeholder: "9830000000" }, // CHANGED: backend takes exactly 10 digits
   { name: "gender", label: "Gender", required: true, options: genderOptions },
   { name: "dateOfBirth", label: "Date of birth", required: true, type: "date" },
   { name: "bloodGroup", label: "Blood group", required: true, options: bloodGroupOptions },
@@ -92,100 +90,3 @@ export const emptyApplicationDocuments: ApplicationDocuments = {
   identityProof: { fileName: "", uploadedOn: "" },
   experienceCertificate: { fileName: "", uploadedOn: "" },
 }
-
-// Placeholder doctors (replace with the logged-in doctor from the API later)
-export const doctorAccounts: DoctorAccount[] = [
-  {
-    ...doctorProfile,
-    id: "d1",
-    application: {
-      status: "approved",
-      submittedOn: "02 Nov 2026",
-      reviewedOn: "05 Nov 2026",
-      adminRemarks: "",
-      details: {
-        doctorCode: "SEVA-DOC-1001", registrationNo: "WBMC-2012-48217", medicalCouncil: "West Bengal Medical Council",
-        specialisation: "General Medicine", qualification: "MBBS, MD", medicalCollege: "Calcutta Medical College",
-        passoutYear: "2010", experience: "12", currentHospital: "Seva City Hospital", phone: "+91 98300 55555",
-        gender: "Female", dateOfBirth: "1986-04-12", bloodGroup: "B+", idProofType: "Aadhaar card",
-        address: "12 Park Street, Kolkata 700016",
-      },
-      documents: {
-        registrationCertificate: { fileName: "wbmc-registration.pdf", uploadedOn: "02 Nov 2026" },
-        identityProof: { fileName: "aadhaar.pdf", uploadedOn: "02 Nov 2026" },
-        experienceCertificate: { fileName: "experience-letter.pdf", uploadedOn: "02 Nov 2026" },
-      },
-    },
-  },
-  {
-    id: "d2",
-    name: "Dr. Ritwik Banerjee",
-    speciality: "Neurology",
-    image: "",
-    registrationNo: "WBMC-2016-51190",
-    rating: 0,
-    reviewsCount: 0,
-    application: {
-      status: "pending",
-      submittedOn: "17 Nov 2026",
-      reviewedOn: "",
-      adminRemarks: "",
-      details: {
-        doctorCode: "SEVA-DOC-1002", registrationNo: "WBMC-2016-51190", medicalCouncil: "West Bengal Medical Council",
-        specialisation: "Neurology", qualification: "MBBS, DM", medicalCollege: "IPGMER Kolkata",
-        passoutYear: "2014", experience: "8", currentHospital: "Green Cross Medical Centre", phone: "+91 98311 22334",
-        gender: "Male", dateOfBirth: "1989-09-03", bloodGroup: "O+", idProofType: "Aadhaar card",
-        address: "45 Salt Lake Sector V, Kolkata 700091",
-      },
-      documents: {
-        registrationCertificate: { fileName: "registration.pdf", uploadedOn: "17 Nov 2026" },
-        identityProof: { fileName: "aadhaar-ritwik.pdf", uploadedOn: "17 Nov 2026" },
-        experienceCertificate: { fileName: "", uploadedOn: "" },
-      },
-    },
-  },
-  {
-    id: "d3",
-    name: "Dr. Sneha Kapoor",
-    speciality: "Gynaecology",
-    image: "",
-    registrationNo: "DMC-2015-30871",
-    rating: 0,
-    reviewsCount: 0,
-    application: {
-      status: "rejected",
-      submittedOn: "10 Nov 2026",
-      reviewedOn: "14 Nov 2026",
-      adminRemarks: "Your identity proof is blurry and the Aadhaar number can't be read. Please upload a clear scan of the front and back.",
-      details: {
-        doctorCode: "SEVA-DOC-1003", registrationNo: "DMC-2015-30871", medicalCouncil: "Delhi Medical Council",
-        specialisation: "Gynaecology", qualification: "MBBS, MS", medicalCollege: "Maulana Azad Medical College",
-        passoutYear: "2013", experience: "9", currentHospital: "", phone: "+91 98100 77889",
-        gender: "Female", dateOfBirth: "1988-01-21", bloodGroup: "A+", idProofType: "Aadhaar card",
-        address: "8 Lake Town, Kolkata 700089",
-      },
-      documents: {
-        registrationCertificate: { fileName: "dmc-registration.pdf", uploadedOn: "10 Nov 2026" },
-        identityProof: { fileName: "aadhaar-photo.jpg", uploadedOn: "10 Nov 2026" },
-        experienceCertificate: { fileName: "", uploadedOn: "" },
-      },
-    },
-  },
-  {
-    id: "d4",
-    name: "Dr. Arnab Mukherjee",
-    speciality: "New doctor",
-    image: "",
-    registrationNo: "",
-    rating: 0,
-    reviewsCount: 0,
-    application: {
-      status: "not-submitted",
-      submittedOn: "",
-      reviewedOn: "",
-      adminRemarks: "",
-      details: emptyApplicationForm,
-      documents: emptyApplicationDocuments,
-    },
-  },
-]
