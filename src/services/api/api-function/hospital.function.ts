@@ -364,16 +364,6 @@ export const changeEmergencyStatusFns = async (id: string, data: EmergencyStatus
   }
 }
 
-export const changeErStatusFns = async (branchId: string, accepting: boolean): Promise<ApiResponse> => {
-  try {
-    const response = await api.patch(`${endpoints.hospital.emergency}/branches/${branchId}/er-status`, { accepting })
-    return response.data
-  } catch (error) {
-    console.log("Error in changeErStatusFns - ", error)
-    return getErrorResponse(error)
-  }
-}
-
 
 // ================= STAFF =================
 // CHANGED: staff API calls (same style as departments)

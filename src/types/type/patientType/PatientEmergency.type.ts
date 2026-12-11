@@ -8,7 +8,6 @@ export type ApiPatientEmergencyBranch = {
   address: string
   pincode: string
   phone: string
-  erAccepting: boolean // false = diverting ambulances
   lat: number | null // CHANGED: map pin (null = hospital has not set it)
   lng: number | null // CHANGED
 }
@@ -31,7 +30,6 @@ export type ApiPatientEmergencyHospital = {
   beds: ApiPatientEmergencyBed[]
   totalFreeBeds: number
   ambulancesAvailable: number
-  isAccepting: boolean // at least one branch accepting
 }
 
 // GET /patient/emergency data
@@ -48,7 +46,6 @@ export type PatientEmergencyFilterOptions = {
 export type PatientEmergencyFilters = {
   search: string
   city: string
-  acceptingOnly: boolean
 }
 
 // One dropdown changed

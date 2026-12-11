@@ -3,8 +3,11 @@ import type {
   PatientAppointmentPaymentStatus, // CHANGED
   PatientAppointmentStatus,
   PatientAppointmentTab,
-  PatientBloodRequest,
-  PatientBloodRequestStatus,
+  PatientBloodRequestStatus, // CHANGED: PatientBloodRequest removed (mock deleted)
+  PatientBloodTargetStatus, // CHANGED
+  PatientBloodTargetType, // CHANGED
+  PatientRefundStatus, // CHANGED
+  PatientBloodFileKey, // CHANGED
   PatientBloodRequestValues,
   PatientCampVisit,
   PatientFavoriteFilter, // CHANGED
@@ -28,7 +31,7 @@ import type {
 // Value of the "All ..." option in selects
 export const PATIENT_ALL = "all"
 
-export const PATIENT_MAX_BLOOD_UNITS = 6
+export const PATIENT_MAX_BLOOD_UNITS = 10 // CHANGED: same as backend BLOOD_REQUEST_UNITS_MAX
 export const PATIENT_REVIEW_MIN = 10
 export const PATIENT_REVIEW_MAX = 500 // CHANGED: same as backend REVIEW_COMMENT_MAX
 
@@ -102,13 +105,64 @@ export const patientReviewTargetTabs: { value: PatientReviewApiTarget; label: st
   { value: "hospital", label: "Hospitals" },
 ]
 
+// CHANGED: patient blood request money + timing (same as backend)
+export const PATIENT_BLOOD_FEE = 30 // ₹ per provider
+export const PATIENT_BLOOD_REFUND = 25 // ₹ back when a provider doesn't accept
+export const PATIENT_BLOOD_UNIT_PRICE = 20 // CHANGED: ₹ per unit, once per request (same as backend)
+export const PATIENT_BLOOD_REPLY_DAYS = 7 // CHANGED: providers must reply within this
+export const PATIENT_BLOOD_POLL_MS = 30 * 1000 // list refresh (no Socket.io)
+export const PATIENT_BLOOD_FILE_MAX_MB = 2 // same as backend (Vercel body limit)
+export const PATIENT_BLOOD_FILE_TYPES = ["application/pdf", "image/jpeg", "image/png", "image/webp"]
+
+// CHANGED: whole request
 export const patientBloodRequestStatusStyles: Record<PatientBloodRequestStatus, PatientStatusStyle> = {
+  awaitingPayment: { label: "Not paid", className: "bg-slate-100 text-slate-600" },
+  waiting: { label: "Waiting for reply", className: "bg-amber-50 text-amber-700" },
+  accepted: { label: "Accepted", className: "bg-sky-50 text-sky-700" },
+  dispatched: { label: "On the way", className: "bg-indigo-50 text-indigo-700" },
+  delivered: { label: "Delivered", className: "bg-emerald-50 text-emerald-700" },
+  closed: { label: "Closed", className: "bg-slate-100 text-slate-600" },
+}
+
+// CHANGED: one provider row
+export const patientBloodTargetStatusStyles: Record<PatientBloodTargetStatus, PatientStatusStyle> = {
   pending: { label: "Pending", className: "bg-amber-50 text-amber-700" },
   accepted: { label: "Accepted", className: "bg-sky-50 text-sky-700" },
+  dispatched: { label: "On the way", className: "bg-indigo-50 text-indigo-700" },
   delivered: { label: "Delivered", className: "bg-emerald-50 text-emerald-700" },
   rejected: { label: "Rejected", className: "bg-red-50 text-red-600" },
-  cancelled: { label: "Cancelled", className: "bg-slate-100 text-slate-600" },
+  cancelled: { label: "Cancelled by you", className: "bg-slate-100 text-slate-600" },
+  autoCancelled: { label: "Another provider accepted", className: "bg-slate-100 text-slate-600" },
+  expired: { label: "No reply", className: "bg-slate-100 text-slate-600" },
 }
+
+export const patientRefundStatusLabels: Record<PatientRefundStatus, string> = {
+  none: "",
+  processing: "refund processing",
+  refunded: "refunded",
+  failed: "refund failed, please contact support",
+}
+
+// CHANGED: step 2 tab pills
+export const patientBloodTargetTabs: { value: PatientBloodTargetType; label: string }[] = [
+  { value: "hospital", label: "Hospitals" },
+  { value: "bloodBank", label: "Blood banks" },
+  { value: "donor", label: "Donors" },
+]
+
+export const patientBloodTargetLabels: Record<PatientBloodTargetType, string> = {
+  hospital: "Hospital",
+  bloodBank: "Blood bank",
+  donor: "Donor",
+}
+
+// CHANGED: progress bar on each card
+export const patientBloodProgress: { status: PatientBloodRequestStatus; label: string }[] = [
+  { status: "waiting", label: "Requested" },
+  { status: "accepted", label: "Accepted" },
+  { status: "dispatched", label: "On the way" },
+  { status: "delivered", label: "Delivered" },
+]
 
 export const patientReviewStatusStyles: Record<PatientReviewStatus, PatientStatusStyle> = {
   pending: { label: "Waiting for admin", className: "bg-amber-50 text-amber-700" },
@@ -143,9 +197,12 @@ export const patientReviewTargetLabels: Record<PatientReviewTarget, string> = {
 // CHANGED: empty reschedule form (booking values + fixed time slots removed, slots come from the API)
 export const emptyRescheduleValues: PatientRescheduleValues = { chamberId: "", date: "", time: "" }
 
+// CHANGED: bloodBankId removed
 export const emptyBloodRequestValues: PatientBloodRequestValues = {
-  bloodGroup: "", units: "1", neededBy: "", hospital: "", emergency: false, note: "",
+  patient: "", hospitalName: "", group: "", component: "whole-blood", units: "1", urgency: "normal", requiredBy: "", note: "",
 }
+
+export const emptyBloodFileNames: Record<PatientBloodFileKey, string> = { prescription: "", testReport: "" }
 
 // CHANGED: new fields, fileName removed
 export const emptyRecordValues: PatientRecordValues = {
@@ -156,12 +213,7 @@ export const emptyReviewValues: PatientReviewValues = { optionKey: "", rating: 0
 
 // ---------- Placeholder data (today = PATIENT_TODAY = 2026-11-26), same for every sample patient until the API ----------
 
-export const patientBloodRequests: PatientBloodRequest[] = [
-  { id: "pbr1", bloodGroup: "O-", units: 2, neededBy: "2026-11-28", hospital: "Seva City Hospital", bloodBank: "", emergency: true, note: "Surgery on Friday", requestedOn: "2026-11-26", status: "pending" },
-  { id: "pbr2", bloodGroup: "A+", units: 1, neededBy: "2026-11-30", hospital: "HeartCare Institute", bloodBank: "Red Drop Blood Bank", emergency: false, note: "", requestedOn: "2026-11-24", status: "accepted" },
-  { id: "pbr3", bloodGroup: "B+", units: 2, neededBy: "2026-11-10", hospital: "Seva City Hospital", bloodBank: "Lifespring Voluntary Blood Bank", emergency: false, note: "For my father", requestedOn: "2026-11-07", status: "delivered" },
-  { id: "pbr4", bloodGroup: "AB-", units: 1, neededBy: "2026-11-02", hospital: "Lifeline Trauma Centre", bloodBank: "", emergency: false, note: "", requestedOn: "2026-10-30", status: "rejected" },
-]
+// CHANGED: patientBloodRequests mock DELETED (requests come from the API)
 
 export const patientCampVisits: PatientCampVisit[] = [
   { id: "cv1", campName: "Salt Lake Winter Blood Drive", date: "2026-11-08" },

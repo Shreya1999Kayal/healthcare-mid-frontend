@@ -3,7 +3,7 @@ import type { AdminPageHeaderProps } from "../../types/interface/adminInterface/
 const AdminPageHeader = ({ title, subtitle }: AdminPageHeaderProps) => {
   return (
     <div>
-      <h1 className="text-2xl font-extrabold text-admin-navy md:text-3xl">{title}</h1>
+      <h1 className="text-2xl font-extrabold text-admin-text md:text-3xl">{title}</h1>
       <p className="text-sm text-admin-muted">{subtitle}</p>
     </div>
   )

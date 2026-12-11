@@ -6,10 +6,6 @@ import {
   patientOutlineButtonClass,
   patientPrimaryButtonClass,
 } from "../../constants/patientConstants/patientDashboard.constants"
-import {
-  patientErAcceptingClass,
-  patientErDivertingClass,
-} from "../../constants/patientConstants/patientEmergency.constants"
 import { patientPath } from "../../services/helper/patientHelper/patientDashboard.helper"
 import { getBedCategoryLabel } from "../../services/helper/patientHelper/patientEmergency.helper"
 import { getCurrentLocation } from "../../services/helper/common/location.helper" // CHANGED
@@ -25,9 +21,8 @@ const smallButtonClass = `${patientOutlineButtonClass} flex-1 px-2 py-1.5 text-x
 const PatientEmergencyCard = ({ hospital, patientId }: PatientEmergencyCardProps) => {
   const dispatch = useAppDispatch()
 
-  const acceptingBranches = hospital.branches.filter((branch) => branch.erAccepting)
-  const targetBranch = acceptingBranches[0] ?? hospital.branches[0] // Get directions goes here
-  const canRequest = acceptingBranches.length > 0
+  const targetBranch = hospital.branches[0] // Get directions goes here
+  const canRequest = hospital.branches.length > 0
   const freeBeds = hospital.beds.filter((bed) => bed.free > 0)
 
   const directionsLink = targetBranch
@@ -41,7 +36,7 @@ const PatientEmergencyCard = ({ hospital, patientId }: PatientEmergencyCardProps
         type,
         hospitalId: hospital.id,
         hospitalName: hospital.hospitalName,
-        branchOptions: acceptingBranches.map((branch) => ({ id: branch.id, name: branch.name })),
+        branchOptions: hospital.branches.map((branch) => ({ id: branch.id, name: branch.name })),
         bedOptions: freeBeds.map((bed) => ({ category: bed.category, free: bed.free })),
       }),
     )
@@ -78,9 +73,6 @@ const PatientEmergencyCard = ({ hospital, patientId }: PatientEmergencyCardProps
             <MapPin size={13} /> {hospital.city}
           </p>
         </div>
-        <span className={hospital.isAccepting ? patientErAcceptingClass : patientErDivertingClass}>
-          {hospital.isAccepting ? "Accepting" : "Diverting"}
-        </span>
       </div>
 
       {/* ER branches, each with its own directions */}
@@ -98,9 +90,6 @@ const PatientEmergencyCard = ({ hospital, patientId }: PatientEmergencyCardProps
               >
                 <Navigation size={15} />
               </a>
-              <span className={branch.erAccepting ? patientErAcceptingClass : patientErDivertingClass}>
-                {branch.erAccepting ? "Accepting" : "Diverting"}
-              </span>
             </span>
           </div>
         ))}
@@ -141,7 +130,8 @@ const PatientEmergencyCard = ({ hospital, patientId }: PatientEmergencyCardProps
       </div>
 
       {/* CHANGED: small actions */}
-      <div className="flex gap-2">
+      {/* CHANGED: 2x2 grid so labels don't wrap */}
+      <div className="grid grid-cols-2 gap-2">
         <button type="button" onClick={() => openRequest("arrival")} disabled={!canRequest} className={smallButtonClass}>
           <Footprints size={14} /> I'm coming
         </button>

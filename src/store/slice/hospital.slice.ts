@@ -29,7 +29,6 @@ import {
   updateWardFns, // CHANGED
   assignEmergencyCaseFns, // CHANGED
   changeEmergencyStatusFns, // CHANGED
-  changeErStatusFns, // CHANGED
   createEmergencyCaseFns, // CHANGED
   getEmergencyCasesFns, // CHANGED
   updateEmergencyCaseFns, // CHANGED
@@ -67,7 +66,6 @@ import type {
   EmergencyCase,
   EmergencySaveRequest,
   EmergencyStatusRequest,
-  ErStatusRequest,
 } from "../../types/type/hospitalType/HospitalEmergency.type" // CHANGED
 import { toStaffPayload } from "../../services/helper/hospitalHelper/hospitalStaff.helper" // CHANGED
 import type { HospitalStaff, StaffSaveRequest } from "../../types/type/hospitalType/HospitalStaff.type" // CHANGED
@@ -403,18 +401,6 @@ export const changeEmergencyStatusThunk = createAsyncThunk<ApiResponse, Emergenc
   },
 )
 
-export const changeErStatusThunk = createAsyncThunk<ApiResponse, ErStatusRequest, { rejectValue: ApiResponse }>(
-  "hospital/changeErStatus",
-  async ({ branchId, accepting }, { rejectWithValue }) => {
-    const response = await changeErStatusFns(branchId, accepting)
-    if (response.success) {
-      return response
-    } else {
-      return rejectWithValue(response)
-    }
-  },
-)
-
 // CHANGED: put the updated case in place of the old one
 const replaceCase = (cases: EmergencyCase[], saved: EmergencyCase) =>
   cases.map((item) => (item.id === saved.id ? saved : item))
@@ -736,11 +722,6 @@ const hospitalSlice = createSlice({
         state.emergencyCases = replaceCase(state.emergencyCases, saved)
       })
 
-      // ER status -> update that branch only
-      .addCase(changeErStatusThunk.fulfilled, (state, action) => {
-        const { id, erAccepting } = action.payload.data as { id: string; erAccepting: boolean }
-        state.branches = state.branches.map((branch) => (branch.id === id ? { ...branch, erAccepting } : branch))
-      })
       // ================= BLOOD STOCK ================= (CHANGED)
       .addCase(getBloodStockThunk.pending, (state) => {
         state.isLoading = true

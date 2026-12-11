@@ -6,6 +6,8 @@ import type {
 } from "../../../types/type/adminType/AdminVerification.type"
 // CHANGED: doctor labels too
 import {
+  adminBloodBankDetailLabels, // CHANGED
+  adminBloodBankDocumentTitles, // CHANGED
   adminDoctorDetailLabels,
   adminDoctorDocumentTitles,
   adminHospitalDetailLabels,
@@ -64,10 +66,23 @@ export const validateRejectReason = (reason: string) => {
 // CHANGED: "2026-11-30T10:00:00.000Z" -> "2026-11-30", empty -> ""
 export const toIsoDay = (value?: string | null) => (value ? value.slice(0, 10) : "")
 
-// CHANGED: backend application -> AdminApplication; labels picked by role (doctor or hospital)
+// CHANGED: labels picked by role (doctor, blood bank / camp, or hospital)
+const getDetailLabels = (role: string) => {
+  if (role === "doctor") return adminDoctorDetailLabels
+  if (role === "bloodBank" || role === "camp") return adminBloodBankDetailLabels
+  return adminHospitalDetailLabels
+}
+
+const getDocumentTitles = (role: string) => {
+  if (role === "doctor") return adminDoctorDocumentTitles
+  if (role === "bloodBank" || role === "camp") return adminBloodBankDocumentTitles
+  return adminHospitalDocumentTitles
+}
+
+// CHANGED: backend application -> AdminApplication; labels picked by role
 export const fromApiApplication = (data: ApiAdminApplication): AdminApplication => {
-  const detailLabels = data.role === "doctor" ? adminDoctorDetailLabels : adminHospitalDetailLabels
-  const documentTitles = data.role === "doctor" ? adminDoctorDocumentTitles : adminHospitalDocumentTitles
+  const detailLabels = getDetailLabels(data.role) // CHANGED
+  const documentTitles = getDocumentTitles(data.role) // CHANGED
 
   return {
     id: data.id,

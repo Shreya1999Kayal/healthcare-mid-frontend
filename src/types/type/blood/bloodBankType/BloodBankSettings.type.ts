@@ -9,14 +9,4 @@ export type BloodBankPasswordField = {
   label: string
 }
 
-export type BloodBankNotificationPreferences = {
-  newRequest: boolean
-  lowStock: boolean
-  reviews: boolean
-}
-
-export type BloodBankPreferenceOption = {
-  key: keyof BloodBankNotificationPreferences
-  label: string
-  hint: string
-}
+// CHANGED: removed BloodBankNotificationPreferences and BloodBankPreferenceOption (only the Notifications card used them)

@@ -1,15 +1,17 @@
 import { PATIENT_TODAY } from "../../../constants/patientConstants/patientDashboard.constants"
 import {
-  PATIENT_ALL,
+  
   PATIENT_MAX_BLOOD_UNITS,
   PATIENT_REVIEW_MIN,
   PATIENT_REVIEW_MAX, // CHANGED
+  PATIENT_BLOOD_FILE_MAX_MB, // CHANGED
+  PATIENT_BLOOD_FILE_TYPES, // CHANGED
+  patientBloodProgress, // CHANGED
 } from "../../../constants/patientConstants/patientCare.constants"
 import { PATIENT_RECORD_FILE_TYPES, PATIENT_RECORD_MAX_SIZE } from "../../../constants/patientConstants/patientCare.constants" // CHANGED
 import { formatPatientDate } from "./patientDashboard.helper"
 import { getPatientTodayIso } from "./patientDoctor.helper" // CHANGED: real today (PATIENT_TODAY is a fixed mock date)
 import type { ApiResponse } from "../../../types/interface/auth.interface" // CHANGED
-import type { BloodGroup } from "../../../types/type/public/Blood.type"
 import type {
   PatientPaymentOrder,
   PatientPaymentHistoryItem, // CHANGED: Payments list + receipt
@@ -19,7 +21,12 @@ import type {
 import type {
   PatientAppointment,
   PatientAppointmentTab,
+  PatientBloodChosen, // CHANGED
+  PatientBloodFiles, // CHANGED
+  PatientBloodOrder, // CHANGED
+  PatientBloodProvider, // CHANGED
   PatientBloodRequest,
+  PatientBloodRequestStatus, // CHANGED
   PatientBloodRequestErrors,
   PatientBloodRequestValues,
   PatientCampVisit,
@@ -99,34 +106,108 @@ export const validateReschedule = (form: PatientRescheduleValues) => {
 
 // ---------- Blood requests ----------
 
+// CHANGED: dashboard "Active blood requests" (waiting / accepted / on the way)
 export const isActiveBloodRequest = (request: PatientBloodRequest) =>
-  request.status === "pending" || request.status === "accepted"
+  request.status === "waiting" || request.status === "accepted" || request.status === "dispatched"
 
-export const validateBloodRequest = (form: PatientBloodRequestValues): PatientBloodRequestErrors => {
+// CHANGED: patient can cancel only while nobody accepted
+export const isCancellableBloodRequest = (request: PatientBloodRequest) =>
+  request.status === "waiting" && !request.acceptedTargetId
+
+export const countPendingTargets = (request: PatientBloodRequest) =>
+  request.targets.filter((target) => target.status === "pending").length
+
+// CHANGED: PDF or image, 2 MB max ("" = ok)
+const checkBloodFile = (file: File | null, label: string) => {
+  if (!file) return `Upload the ${label}`
+  if (!PATIENT_BLOOD_FILE_TYPES.includes(file.type)) return "Only PDF, JPG, PNG or WEBP files"
+  if (file.size > PATIENT_BLOOD_FILE_MAX_MB * 1024 * 1024) return `File must be ${PATIENT_BLOOD_FILE_MAX_MB} MB or less`
+  return ""
+}
+
+// CHANGED: bloodBankId check removed, 2 file checks added
+export const validateBloodRequest = (form: PatientBloodRequestValues, files: PatientBloodFiles): PatientBloodRequestErrors => {
   const errors: PatientBloodRequestErrors = {}
   const units = Number(form.units)
 
-  if (!form.bloodGroup) errors.bloodGroup = "Pick a blood group"
+  if (!form.patient.trim()) errors.patient = "Patient name is required"
+  if (!form.hospitalName.trim()) errors.hospitalName = "Hospital name is required"
+  if (!form.group) errors.group = "Pick a blood group"
+  if (!form.component) errors.component = "Pick a component"
   if (form.units === "" || units < 1 || units > PATIENT_MAX_BLOOD_UNITS) errors.units = `Enter 1 to ${PATIENT_MAX_BLOOD_UNITS} units`
-  if (!form.neededBy) errors.neededBy = "Pick a date"
-  else if (form.neededBy < PATIENT_TODAY) errors.neededBy = "Date can't be in the past"
-  if (!form.hospital) errors.hospital = "Pick the hospital"
+  if (!form.requiredBy) errors.requiredBy = "Pick a date"
+  else if (form.requiredBy < getPatientTodayIso()) errors.requiredBy = "Date can't be in the past"
+
+  const prescriptionError = checkBloodFile(files.prescription, "prescription")
+  if (prescriptionError) errors.prescription = prescriptionError
+
+  const reportError = checkBloodFile(files.testReport, "blood group test report")
+  if (reportError) errors.testReport = reportError
 
   return errors
 }
 
-export const fromBloodRequestValues = (form: PatientBloodRequestValues): PatientBloodRequest => ({
-  id: `pbr${Date.now()}`,
-  bloodGroup: form.bloodGroup as BloodGroup,
-  units: Number(form.units),
-  neededBy: form.neededBy,
-  hospital: form.hospital,
-  bloodBank: "",
-  emergency: form.emergency,
-  note: form.note.trim(),
-  requestedOn: PATIENT_TODAY,
-  status: "pending",
-})
+// CHANGED: form + files + ticked providers -> multipart body (keys = backend names)
+export const toBloodRequestFormData = (form: PatientBloodRequestValues, files: PatientBloodFiles, chosen: PatientBloodChosen[]) => {
+  const formData = new FormData()
+  formData.append("patient", form.patient.trim())
+  formData.append("hospitalName", form.hospitalName.trim())
+  formData.append("group", form.group)
+  formData.append("component", form.component)
+  formData.append("units", form.units)
+  formData.append("urgency", form.urgency)
+  formData.append("requiredBy", form.requiredBy)
+  formData.append("note", form.note.trim())
+
+  // backend reads this text with JSON.parse
+  const targets = chosen.map((item) => ({ targetType: item.targetType, targetId: item.targetId }))
+  formData.append("targets", JSON.stringify(targets))
+
+  if (files.prescription) formData.append("prescription", files.prescription)
+  if (files.testReport) formData.append("testReport", files.testReport)
+  return formData
+}
+
+// API -> data
+export const getBloodRequestsFromResponse = (response: ApiResponse) => {
+  const data = response.data as { bloodRequests: PatientBloodRequest[] }
+  return data.bloodRequests
+}
+
+export const getBloodRequestFromResponse = (response: ApiResponse) => {
+  const data = response.data as { bloodRequest: PatientBloodRequest }
+  return data.bloodRequest
+}
+
+// CHANGED: step 2 list
+export const getBloodProvidersFromResponse = (response: ApiResponse) => {
+  const data = response.data as { providers: PatientBloodProvider[] }
+  return data.providers
+}
+
+// CHANGED: Razorpay order
+export const getBloodOrderFromResponse = (response: ApiResponse) => response.data as PatientBloodOrder
+
+export const isBloodProviderChosen = (chosen: PatientBloodChosen[], provider: PatientBloodProvider) =>
+  chosen.some((item) => item.targetType === provider.type && item.targetId === provider.id)
+
+// CHANGED: "5 days" / "3 hours" left to reply ("" = time over) - was hours only
+export const getBloodTimeLeft = (expiresAt: string | null) => {
+  if (!expiresAt) return ""
+  const msLeft = new Date(expiresAt).getTime() - Date.now()
+  if (msLeft <= 0) return ""
+
+  const hours = Math.ceil(msLeft / (60 * 60 * 1000))
+  if (hours >= 24) {
+    const days = Math.floor(hours / 24)
+    return `${days} day${days > 1 ? "s" : ""}`
+  }
+  return `${hours} hour${hours > 1 ? "s" : ""}`
+}
+
+// CHANGED: how far the progress bar is filled (-1 = closed / not paid -> no bar)
+export const getBloodProgressIndex = (status: PatientBloodRequestStatus) =>
+  patientBloodProgress.findIndex((step) => step.status === status)
 
 // ---------- Medical records ----------
 
@@ -232,11 +313,18 @@ export const getReviewOptions = (
       options.push({ key: `hospital-${appointment.id}`, target: "hospital", targetName: placeName, sourceId: appointment.id, label: `${placeName} (${visit})` })
     })
 
-  bloodRequests
-    .filter((request) => request.status === "delivered" && request.bloodBank)
-    .forEach((request) => {
-      options.push({ key: `bloodBank-${request.id}`, target: "bloodBank", targetName: request.bloodBank, sourceId: request.id, label: `${request.bloodBank} (${request.bloodGroup} delivered)` })
+  // CHANGED: review the blood bank that delivered (accepted row is a blood bank)
+  bloodRequests.forEach((request) => {
+    const accepted = request.targets.find((target) => target.id === request.acceptedTargetId)
+    if (request.status !== "delivered" || !accepted || accepted.targetType !== "bloodBank") return
+    options.push({
+      key: `bloodBank-${request.id}`,
+      target: "bloodBank",
+      targetName: accepted.name,
+      sourceId: request.id,
+      label: `${accepted.name} (${request.group} delivered)`,
     })
+  })
 
   campVisits.forEach((visit) => {
     options.push({ key: `camp-${visit.id}`, target: "camp", targetName: visit.campName, sourceId: visit.id, label: `${visit.campName} (donated on ${formatPatientDate(visit.date)})` })

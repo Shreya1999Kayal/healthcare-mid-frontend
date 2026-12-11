@@ -6,6 +6,10 @@ const TopDoctorsTable = ({ doctors }: TopDoctorsTableProps) => {
   return (
     <section className={hospitalCardClass}>
       <h2 className="mb-4 text-lg font-bold text-hospital-navy">Top doctors by patients</h2>
+      {/* CHANGED: empty state when no completed visits in this period */}
+      {doctors.length === 0 ? (
+        <p className="text-sm text-hospital-muted">No data yet.</p>
+      ) : (
       <div className="overflow-x-auto">
         <table className="w-full min-w-[520px] text-left text-sm">
           <thead>
@@ -34,6 +38,7 @@ const TopDoctorsTable = ({ doctors }: TopDoctorsTableProps) => {
           </tbody>
         </table>
       </div>
+      )}
     </section>
   )
 }

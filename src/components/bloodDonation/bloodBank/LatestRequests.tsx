@@ -2,7 +2,7 @@ import { Link } from "react-router-dom"
 import BloodBankBadge from "./BloodBankBadge"
 import { bloodBankCardClass } from "../../../constants/blood/bloodBankConstants/bloodBankDashboard.constants"
 import { urgencyStyles } from "../../../constants/blood/bloodBankConstants/bloodBankRequest.constants"
-import { bloodBankPath, getHospitalName } from "../../../services/helper/blood/bloodBankHelper/bloodBankDashboard.helper"
+import { bloodBankPath } from "../../../services/helper/blood/bloodBankHelper/bloodBankDashboard.helper" // CHANGED: getHospitalName removed
 import { unitsLabel } from "../../../services/helper/blood/bloodBankHelper/bloodBankRequest.helper"
 import type { LatestRequestsProps } from "../../../types/interface/blood/bloodBankInterface/BloodBankRequest.interface"
 
@@ -26,7 +26,7 @@ const LatestRequests = ({ requests, bankId }: LatestRequestsProps) => {
           {waiting.map((request) => (
             <li key={request.id} className="flex items-center justify-between gap-3 rounded-xl bg-blood-bg p-3">
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-blood-navy">{getHospitalName(request.hospitalId)}</p>
+                <p className="truncate text-sm font-semibold text-blood-navy">{request.hospitalName}</p> {/* CHANGED */}
                 <p className="text-xs text-blood-muted">
                   {request.group} · {unitsLabel(request.units)}
                 </p>

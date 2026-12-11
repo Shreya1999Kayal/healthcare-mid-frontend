@@ -467,3 +467,14 @@ export const doneFollowUpFns = async (id: string): Promise<ApiResponse> => {
     return getErrorResponse(error)
   }
 }
+
+// ================= DASHBOARD ================= // CHANGED: used by doctorDashboard.slice
+export const getDoctorDashboardFns = async (chamberId: string): Promise<ApiResponse> => {
+  try {
+    const response = await api.get(endpoints.doctor.dashboard, { params: { chamberId } })
+    return response.data
+  } catch (error) {
+    console.log("Error in getDoctorDashboardFns - ", error)
+    return getErrorResponse(error)
+  }
+}

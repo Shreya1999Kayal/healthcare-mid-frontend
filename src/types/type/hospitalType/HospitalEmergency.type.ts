@@ -108,7 +108,3 @@ export type EmergencyStatusRequest = {
   body: EmergencyStatusBody
 }
 
-export type ErStatusRequest = {
-  branchId: string
-  accepting: boolean
-}

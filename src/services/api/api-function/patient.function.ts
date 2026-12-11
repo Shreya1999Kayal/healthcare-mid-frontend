@@ -10,6 +10,8 @@ import type { PatientEmergencyFilters } from "../../../types/type/patientType/Pa
 import type { PatientCreateOrderValues, RazorpaySuccessResponse } from "../../../types/type/patientType/PatientPayment.type"
 import type {
   PatientAddFavoriteRequest, // CHANGED: Saved
+  PatientBloodProviderQuery, // CHANGED: Blood requests
+  PatientBloodTargetCancel, // CHANGED
   PatientRescheduleValues,
   PatientRecordUpdatePayload,
   PatientReviewFormValues,
@@ -576,6 +578,106 @@ export const removeFavoriteFns = async (id: string): Promise<ApiResponse> => {
     return response.data
   } catch (error) {
     console.log("Error in removeFavoriteFns - ", error)
+    return getErrorResponse(error)
+  }
+}
+
+// ================= BLOOD REQUESTS ================= // CHANGED: hospitals / blood banks / donors, ₹30 each
+
+// params -> axios turns "A+" into "A%2B" (a plain "+" in a URL becomes a space)
+export const getBloodProvidersFns = async (query: PatientBloodProviderQuery): Promise<ApiResponse> => {
+  try {
+    const response = await api.get(`${endpoints.patient.bloodRequests}/providers`, {
+      params: { type: query.type, group: query.group },
+    })
+    return response.data
+  } catch (error) {
+    console.log("Error in getBloodProvidersFns - ", error)
+    return getErrorResponse(error)
+  }
+}
+
+export const getMyBloodRequestsFns = async (): Promise<ApiResponse> => {
+  try {
+    const response = await api.get(endpoints.patient.bloodRequests)
+    return response.data
+  } catch (error) {
+    console.log("Error in getMyBloodRequestsFns - ", error)
+    return getErrorResponse(error)
+  }
+}
+
+// multipart body: fields + "targets" + files "prescription", "testReport"
+export const createBloodRequestFns = async (formData: FormData): Promise<ApiResponse> => {
+  try {
+    const response = await api.post(endpoints.patient.bloodRequests, formData)
+    return response.data
+  } catch (error) {
+    console.log("Error in createBloodRequestFns - ", error)
+    return getErrorResponse(error)
+  }
+}
+
+export const createBloodOrderFns = async (requestId: string): Promise<ApiResponse> => {
+  try {
+    const response = await api.post(`${endpoints.patient.bloodRequests}/${requestId}/create-order`)
+    return response.data
+  } catch (error) {
+    console.log("Error in createBloodOrderFns - ", error)
+    return getErrorResponse(error)
+  }
+}
+
+export const verifyBloodPaymentFns = async (values: RazorpaySuccessResponse): Promise<ApiResponse> => {
+  try {
+    const response = await api.post(`${endpoints.patient.bloodRequests}/verify`, values)
+    return response.data
+  } catch (error) {
+    console.log("Error in verifyBloodPaymentFns - ", error)
+    return getErrorResponse(error)
+  }
+}
+
+export const reportBloodPaymentFailedFns = async (orderId: string): Promise<ApiResponse> => {
+  try {
+    const response = await api.post(`${endpoints.patient.bloodRequests}/failed`, { razorpay_order_id: orderId })
+    return response.data
+  } catch (error) {
+    console.log("Error in reportBloodPaymentFailedFns - ", error)
+    return getErrorResponse(error)
+  }
+}
+
+// all pending providers
+export const cancelBloodRequestFns = async (id: string): Promise<ApiResponse> => {
+  try {
+    const response = await api.patch(`${endpoints.patient.bloodRequests}/${id}/cancel`)
+    return response.data
+  } catch (error) {
+    console.log("Error in cancelBloodRequestFns - ", error)
+    return getErrorResponse(error)
+  }
+}
+
+// one provider
+export const cancelBloodTargetFns = async (payload: PatientBloodTargetCancel): Promise<ApiResponse> => {
+  try {
+    const response = await api.patch(
+      `${endpoints.patient.bloodRequests}/${payload.requestId}/targets/${payload.targetId}/cancel`,
+    )
+    return response.data
+  } catch (error) {
+    console.log("Error in cancelBloodTargetFns - ", error)
+    return getErrorResponse(error)
+  }
+}
+
+export const markBloodReceivedFns = async (id: string): Promise<ApiResponse> => {
+  try {
+    const response = await api.patch(`${endpoints.patient.bloodRequests}/${id}/received`)
+    return response.data
+  } catch (error) {
+    console.log("Error in markBloodReceivedFns - ", error)
     return getErrorResponse(error)
   }
 }

@@ -28,7 +28,7 @@ const BloodBankTopbar = ({ bank, unread }: BloodBankTopbarProps) => {
         </Link>
 
         <div className="flex items-center gap-3">
-          <BloodBankAvatar name={bank.name} />
+          <BloodBankAvatar name={bank.name} photoUrl={bank.photoUrl} /> {/* CHANGED */}
           <p className="hidden text-sm font-semibold text-blood-navy sm:block">{bank.name}</p>
         </div>
       </div>

@@ -1,97 +1,172 @@
-import { useState } from "react"
+import { useEffect } from "react" // CHANGED: useState removed
 import { UserCheck, Users, UserX } from "lucide-react"
+import { toast } from "sonner" // CHANGED: toast instead of AdminMessage
 import AdminFilterBar from "../../components/admin/AdminFilterBar"
-import AdminMessage from "../../components/admin/AdminMessage"
 import AdminPageHeader from "../../components/admin/AdminPageHeader"
 import AdminStatusBadge from "../../components/admin/AdminStatusBadge"
 import AdminSummaryCard from "../../components/admin/AdminSummaryCard"
 import AdminTable from "../../components/admin/AdminTable"
+import { adminCardClass, adminFieldClass } from "../../constants/adminConstants/adminDashboard.constants"
 import {
-  ADMIN_ALL,
   adminCellClass,
   adminDangerButtonClass,
+  adminOutlineButtonClass,
+  adminPageLimits,
   adminRowClass,
   adminSuccessButtonClass,
   adminUserRoleLabels,
   adminUserStatusStyles,
-  adminUsers,
-} from "../../constants/adminConstants/adminManagement.constants"
+} from "../../constants/adminConstants/adminManagement.constants" // CHANGED: no mock adminUsers
 import { formatAdminDate } from "../../services/helper/adminHelper/adminDashboard.helper"
-import { labelOptions, matchesOption, matchesSearch, styleOptions } from "../../services/helper/adminHelper/adminManagement.helper"
-import type { AdminUser, AdminUserStatus } from "../../types/type/adminType/AdminManagement.type"
+import { labelOptions, styleOptions } from "../../services/helper/adminHelper/adminManagement.helper"
+import { useAppDispatch, useAppSelector } from "../../hooks/useRedux"
+import {
+  getAdminUsersThunk,
+  setLimit,
+  setNext,
+  setPrev,
+  setRole,
+  setSearch,
+  setStatus,
+  toggleUserBlockThunk,
+} from "../../store/slice/adminUser.slice"
+import type { AdminUser } from "../../types/type/adminType/AdminManagement.type"
 
+// CHANGED: whole page now uses the API + Redux (mock adminUsers and useState removed)
+// Same flow as DoctorManagement
 const UserManagement = () => {
-  // Local copy (UI only, nothing is saved)
-  const [users, setUsers] = useState<AdminUser[]>(adminUsers)
-  const [search, setSearch] = useState("")
-  const [role, setRole] = useState(ADMIN_ALL)
-  const [status, setStatus] = useState(ADMIN_ALL)
-  const [message, setMessage] = useState("")
+  const dispatch = useAppDispatch()
+  const { isLoading, isError, adminUsers, stats, filters, pagination } = useAppSelector((state) => state.adminUser)
 
-  const shownUsers = users.filter(
-    (user) =>
-      matchesSearch(search, [user.name, user.email, user.phone, user.id]) &&
-      matchesOption(role, user.role) &&
-      matchesOption(status, user.status),
-  )
+  // load again when page, limit or a filter changes
+  useEffect(() => {
+    dispatch(
+      getAdminUsersThunk({
+        page: pagination.page,
+        limit: pagination.limit,
+        search: filters.search,
+        role: filters.role,
+        status: filters.status,
+      }),
+    )
+  }, [dispatch, pagination.page, pagination.limit, filters.search, filters.role, filters.status])
 
-  const countStatus = (value: AdminUserStatus) => users.filter((user) => user.status === value).length
+  // CHANGED: saves on the backend
+  const toggleBlock = async (user: AdminUser) => {
+    if (user.status === "active" && !window.confirm(`Block ${user.name}? They will not be able to log in.`)) return
 
-  const toggleBlock = (user: AdminUser) => {
-    const next: AdminUserStatus = user.status === "active" ? "blocked" : "active"
-    if (next === "blocked" && !window.confirm(`Block ${user.name}? They will not be able to log in.`)) return
+    const response = await dispatch(toggleUserBlockThunk(user.id))
 
-    setUsers((prev) => prev.map((item) => (item.id === user.id ? { ...item, status: next } : item)))
-    setMessage(`${user.name} is now ${adminUserStatusStyles[next].label.toLowerCase()}.`)
+    if (toggleUserBlockThunk.fulfilled.match(response)) {
+      toast.success(response.payload.message)
+    } else {
+      toast.error(response.payload?.message ?? "Could not change the user status.")
+    }
   }
 
   return (
     <div className="flex flex-col gap-6">
       <AdminPageHeader title="User management" subtitle="Every registered account and its role." />
-      <AdminMessage message={message} />
 
+      {/* CHANGED: counts from the API */}
       <div className="grid gap-4 sm:grid-cols-3">
-        <AdminSummaryCard label="Total users" value={users.length} hint="All roles" icon={Users} />
-        <AdminSummaryCard label="Active" value={countStatus("active")} hint="Can log in" icon={UserCheck} />
-        <AdminSummaryCard label="Blocked" value={countStatus("blocked")} hint="Login stopped" icon={UserX} />
+        <AdminSummaryCard label="Total users" value={stats.total} hint="All roles" icon={Users} />
+        <AdminSummaryCard label="Active" value={stats.active} hint="Can log in" icon={UserCheck} />
+        <AdminSummaryCard label="Blocked" value={stats.blocked} hint="Login stopped" icon={UserX} />
       </div>
 
+      {/* CHANGED: filters live in Redux */}
       <AdminFilterBar
-        search={search}
-        onSearch={setSearch}
-        placeholder="Search name, email, phone or ID"
+        search={filters.search}
+        onSearch={(value) => dispatch(setSearch(value))}
+        placeholder="Search name, email or phone"
         filters={[
-          { label: "All roles", value: role, options: labelOptions(adminUserRoleLabels), onChange: setRole },
-          { label: "All statuses", value: status, options: styleOptions(adminUserStatusStyles), onChange: setStatus },
+          {
+            label: "All roles",
+            value: filters.role,
+            options: labelOptions(adminUserRoleLabels),
+            onChange: (value) => dispatch(setRole(value)),
+          },
+          {
+            label: "All statuses",
+            value: filters.status,
+            options: styleOptions(adminUserStatusStyles),
+            onChange: (value) => dispatch(setStatus(value)),
+          },
         ]}
       />
 
-      <AdminTable headers={["User", "Role", "Phone", "City", "Joined", "Status", "Action"]} isEmpty={shownUsers.length === 0}>
-        {shownUsers.map((user) => (
-          <tr key={user.id} className={adminRowClass}>
-            <td className={adminCellClass}>
-              <p className="font-semibold text-admin-navy">{user.name}</p>
-              <p className="text-xs text-admin-muted">{user.email}</p>
-            </td>
-            <td className={`${adminCellClass} text-admin-navy`}>{adminUserRoleLabels[user.role]}</td>
-            <td className={`${adminCellClass} text-admin-navy`}>{user.phone}</td>
-            <td className={`${adminCellClass} text-admin-navy`}>{user.city}</td>
-            <td className={`${adminCellClass} text-admin-navy`}>{formatAdminDate(user.joinedOn)}</td>
-            <td className={adminCellClass}>
-              <AdminStatusBadge style={adminUserStatusStyles[user.status]} />
-            </td>
-            <td className={adminCellClass}>
-              <button
-                type="button"
-                onClick={() => toggleBlock(user)}
-                className={user.status === "active" ? adminDangerButtonClass : adminSuccessButtonClass}
-              >
-                {user.status === "active" ? "Block" : "Unblock"}
-              </button>
-            </td>
-          </tr>
-        ))}
-      </AdminTable>
+      {isLoading ? (
+        <p className={`${adminCardClass} text-center text-sm text-admin-muted`}>Loading users...</p>
+      ) : isError ? (
+        <p className={`${adminCardClass} text-center text-sm font-semibold text-red-600`}>{isError}</p>
+      ) : (
+        <AdminTable headers={["User", "Role", "Phone", "City", "Joined", "Status", "Action"]} isEmpty={adminUsers.length === 0}>
+          {adminUsers.map((user) => (
+            <tr key={user.id} className={adminRowClass}>
+              <td className={adminCellClass}>
+                <p className="font-semibold text-admin-text">{user.name}</p>
+                <p className="text-xs text-admin-muted">{user.email}</p>
+              </td>
+              <td className={`${adminCellClass} text-admin-text`}>{adminUserRoleLabels[user.role]}</td>
+              <td className={`${adminCellClass} text-admin-text`}>{user.phone}</td>
+              <td className={`${adminCellClass} text-admin-text`}>{user.city}</td>
+              <td className={`${adminCellClass} text-admin-text`}>{formatAdminDate(user.joinedOn)}</td>
+              <td className={adminCellClass}>
+                <AdminStatusBadge style={adminUserStatusStyles[user.status]} />
+              </td>
+              <td className={adminCellClass}>
+                <button
+                  type="button"
+                  onClick={() => toggleBlock(user)}
+                  className={user.status === "active" ? adminDangerButtonClass : adminSuccessButtonClass}
+                >
+                  {user.status === "active" ? "Block" : "Unblock"}
+                </button>
+              </td>
+            </tr>
+          ))}
+        </AdminTable>
+      )}
+
+      {/* CHANGED: pagination (same as DoctorManagement) */}
+      <div className={`${adminCardClass} flex flex-wrap items-center justify-between gap-3`}>
+        <select
+          value={pagination.limit}
+          onChange={(e) => dispatch(setLimit(Number(e.target.value)))}
+          aria-label="Rows per page"
+          className={adminFieldClass}
+        >
+          {adminPageLimits.map((limit) => (
+            <option key={limit} value={limit}>
+              {limit} per page
+            </option>
+          ))}
+        </select>
+
+        <p className="text-sm text-admin-muted">
+          Page {pagination.page} of {pagination.totalPages || 1} · {pagination.totalItems} users
+        </p>
+
+        <div className="flex gap-2">
+          <button
+            type="button"
+            disabled={pagination.page === 1}
+            onClick={() => dispatch(setPrev())}
+            className={`${adminOutlineButtonClass} disabled:opacity-40`}
+          >
+            Prev
+          </button>
+          <button
+            type="button"
+            disabled={pagination.page >= pagination.totalPages}
+            onClick={() => dispatch(setNext())}
+            className={`${adminOutlineButtonClass} disabled:opacity-40`}
+          >
+            Next
+          </button>
+        </div>
+      </div>
     </div>
   )
 }

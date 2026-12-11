@@ -6,9 +6,8 @@ import {
   bloodComponentLabels,
   bloodGroups,
   emptyBloodRequestForm,
-  partnerBloodBanks,
   urgencyStyles,
-} from "../../constants/hospitalConstants/hospitalBlood.constants"
+} from "../../constants/hospitalConstants/hospitalBlood.constants" // CHANGED: partnerBloodBanks removed
 import { validateBloodRequest } from "../../services/helper/hospitalHelper/hospitalBlood.helper"
 import type { BloodRequestFormProps } from "../../types/interface/hospitalInterface/HospitalBlood.interface"
 import type {
@@ -24,7 +23,7 @@ const inputClass = `${hospitalFieldClass} w-full`
 const componentOptions = Object.keys(bloodComponentLabels) as BloodComponent[]
 const urgencyOptions = Object.keys(urgencyStyles) as RequestUrgency[]
 
-const BloodRequestForm = ({ onSave, onCancel }: BloodRequestFormProps) => {
+const BloodRequestForm = ({ bloodBanks, onSave, onCancel }: BloodRequestFormProps) => { // CHANGED: + bloodBanks
   const [form, setForm] = useState<BloodRequestFormValues>(emptyBloodRequestForm)
   const [errors, setErrors] = useState<BloodRequestFormErrors>({})
 
@@ -94,14 +93,16 @@ const BloodRequestForm = ({ onSave, onCancel }: BloodRequestFormProps) => {
         </select>
       </HospitalFormField>
       <HospitalFormField label="Blood bank" required>
+        {/* CHANGED: real approved blood banks, value = bank id */}
         <select name="bloodBank" value={form.bloodBank} onChange={handleChange} className={inputClass}>
           <option value="">Select</option>
-          {partnerBloodBanks.map((bank) => (
-            <option key={bank} value={bank}>
-              {bank}
+          {bloodBanks.map((bank) => (
+            <option key={bank.id} value={bank.id}>
+              {bank.name}, {bank.city}
             </option>
           ))}
         </select>
+        {bloodBanks.length === 0 && <span className="mt-1 block text-xs text-hospital-muted">No verified blood banks yet.</span>}
         {error("bloodBank")}
       </HospitalFormField>
       <HospitalFormField label="Needed by" required>

@@ -8,7 +8,7 @@ import {
   resetPasswordFns,
   resendOtpFns,
   verifyEmailFns,
-  adminLoginFns,
+  // CHANGED: removed adminLoginFns
 } from "../../services/api/api-function/auth.function"
 import type { AuthState, LoginResponse } from "../../types/interface/auth.interface"
 import type { SignupPayload } from "../../types/interface/signup.interface"
@@ -76,22 +76,7 @@ export const loginUseThunk = createAsyncThunk<
   }
 })
 
-// CHANGED: admin login (separate page, no dialog; the backend does the 3-attempt lock)
-export const adminLoginUseThunk = createAsyncThunk<
-  LoginResponse,
-  LoginPayload,
-  { rejectValue: { message: string; attemptsLeft?: number } }
->("auth/adminLogin", async (payload, { rejectWithValue }) => {
-  // not using try catch here, errors are already handled in auth.function.ts
-  const response = await adminLoginFns(payload)
-  console.log("Response in adminLoginThunk in auth slice - ", response)
-
-  if (response.success) {
-    return response
-  } else {
-    return rejectWithValue(response)
-  }
-})
+// CHANGED: removed adminLoginUseThunk, admin logs in with loginUseThunk
 
 export const logoutUseThunk = createAsyncThunk(
   "auth/logout",
@@ -289,26 +274,7 @@ const authSlice = createSlice({
         saveLoginLock(state.loginAttempts, state.loginLockUntil)
       })
 
-       // admin login
-      .addCase(adminLoginUseThunk.pending, (state) => {
-        state.isLoading = true
-        state.isError = null
-      })
-      .addCase(adminLoginUseThunk.fulfilled, (state, action) => {
-        state.isLoading = false
-        state.isError = null
-        state.isAuthenticate = true
-        state.user = action.payload?.user ?? null
-        state.role = action.payload?.user?.role ?? null
-      })
-      .addCase(adminLoginUseThunk.rejected, (state, action) => {
-        state.isLoading = false
-        // backend sends attemptsLeft on a wrong password
-        const payload = action.payload
-        state.isError = payload?.attemptsLeft
-          ? `${payload.message} ${payload.attemptsLeft} attempt(s) left.`
-          : payload?.message ?? "Admin login failed"
-      })
+      // CHANGED: removed the adminLoginUseThunk cases (loginUseThunk sets the role)
 
       // forgot password
       .addCase(forgotPasswordUseThuk.pending, (state) => {

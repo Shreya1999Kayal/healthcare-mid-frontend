@@ -12,6 +12,8 @@ export type BloodBankDocumentKey = "licence" | "registrationCertificate" | "addr
 export type BloodBankFile = {
   fileName: string // empty when not uploaded
   uploadedOn: string
+  url?: string // CHANGED: Cloudinary link from the backend
+  file?: File // CHANGED: picked PDF, sent with the form
 }
 
 export type BloodBankDocuments = Record<BloodBankDocumentKey, BloodBankFile>
@@ -70,5 +72,28 @@ export type BloodBankAccount = {
   city: string
   role: BloodBankRole
   organiserId?: string   // camp role
+  photoUrl?: string // CHANGED: profile photo for the sidebar / topbar avatar
   verification: BloodBankVerification
+}
+
+// CHANGED: what the backend sends
+export type ApiBloodBankFile = {
+  fileName?: string
+  url?: string
+  uploadedOn?: string | null
+}
+
+export type ApiBloodBankVerification = {
+  status: VerificationStatus
+  submittedOn?: string | null
+  reviewedOn?: string | null
+  adminRemarks?: string
+  details?: Omit<BloodBankVerificationValues, "establishedYear"> & { establishedYear: number }
+  documents?: Partial<Record<BloodBankDocumentKey, ApiBloodBankFile>>
+}
+
+// CHANGED: what the submit thunk needs
+export type BloodBankVerificationSubmitRequest = {
+  details: BloodBankVerificationValues
+  documents: BloodBankDocuments
 }

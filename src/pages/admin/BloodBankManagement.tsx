@@ -90,7 +90,7 @@ const BloodBankManagement = () => {
             className={`rounded-full px-4 py-2 text-sm font-semibold ${
               tab === option.value
                 ? "bg-admin-primary text-white"
-                : "border border-admin-border bg-white text-admin-navy hover:bg-admin-bg"
+                : "border border-admin-border bg-admin-card text-admin-text hover:bg-admin-bg"
             }`}
           >
             {option.label}
@@ -121,7 +121,7 @@ const BloodBankManagement = () => {
                 <article key={bank.id} className={adminCardClass}>
                   <div className="flex items-start justify-between gap-3">
                     <div>
-                      <h3 className="font-bold text-admin-navy">{bank.name}</h3>
+                      <h3 className="font-bold text-admin-text">{bank.name}</h3>
                       <p className="text-xs text-admin-muted">
                         {bank.city} · Linked to {bank.linkedHospital}
                       </p>
@@ -130,7 +130,7 @@ const BloodBankManagement = () => {
                   </div>
 
                   <p className="mt-3 text-sm text-admin-muted">
-                    Total stock: <span className="font-bold text-admin-navy">{getTotalUnits(bank.stock)} units</span>
+                    Total stock: <span className="font-bold text-admin-text">{getTotalUnits(bank.stock)} units</span>
                   </p>
 
                   <div className="mt-3 grid grid-cols-4 gap-2">
@@ -138,7 +138,7 @@ const BloodBankManagement = () => {
                       <div
                         key={group}
                         className={`rounded-lg px-2 py-2 text-center ${
-                          lowGroups.includes(group) ? "bg-red-50 text-red-700" : "bg-admin-bg text-admin-navy"
+                          lowGroups.includes(group) ? "bg-red-50 text-red-700" : "bg-admin-bg text-admin-text"
                         }`}
                       >
                         <p className="text-xs font-semibold">{group}</p>
@@ -170,14 +170,14 @@ const BloodBankManagement = () => {
           {shownCamps.map((camp) => (
             <tr key={camp.id} className={adminRowClass}>
               <td className={adminCellClass}>
-                <p className="font-semibold text-admin-navy">{camp.title}</p>
+                <p className="font-semibold text-admin-text">{camp.title}</p>
                 <p className="text-xs text-admin-muted">{camp.city}</p>
               </td>
-              <td className={`${adminCellClass} text-admin-navy`}>{camp.organiser}</td>
-              <td className={`${adminCellClass} text-admin-navy`}>{camp.bloodBank}</td>
-              <td className={`${adminCellClass} text-admin-navy`}>{formatAdminDate(camp.date)}</td>
-              <td className={`${adminCellClass} text-admin-navy`}>{camp.registered}</td>
-              <td className={`${adminCellClass} text-admin-navy`}>
+              <td className={`${adminCellClass} text-admin-text`}>{camp.organiser}</td>
+              <td className={`${adminCellClass} text-admin-text`}>{camp.bloodBank}</td>
+              <td className={`${adminCellClass} text-admin-text`}>{formatAdminDate(camp.date)}</td>
+              <td className={`${adminCellClass} text-admin-text`}>{camp.registered}</td>
+              <td className={`${adminCellClass} text-admin-text`}>
                 {camp.status === "completed" ? `${camp.collected} units` : "—"}
               </td>
               <td className={adminCellClass}>

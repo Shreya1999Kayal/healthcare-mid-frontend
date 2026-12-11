@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react"
+import { useEffect } from "react" // CHANGED: useState removed
 import { Link, Outlet, useLocation, useParams } from "react-router-dom"
 
 import PatientSidebar from "./PatientSidebar"
@@ -8,10 +8,8 @@ import {
   patientCardClass,
   patientNavLinks,
 } from "../../constants/patientConstants/patientDashboard.constants" // CHANGED: patientAccounts + patientNotifications removed
-import { patientBloodRequests } from "../../constants/patientConstants/patientCare.constants" // CHANGED: patientFavorites removed
 import { emptyPatientProfileForm } from "../../constants/patientConstants/patientProfile.constants" // CHANGED
 import { patientPath } from "../../services/helper/patientHelper/patientDashboard.helper"
-import { fromBloodRequestValues } from "../../services/helper/patientHelper/patientCare.helper" // CHANGED: fromBookingValues removed
 import { toPatientProfileForm } from "../../services/helper/patientHelper/patientProfile.helper" // CHANGED
 import { useAppDispatch, useAppSelector } from "../../hooks/useRedux" // CHANGED
 import { getPatientProfileThunk } from "../../store/slice/patient.slice" // CHANGED
@@ -19,10 +17,6 @@ import { getUnreadCountThunk } from "../../store/slice/patientNotification.slice
 import { getSavedFavoriteIdsThunk } from "../../store/slice/patientFavorite.slice" // CHANGED: heart buttons
 import type { PatientOutletContext } from "../../types/interface/patientInterface/PatientDashboard.interface"
 import type { PatientAccount } from "../../types/type/patientType/PatientDashboard.type" // CHANGED: PatientNotification removed
-import type {
-  PatientBloodRequest,
-  PatientBloodRequestValues,
-} from "../../types/type/patientType/PatientCare.type" // CHANGED: PatientAppointment, PatientBookingValues removed
 
 // No admin approval for patients: every section opens right away
 const PatientLayout = () => {
@@ -36,8 +30,7 @@ const PatientLayout = () => {
   const { unreadCount } = useAppSelector((state) => state.patientNotification) // CHANGED: bell badge from Redux
 
   // CHANGED: profiles useState removed (profile is in Redux now)
-  // These are still UI only, they move to Redux in the next steps
-  const [bloodRequests, setBloodRequests] = useState<PatientBloodRequest[]>(patientBloodRequests)
+  // CHANGED: blood requests useState removed (Redux now)
   // CHANGED: notifications useState removed (Redux now)
 
   // every page opens from the top
@@ -79,15 +72,9 @@ const PatientLayout = () => {
     profile: profile ? toPatientProfileForm(profile) : { ...emptyPatientProfileForm, name: user.name, email: user.email },
   }
 
+  // CHANGED: only the patient now (blood requests moved to Redux)
   const outletContext: PatientOutletContext = {
     patient,
-    bloodRequests,
-    // CHANGED: notifications, onMarkRead, onMarkAllRead removed
-    // CHANGED: onSaveProfile removed (Profile page saves through Redux)
-    // CHANGED: appointments + book/reschedule/cancel moved to patientAppointment slice
-    onRequestBlood: (values: PatientBloodRequestValues) => setBloodRequests((prev) => [fromBloodRequestValues(values), ...prev]),
-    onCancelBloodRequest: (requestId: string) =>
-      setBloodRequests((prev) => prev.map((item) => (item.id === requestId ? { ...item, status: "cancelled" } : item))),
   }
 
   return (

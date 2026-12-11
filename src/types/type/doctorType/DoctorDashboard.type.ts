@@ -72,3 +72,31 @@ export type StatusStyle = {
   className: string
 }
 
+// CHANGED: one row of today's list from the API
+export type DashboardAppointment = {
+  id: string
+  patient: string
+  time: string
+  reason: string
+  chamberId: string
+  chamberName: string
+  status: AppointmentStatus
+}
+
+// CHANGED
+export type DoctorDashboardStats = {
+  today: number
+  waiting: number
+  totalPatients: number
+  rating: number
+  reviewsCount: number
+}
+
+// CHANGED: what GET /doctor/dashboard sends in data
+export type DoctorDashboardData = {
+  stats: DoctorDashboardStats
+  todayAppointments: DashboardAppointment[]
+  nextAppointment: DashboardAppointment | null
+  patientsByChamber: DashboardChamber[]
+  weekly: WeeklyPoint[]
+}

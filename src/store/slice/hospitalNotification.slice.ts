@@ -8,7 +8,9 @@ import {
 import {
   getHospitalNotificationsFromResponse,
   getHospitalUnreadCountFromResponse,
+  toHospitalNotificationType, // CHANGED
 } from "../../services/helper/hospitalHelper/hospitalNotification.helper"
+import type { HospitalNotification } from "../../types/type/hospitalType/HospitalDashboard.type" // CHANGED
 import type { ApiResponse } from "../../types/interface/auth.interface"
 import type { HospitalNotificationState } from "../../types/interface/hospitalInterface/HospitalNotification.interface"
 import type { HospitalNotificationFilter } from "../../types/type/hospitalType/HospitalNotification.type"
@@ -79,6 +81,13 @@ const hospitalNotificationSlice = createSlice({
     setHospitalNotificationFilter: (state, action: PayloadAction<HospitalNotificationFilter>) => {
       state.filter = action.payload
     },
+    // CHANGED: Socket.IO "notification" event -> new item on top + bell +1
+    // (same shape as the API, so no mapping except the type)
+    addLiveHospitalNotification: (state, action: PayloadAction<HospitalNotification>) => {
+      const item = { ...action.payload, type: toHospitalNotificationType(action.payload.type) }
+      state.notifications = [item, ...state.notifications]
+      state.unreadCount = state.unreadCount + 1
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -120,6 +129,6 @@ const hospitalNotificationSlice = createSlice({
   },
 })
 
-export const { setHospitalNotificationFilter } = hospitalNotificationSlice.actions
+export const { setHospitalNotificationFilter, addLiveHospitalNotification } = hospitalNotificationSlice.actions // CHANGED
 
 export default hospitalNotificationSlice.reducer

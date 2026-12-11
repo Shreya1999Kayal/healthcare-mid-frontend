@@ -20,15 +20,15 @@ const AdminRejectModal = ({ title, onReject, onClose }: AdminRejectModalProps) =
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true">
-      <div className="w-full max-w-md rounded-2xl bg-white p-6 shadow-xl">
+      <div className="w-full max-w-md rounded-2xl bg-admin-card p-6 shadow-xl">
         <div className="flex items-start justify-between gap-4">
-          <h2 className="text-lg font-bold text-admin-navy">{title}</h2>
+          <h2 className="text-lg font-bold text-admin-text">{title}</h2>
           <button type="button" onClick={onClose} aria-label="Close" className="rounded-full p-1 text-admin-muted hover:bg-admin-bg">
             <X size={20} />
           </button>
         </div>
 
-        <label htmlFor="reject-reason" className="mt-4 block text-sm font-semibold text-admin-navy">
+        <label htmlFor="reject-reason" className="mt-4 block text-sm font-semibold text-admin-text">
           Reason <span className="text-red-600">*</span>
         </label>
         <textarea
@@ -48,7 +48,7 @@ const AdminRejectModal = ({ title, onReject, onClose }: AdminRejectModalProps) =
           <button
             type="button"
             onClick={onClose}
-            className="rounded-md border border-admin-border px-4 py-2 text-sm font-semibold text-admin-navy hover:bg-admin-bg"
+            className="rounded-md border border-admin-border px-4 py-2 text-sm font-semibold text-admin-text hover:bg-admin-bg"
           >
             Cancel
           </button>

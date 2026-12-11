@@ -5,11 +5,16 @@ import { toast } from "sonner" // CHANGED
 import AdminSidebar from "./AdminSidebar"
 import AdminTopbar from "./AdminTopbar"
 import AdminNavItem from "../../components/admin/AdminNavItem"
-import { adminNavLinks } from "../../constants/adminConstants/adminDashboard.constants" // CHANGED: no adminAccount / ADMIN_TODAY
+import {
+  adminDashboardLink, // CHANGED
+  adminNavLinks,
+  adminVerificationLinks,
+} from "../../constants/adminConstants/adminDashboard.constants"
 import { adminPath } from "../../services/helper/adminHelper/adminDashboard.helper"
 import { countPendingForLink } from "../../services/helper/adminHelper/adminVerification.helper"
 import { useAppDispatch, useAppSelector } from "../../hooks/useRedux" // CHANGED
 import { getApplicationsThunk, reviewApplicationThunk } from "../../store/slice/admin.slice" // CHANGED
+import { getAdminProfileThunk } from "../../store/slice/adminProfile.slice" // CHANGED
 import type { AdminOutletContext } from "../../types/interface/adminInterface/AdminDashboard.interface"
 import type { AdminAccount } from "../../types/type/adminType/AdminDashboard.type"
 import type { AdminReviewDecision } from "../../types/type/adminType/AdminVerification.type"
@@ -19,6 +24,7 @@ const AdminLayout = () => {
   const dispatch = useAppDispatch() // CHANGED
   const { user } = useAppSelector((state) => state.auth) // CHANGED: the logged in admin
   const { applications, isError } = useAppSelector((state) => state.admin) // CHANGED: from the API, not mock data
+  const { profile } = useAppSelector((state) => state.adminProfile) // CHANGED: name + photo from the profile API
 
   // every page opens from the top
   useEffect(() => {
@@ -30,11 +36,17 @@ const AdminLayout = () => {
     dispatch(getApplicationsThunk())
   }, [dispatch])
 
-  // CHANGED: admin details from login instead of the placeholder account
+  // CHANGED: load the admin profile once (header + sidebar use it)
+  useEffect(() => {
+    dispatch(getAdminProfileThunk())
+  }, [dispatch])
+
+  // CHANGED: profile first, login details until it loads
   const admin: AdminAccount = {
     id: user?.id ?? "",
-    name: user?.name ?? "Admin",
-    email: user?.email ?? "",
+    name: profile?.name ?? user?.name ?? "Admin",
+    email: profile?.email ?? user?.email ?? "",
+    photo: profile?.photo ?? "",
   }
 
   // CHANGED: saves on the backend; true = saved
@@ -58,15 +70,15 @@ const AdminLayout = () => {
   }
 
   return (
-    <div className="flex min-h-screen bg-admin-bg">
+    <div className="flex min-h-screen bg-admin-bg text-admin-text"> {/* CHANGED: row 2 turned this into bg-admin-bg-soft, so put the page colour back; + light text by default */}
       <AdminSidebar admin={admin} applications={applications} />
 
       <div className="flex min-w-0 flex-1 flex-col">
         <AdminTopbar admin={admin} pendingCount={pendingCount} />
 
         {/* Menu for small screens (the sidebar shows on large screens) */}
-        <nav className="flex gap-2 overflow-x-auto bg-admin-primary p-2 lg:hidden">
-          {adminNavLinks.map(({ label, section, icon, roles }) => (
+        <nav className="flex gap-2 overflow-x-auto bg-admin-navy p-2 lg:hidden"> {/* CHANGED: was bg-admin-primary; same colour as the sidebar */}
+          {[adminDashboardLink, ...adminVerificationLinks, ...adminNavLinks].map(({ label, section, icon, roles }) => ( // CHANGED: Dashboard first
             <AdminNavItem
               key={section}
               label={label}

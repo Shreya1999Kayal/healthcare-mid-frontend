@@ -5,6 +5,7 @@ import type {
   BloodGroup,
   BloodRequestFilter,
   BloodRequestFormErrors,
+  BloodRequestBody, // CHANGED
   BloodRequestFormValues,
   BloodRequestStatus,
   HospitalBloodRequest,
@@ -21,7 +22,8 @@ export const getStockLevel = (units: number): StockLevel => {
 export const isActiveRequest = (status: BloodRequestStatus) => activeRequestStatuses.includes(status)
 
 // Can be cancelled until the blood bank sends it
-export const canCancelRequest = (status: BloodRequestStatus) => status === "pending" || status === "accepted"
+// CHANGED: "pending" -> "requested"
+export const canCancelRequest = (status: BloodRequestStatus) => status === "requested" || status === "accepted"
 
 export const validateBloodRequest = (form: BloodRequestFormValues): BloodRequestFormErrors => {
   const errors: BloodRequestFormErrors = {}
@@ -40,18 +42,16 @@ export const validateBloodRequest = (form: BloodRequestFormValues): BloodRequest
   return errors
 }
 
-export const fromBloodRequestForm = (form: BloodRequestFormValues): HospitalBloodRequest => ({
-  id: `br${Date.now()}`,
+// CHANGED: replaces fromBloodRequestForm - form text -> API body (backend makes id, status, dates)
+export const toBloodRequestBody = (form: BloodRequestFormValues): BloodRequestBody => ({
+  bloodBankId: form.bloodBank,
   patient: form.patient.trim(),
   group: form.group as BloodGroup,
   component: form.component as BloodComponent,
   units: Number(form.units),
   urgency: form.urgency as RequestUrgency,
-  bloodBank: form.bloodBank,
   requiredBy: form.requiredBy,
-  requestedOn: HOSPITAL_TODAY,
   note: form.note.trim(),
-  status: "pending",
 })
 
 // Active / closed tab + search (patient or blood bank) + blood group

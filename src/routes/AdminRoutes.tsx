@@ -1,10 +1,7 @@
 import { Navigate, type RouteObject } from "react-router-dom"
 import AdminLayout from "../layouts/adminLayouts/AdminLayout"
 import { ADMIN_BASE_PATH } from "../constants/adminConstants/adminDashboard.constants"
-import DoctorVerification from "../pages/admin/DoctorVerification"
-import HospitalVerification from "../pages/admin/HospitalVerification"
-import BloodBankVerification from "../pages/admin/BloodBankVerification"
-import DonorVerification from "../pages/admin/DonorVerification"
+import AdminVerification from "../pages/admin/AdminVerification" // CHANGED: one page replaces the 4 verification pages
 import UserManagement from "../pages/admin/UserManagement"
 import DoctorManagement from "../pages/admin/DoctorManagement"
 import HospitalManagement from "../pages/admin/HospitalManagement"
@@ -17,18 +14,24 @@ import BloodRequestManagement from "../pages/admin/BloodRequestManagement"
 import EmergencyManagement from "../pages/admin/EmergencyManagement"
 import BedAmbulanceMonitoring from "../pages/admin/BedAmbulanceMonitoring"
 import FeedbackReviewManagement from "../pages/admin/FeedbackReviewManagement"
+import AdminProfile from "../pages/admin/AdminProfile" // CHANGED: admin Profile page
+import AdminDashboard from "../pages/admin/AdminDashboard" // CHANGED: admin Dashboard
 
 // Only one admin, so no :id: /adminDashboard/<section>
-// /adminDashboard opens Doctor verification until AdminDashboard is built
+// CHANGED: /adminDashboard opens the Dashboard
 export const adminRoutes: RouteObject = {
   path: ADMIN_BASE_PATH,
   element: <AdminLayout />,
   children: [
-    { index: true, element: <Navigate to="doctorVerification" replace /> },
-    { path: "doctorVerification", element: <DoctorVerification /> },
-    { path: "hospitalVerification", element: <HospitalVerification /> },
-    { path: "bloodBankVerification", element: <BloodBankVerification /> },
-    { path: "donorVerification", element: <DonorVerification /> },
+    { index: true, element: <Navigate to="dashboard" replace /> }, // CHANGED: was verification/doctor
+    { path: "dashboard", element: <AdminDashboard /> }, // CHANGED: /adminDashboard/dashboard
+    { path: "verification", element: <Navigate to="doctor" replace /> }, // CHANGED: group header without role
+    { path: "verification/:role", element: <AdminVerification /> }, // CHANGED: one page, role from URL
+    // CHANGED: old URLs still work
+    { path: "doctorVerification", element: <Navigate to="../verification/doctor" replace /> },
+    { path: "hospitalVerification", element: <Navigate to="../verification/hospital" replace /> },
+    { path: "bloodBankVerification", element: <Navigate to="../verification/bloodBank" replace /> },
+    { path: "donorVerification", element: <Navigate to="../verification/donor" replace /> },
     { path: "users", element: <UserManagement /> },
     { path: "doctors", element: <DoctorManagement /> },
     { path: "doctors/:userId", element: <Navigate to="overview" replace /> }, // CHANGED: no tab -> Overview
@@ -43,5 +46,6 @@ export const adminRoutes: RouteObject = {
     { path: "emergency", element: <EmergencyManagement /> },
     { path: "bedsAmbulances", element: <BedAmbulanceMonitoring /> },
     { path: "feedback", element: <FeedbackReviewManagement /> },
+    { path: "profile", element: <AdminProfile /> }, // CHANGED: /adminDashboard/profile
   ],
 }

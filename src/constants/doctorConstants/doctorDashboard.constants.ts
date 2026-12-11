@@ -15,7 +15,7 @@ import {
   Users,
 } from "lucide-react"
 
-import type { AppointmentStatus, DashboardChamber, DoctorAppointment, DoctorNavLink, DoctorSelf, StatusStyle, WeeklyPoint } from "../../types/type/doctorType/DoctorDashboard.type" // CHANGED: DoctorNotification removed (mock array deleted)
+import type { AppointmentStatus, DashboardChamber, DoctorAppointment, DoctorDashboardStats, DoctorNavLink, DoctorSelf, StatusStyle, WeeklyPoint } from "../../types/type/doctorType/DoctorDashboard.type" // CHANGED: DoctorNotification removed (mock array deleted)
 
 // Start of every doctor dashboard URL
 export const DOCTOR_BASE_PATH = "/doctorDashboard"
@@ -117,4 +117,13 @@ export const appointmentStatusStyles: Record<AppointmentStatus, StatusStyle> = {
   cancelled: { label: "Cancelled", className: "bg-red-50 text-red-600" },
   rejected: { label: "Rejected", className: "bg-rose-50 text-rose-700" },
   "no-show": { label: "No-show", className: "bg-slate-100 text-slate-600" },
+}
+
+// CHANGED: start values before the API answers
+export const emptyDoctorDashboardStats: DoctorDashboardStats = {
+  today: 0,
+  waiting: 0,
+  totalPatients: 0,
+  rating: 0,
+  reviewsCount: 0,
 }

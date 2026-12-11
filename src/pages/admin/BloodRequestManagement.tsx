@@ -80,7 +80,7 @@ const BloodRequestManagement = () => {
           return (
             <tr key={request.id} className={`${adminRowClass} ${request.emergency ? "bg-red-50/60" : ""}`}>
               <td className={adminCellClass}>
-                <p className="font-semibold text-admin-navy">{request.patient}</p>
+                <p className="font-semibold text-admin-text">{request.patient}</p>
                 {request.emergency && (
                   <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-bold text-white">
                     <Siren size={12} /> Emergency
@@ -91,9 +91,9 @@ const BloodRequestManagement = () => {
                 <p className="font-extrabold text-red-600">{request.bloodGroup}</p>
                 <p className="text-xs text-admin-muted">{request.units} units</p>
               </td>
-              <td className={`${adminCellClass} text-admin-navy`}>{request.hospital}</td>
-              <td className={`${adminCellClass} text-admin-navy`}>{request.bloodBank}</td>
-              <td className={`${adminCellClass} text-admin-navy`}>{formatAdminDate(request.requestedOn)}</td>
+              <td className={`${adminCellClass} text-admin-text`}>{request.hospital}</td>
+              <td className={`${adminCellClass} text-admin-text`}>{request.bloodBank}</td>
+              <td className={`${adminCellClass} text-admin-text`}>{formatAdminDate(request.requestedOn)}</td>
               <td className={adminCellClass}>
                 <AdminStatusBadge style={adminBloodRequestStatusStyles[request.status]} />
               </td>

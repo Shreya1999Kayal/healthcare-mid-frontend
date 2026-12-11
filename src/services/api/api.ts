@@ -51,7 +51,7 @@ api.interceptors.response.use(
       // register / login / otp failing must NOT force logout
       const url: string = originalRequest.url ?? ""
       const isAuthRequest =
-        (url.startsWith("/auth/") || url.startsWith("/admin/auth/")) && !url.startsWith(endpoints.auth.logout)
+        url.startsWith("/auth/") && !url.startsWith(endpoints.auth.logout) // CHANGED: removed the "/admin/auth/" check
       if (isAuthRequest) {
         return Promise.reject(error)
       }

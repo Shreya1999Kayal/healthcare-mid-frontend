@@ -1,4 +1,5 @@
-import type { HospitalReport, KpiChange, KpiFormat } from "../../../types/type/hospitalType/HospitalReport.type"
+import type { BreakdownItem, HospitalReport, KpiChange, KpiFormat } from "../../../types/type/hospitalType/HospitalReport.type" // CHANGED: + BreakdownItem
+import { outcomeColors } from "../../../constants/hospitalConstants/hospitalReport.constants" // CHANGED
 
 // 4850000 -> "₹48,50,000", 78 -> "78%", 1240 -> "1,240"
 export const formatKpiValue = (value: number, format: KpiFormat) => {
@@ -59,3 +60,7 @@ export const downloadCsv = (fileName: string, csv: string) => {
   link.click()
   URL.revokeObjectURL(url)
 }
+
+// CHANGED: API sends only label + value, the colour is added here
+export const addOutcomeColors = (items: BreakdownItem[]): BreakdownItem[] =>
+  items.map((item) => ({ ...item, colorClass: outcomeColors[item.label] ?? "bg-slate-400" }))

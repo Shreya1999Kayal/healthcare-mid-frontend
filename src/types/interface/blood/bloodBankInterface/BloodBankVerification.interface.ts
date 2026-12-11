@@ -1,3 +1,4 @@
+import type { BloodBankProfile } from "../../../type/blood/bloodBankType/BloodBankProfile.type" // CHANGED
 import type {
   BloodBankDocumentConfig,
   BloodBankDocumentKey,
@@ -27,4 +28,13 @@ export interface BloodBankFileFieldProps {
 export interface BloodBankVerificationSummaryProps {
   verification: BloodBankVerification
   onEdit?: () => void
+}
+
+// CHANGED: Redux state for the blood bank / camp
+export interface BloodBankState {
+  verification: BloodBankVerification | null
+  profile: BloodBankProfile | null // CHANGED: filled only from the API
+  profileEditing: boolean // CHANGED: view / edit mode (Redux, no useState)
+  isLoading: boolean
+  isError: string | null
 }

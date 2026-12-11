@@ -12,7 +12,6 @@ export type HospitalBranch = {
   manager: string
   beds: number
   emergency24x7: boolean
-  erAccepting?: boolean // CHANGED: ER status per branch (optional so other branch code doesn't break)
   lat?: number | null // CHANGED: ER map pin
   lng?: number | null // CHANGED
   isMain: boolean // main branch can't be deleted or turned off

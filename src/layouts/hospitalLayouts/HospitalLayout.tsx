@@ -11,9 +11,19 @@ import { getHospitalSection, hospitalPath } from "../../services/helper/hospital
 import { isHospitalSectionLocked } from "../../services/helper/hospitalHelper/hospitalVerification.helper"
 import { useAppDispatch, useAppSelector } from "../../hooks/useRedux" // CHANGED
 import { getHospitalVerificationThunk, submitHospitalVerificationThunk } from "../../store/slice/hospital.slice" // CHANGED
-import { getHospitalUnreadCountThunk } from "../../store/slice/hospitalNotification.slice" // CHANGED: bell count
+import {
+  addLiveHospitalNotification,
+  getHospitalNotificationsThunk,
+  getHospitalUnreadCountThunk,
+} from "../../store/slice/hospitalNotification.slice" // CHANGED: + live notification + list
+import { getHospitalAppointmentsThunk } from "../../store/slice/hospitalAppointment.slice" // CHANGED: refresh on "appointment"
+import { getHospitalEmergencyRequestsThunk } from "../../store/slice/hospitalEmergencyRequest.slice" // CHANGED: refresh on "emergency"
+import { getHospitalBloodRequestsThunk } from "../../store/slice/hospitalBloodRequest.slice" // CHANGED: refresh on "blood"
+import { getHospitalPatientBloodRequestsThunk } from "../../store/slice/hospitalPatientBloodRequest.slice" // CHANGED
+import { getHospitalReviewsThunk } from "../../store/slice/hospitalReview.slice" // CHANGED: refresh on "review"
+import { socket } from "../../socket" // CHANGED: same Socket.IO client as the blood bank
 import type { HospitalOutletContext } from "../../types/interface/hospitalInterface/HospitalDashboard.interface"
-// CHANGED: "import type { HospitalNotification }" line removed
+import type { HospitalNotification } from "../../types/type/hospitalType/HospitalDashboard.type" // CHANGED: socket data type
 import type { HospitalAccount, VerificationDocuments, VerificationFormValues } from "../../types/type/hospitalType/HospitalVerification.type" // CHANGED
 
 const HospitalLayout = () => {
@@ -26,8 +36,6 @@ const HospitalLayout = () => {
   const { verification, isError } = useAppSelector((state) => state.hospital) // CHANGED: from the API, not mock data
   const { unreadCount } = useAppSelector((state) => state.hospitalNotification) // CHANGED: bell badge from Redux
 
-  // CHANGED: notifications useState, unread, markRead, markAllRead removed (Redux now)
-
   // every page opens from the top
   useEffect(() => {
     window.scrollTo({ top: 0 })
@@ -38,10 +46,76 @@ const HospitalLayout = () => {
     dispatch(getHospitalVerificationThunk())
   }, [dispatch])
 
-  // CHANGED: fresh bell count on every page change (new notifications show without reload)
+  // CHANGED: removed the "unread count on every page change" effect - Socket.IO now pushes new ones live
+
+  // CHANGED: Effect 1 (docs "Disconnection") - connect when the layout opens, close when it closes
+  // StrictMode in dev runs: connect -> disconnect -> connect (normal)
   useEffect(() => {
-    dispatch(getHospitalUnreadCountThunk())
-  }, [dispatch, pathname])
+    socket.connect() // no-op if already connected
+
+    return () => {
+      socket.disconnect()
+    }
+  }, [])
+
+  // CHANGED: Effect 2 (docs) - named listeners, removed one by one in the cleanup
+  // Listener is in the layout (parent), not in HospitalNotifications page -> nothing missed on other pages
+  useEffect(() => {
+    // first load + reload after a temporary disconnection (catch up on anything missed)
+    function onConnect() {
+      dispatch(getHospitalNotificationsThunk())
+      dispatch(getHospitalUnreadCountThunk())
+    }
+
+    // a new notification arrived from the server
+    function onNotification(value: HospitalNotification) {
+      dispatch(addLiveHospitalNotification(value))
+      toast(value.message) // shows on every page
+
+      // CHANGED: switch instead of many ifs - one type -> one section refresh
+      // "as string": the socket can also send "cancellation" / "reschedule", which HospitalNotificationType doesn't have
+      switch (value.type as string) {
+        case "appointment":
+        case "cancellation":
+        case "reschedule":
+          dispatch(getHospitalAppointmentsThunk())
+          break
+        case "emergency":
+          dispatch(getHospitalEmergencyRequestsThunk())
+          break
+        case "blood":
+          dispatch(getHospitalBloodRequestsThunk())
+          dispatch(getHospitalPatientBloodRequestsThunk())
+          break
+        case "review":
+          dispatch(getHospitalReviewsThunk())
+          break
+        case "system":
+          dispatch(getHospitalVerificationThunk()) // e.g. verification approved / rejected
+          break
+        default:
+          break // payment, bed, stock... -> bell + list already updated
+      }
+    }
+
+    // token expired (15 min) -> a normal API call refreshes the cookie, then connect again
+    async function onConnectError(error: Error) {
+      if (error.message === "TOKEN_INVALID") {
+        await dispatch(getHospitalUnreadCountThunk())
+        socket.connect()
+      }
+    }
+
+    socket.on("connect", onConnect)
+    socket.on("notification", onNotification)
+    socket.on("connect_error", onConnectError)
+
+    return () => {
+      socket.off("connect", onConnect)
+      socket.off("notification", onNotification)
+      socket.off("connect_error", onConnectError)
+    }
+  }, [dispatch])
 
   // CHANGED: URL id must be the logged in user's id (no more sample hospitals h1, h2...)
   if (!user || user.id !== id) {
@@ -92,7 +166,6 @@ const HospitalLayout = () => {
 
   const outletContext: HospitalOutletContext = {
     hospital,
-    // CHANGED: notifications, onMarkRead, onMarkAllRead removed
     onSubmitVerification: submitVerification,
   }
 
@@ -101,7 +174,7 @@ const HospitalLayout = () => {
       <HospitalSidebar hospital={hospital} />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <HospitalTopbar hospital={hospital} unread={unreadCount} /> {/* CHANGED: count from API */}
+        <HospitalTopbar hospital={hospital} unread={unreadCount} /> {/* CHANGED: count from API + socket */}
 
         {/* Menu for small screens (the sidebar shows on large screens) */}
         <nav className="flex gap-2 overflow-x-auto bg-hospital-primary p-2 lg:hidden">

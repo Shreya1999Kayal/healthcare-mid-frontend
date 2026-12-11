@@ -26,9 +26,17 @@ const BloodBankVerificationForm = ({ verification, onSubmit, onCancel }: BloodBa
     setErrors((prev) => ({ ...prev, [name]: undefined }))
   }
 
-  // UI only: keeps the file name, nothing is uploaded
+  // CHANGED: keeps the real File (sent on submit); PDF only, max 4 MB (same as backend)
   const pickFile = (key: BloodBankDocumentKey, file: File) => {
-    setDocuments((prev) => ({ ...prev, [key]: { fileName: file.name, uploadedOn: formatIsoDate(BLOOD_BANK_TODAY) } }))
+    if (file.type !== "application/pdf") {
+      setErrors((prev) => ({ ...prev, [key]: "Only PDF files are allowed" }))
+      return
+    }
+    if (file.size > 4 * 1024 * 1024) {
+      setErrors((prev) => ({ ...prev, [key]: "File must be 4 MB or less" }))
+      return
+    }
+    setDocuments((prev) => ({ ...prev, [key]: { fileName: file.name, uploadedOn: formatIsoDate(BLOOD_BANK_TODAY), file } }))
     setErrors((prev) => ({ ...prev, [key]: undefined }))
   }
 

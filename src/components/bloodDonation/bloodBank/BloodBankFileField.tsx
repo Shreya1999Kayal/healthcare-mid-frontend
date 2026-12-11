@@ -39,7 +39,7 @@ const BloodBankFileField = ({ config, file, error, onPick }: BloodBankFileFieldP
 
       <label className="flex w-fit cursor-pointer items-center gap-2 rounded-md border border-blood-primary px-4 py-2 text-sm font-semibold text-blood-primary-dark hover:bg-blood-bg-soft">
         <Upload size={16} /> {file.fileName ? "Replace file" : "Upload file"}
-        <input type="file" accept=".pdf,image/*" onChange={handleFile} className="sr-only" />
+        <input type="file" accept=".pdf" onChange={handleFile} className="sr-only" /> {/* CHANGED: backend takes PDF only */}
       </label>
     </div>
   )

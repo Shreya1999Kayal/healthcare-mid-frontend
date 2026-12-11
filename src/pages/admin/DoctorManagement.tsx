@@ -137,14 +137,14 @@ const DoctorManagement = () => {
           {adminDoctors.map((doctor) => (
             <tr key={doctor.id} className={adminRowClass}>
               <td className={adminCellClass}>
-                <p className="font-semibold text-admin-navy">{doctor.name}</p>
+                <p className="font-semibold text-admin-text">{doctor.name}</p>
                 <p className="text-xs text-admin-muted">
                   {doctor.qualification} · {doctor.doctorCode}
                 </p>
               </td>
-              <td className={`${adminCellClass} text-admin-navy`}>{doctor.specialisation}</td>
-              <td className={`${adminCellClass} text-admin-navy`}>{doctor.experience} yrs</td>
-              <td className={`${adminCellClass} text-admin-navy`}>{doctor.chambers}</td>
+              <td className={`${adminCellClass} text-admin-text`}>{doctor.specialisation}</td>
+              <td className={`${adminCellClass} text-admin-text`}>{doctor.experience} yrs</td>
+              <td className={`${adminCellClass} text-admin-text`}>{doctor.chambers}</td>
               {/* no appointment / review API yet */}
               <td className={`${adminCellClass} text-admin-muted`}>—</td>
               <td className={`${adminCellClass} text-admin-muted`}>—</td>

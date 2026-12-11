@@ -5,10 +5,6 @@ import {
   patientCardClass,
   patientPrimaryButtonClass,
 } from "../../constants/patientConstants/patientDashboard.constants"
-import {
-  patientErAcceptingClass,
-  patientErDivertingClass,
-} from "../../constants/patientConstants/patientEmergency.constants"
 import { patientPath } from "../../services/helper/patientHelper/patientDashboard.helper"
 import { getBedCategoryLabel } from "../../services/helper/patientHelper/patientEmergency.helper"
 import { useAppDispatch, useAppSelector } from "../../hooks/useRedux"
@@ -58,9 +54,6 @@ const PatientEmergencyDetails = () => {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-2xl font-bold text-patient-navy">{hospital.hospitalName}</h1>
-            <span className={hospital.isAccepting ? patientErAcceptingClass : patientErDivertingClass}>
-              {hospital.isAccepting ? "Accepting" : "Diverting"}
-            </span>
           </div>
           <p className="flex items-center gap-1 text-sm text-patient-muted">
             <MapPin size={14} /> {hospital.address}, {hospital.city}
@@ -114,9 +107,6 @@ const PatientEmergencyDetails = () => {
             <div key={branch.id} className="flex flex-col gap-1 rounded-xl border border-patient-border p-4 text-sm">
               <div className="flex items-center justify-between gap-2">
                 <span className="font-semibold text-patient-navy">{branch.name}</span>
-                <span className={branch.erAccepting ? patientErAcceptingClass : patientErDivertingClass}>
-                  {branch.erAccepting ? "Accepting" : "Diverting"}
-                </span>
               </div>
               <span className="text-patient-muted">
                 {branch.address}, {branch.city} - {branch.pincode}

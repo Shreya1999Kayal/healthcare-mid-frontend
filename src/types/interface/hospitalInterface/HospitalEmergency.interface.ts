@@ -33,8 +33,3 @@ export interface EmergencyTimelineProps {
   timeline: EmergencyTimelineItem[]
 }
 
-// CHANGED
-export interface EmergencyErStatusProps {
-  branches: HospitalBranch[]
-  onToggle: (branch: HospitalBranch) => void
-}

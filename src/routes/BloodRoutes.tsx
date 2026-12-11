@@ -19,7 +19,7 @@ import RoleProtect from "../components/auth/RoleProtect"
 // /bloodDonationDashboard alone shows a list of the sample blood banks (see BloodBankLayout)
 export const bloodRoutes: RouteObject = {
   path: BLOOD_BANK_BASE_PATH,
-  element: (<RoleProtect roles={["bloodBank"]}><BloodBankLayout /></RoleProtect>), 
+  element: (<RoleProtect roles={["bloodBank", "camp"]}><BloodBankLayout /></RoleProtect>), // CHANGED: camp login also lands here (auth.helper)
   children: [
     { path: "dashboard/:id", element: <BloodBankDashboard /> },
     { path: "verification/:id", element: <BloodBankVerification /> },

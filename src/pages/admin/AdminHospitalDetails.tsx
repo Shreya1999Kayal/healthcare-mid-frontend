@@ -102,7 +102,7 @@ const AdminHospitalDetails = () => {
                   className={`rounded-full px-4 py-1.5 text-xs font-semibold ${
                     tab === item.value
                       ? "bg-admin-primary text-white"
-                      : "border border-admin-border bg-white text-admin-navy hover:bg-admin-bg"
+                      : "border border-admin-border bg-admin-card text-admin-text hover:bg-admin-bg"
                   }`}
                 >
                   {item.label}

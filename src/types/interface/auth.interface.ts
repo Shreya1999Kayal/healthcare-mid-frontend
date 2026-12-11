@@ -1,4 +1,4 @@
-import type { AuthMode, AuthRole, UserRole } from "../type/auth.type"
+import type { AuthMode, AuthRole } from "../type/auth.type"
 
 export interface AuthUser {
   id: string

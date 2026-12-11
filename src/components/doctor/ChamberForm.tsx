@@ -1,57 +1,118 @@
-import DoctorAvatar from "./DoctorAvatar"
-import { doctorCardClass } from "../../constants/doctorConstants/doctorDashboard.constants"
-import { formatIsoDate } from "../../services/helper/doctorHelper/doctorDashboard.helper"
-import type { PatientSummaryProps } from "../../types/interface/doctorInterface/DoctorConsultations.interface"
+import type { ChangeEvent, FormEvent } from "react"
+import AvailabilitySwitch from "./AvailabilitySwitch"
+import DoctorFormField from "./DoctorFormField"
+import { doctorCardClass, doctorFieldClass } from "../../constants/doctorConstants/doctorDashboard.constants"
+import { chamberTypeOptions } from "../../constants/doctorConstants/doctorChambers.constants"
+import type { ChamberFormProps } from "../../types/interface/doctorInterface/DoctorChambers.interface"
+import type { ChamberFormValues } from "../../types/type/doctorType/DoctorChambers.type"
 
-// CHANGED: patient profile + past visits from the API
-const PatientSummary = ({ detail }: PatientSummaryProps) => {
-  const { patient, appointment, pastVisits } = detail
+const inputClass = `${doctorFieldClass} w-full`
 
-  const info = [
-    { label: "Age", value: patient.age ? `${patient.age} yrs` : "—" },
-    { label: "Gender", value: patient.gender || "—" },
-    { label: "Blood group", value: patient.bloodGroup || "—" },
-    { label: "Phone", value: patient.phone || "—" },
-  ]
+// CHANGED: file was a copy of PatientSummary - rebuilt as the Add / Edit chamber form
+// CHANGED: only "clinic" type needs these (for "hospital" the API takes them from the hospital)
+const clinicFields: { name: keyof ChamberFormValues; label: string }[] = [
+  { name: "clinicName", label: "Clinic name" },
+  { name: "address", label: "Address" },
+  { name: "city", label: "City" },
+  { name: "pincode", label: "Pincode" },
+  { name: "phone", label: "Phone" },
+]
+
+const ChamberForm = ({ form, hospitalOptions, isEditing, isSaving, error, onChange, onSubmit, onCancel }: ChamberFormProps) => {
+  // CHANGED: no useState - values live in Redux, every change goes to the page via onChange
+  const handleChange = (e: ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+    onChange(e.target.name as keyof ChamberFormValues, e.target.value)
+  }
+
+  const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    onSubmit() // page checks the form, then calls POST or PUT
+  }
 
   return (
-    <section className={doctorCardClass}>
-      <div className="flex flex-wrap items-center gap-4">
-        <DoctorAvatar name={patient.name} image="" className="h-14 w-14" />
-        <div>
-          <h2 className="text-xl font-bold text-doctor-navy">{patient.name}</h2>
-          <p className="text-sm text-doctor-muted">
-            {appointment.reason || "General visit"} · {appointment.time} · {appointment.chamberName}
-          </p>
-        </div>
-      </div>
+    <form onSubmit={handleSubmit} className={`${doctorCardClass} flex flex-col gap-5`}>
+      <h2 className="text-lg font-bold text-doctor-navy">{isEditing ? "Edit chamber" : "Add chamber"}</h2>
 
-      <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-4">
-        {info.map((item) => (
-          <div key={item.label} className="rounded-xl bg-doctor-bg p-3">
-            <p className="text-xs text-doctor-muted">{item.label}</p>
-            <p className="text-sm font-semibold capitalize text-doctor-navy">{item.value}</p>
-          </div>
-        ))}
-      </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <DoctorFormField label="Chamber type" required>
+          <select name="chamberType" value={form.chamberType} onChange={handleChange} className={inputClass}>
+            {chamberTypeOptions.map((option) => (
+              <option key={option.value} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+        </DoctorFormField>
 
-      <h3 className="mb-2 mt-5 text-xs font-bold uppercase tracking-wide text-doctor-muted">Past visits</h3>
-      {pastVisits.length === 0 ? (
-        <p className="text-sm text-doctor-muted">First visit with you.</p>
-      ) : (
-        <ul className="divide-y divide-doctor-border">
-          {pastVisits.map((visit) => (
-            <li key={visit.id} className="py-2.5">
-              <p className="text-sm font-semibold text-doctor-navy">
-                {formatIsoDate(visit.date)} · {visit.diagnosis || visit.reason || "Visit"}
-              </p>
-              {visit.symptoms && <p className="text-xs text-doctor-muted">{visit.symptoms}</p>}
-            </li>
+        {/* CHANGED: hospital type -> pick from approved hospitals */}
+        {form.chamberType === "hospital" && (
+          <DoctorFormField label="Hospital" required>
+            <select name="hospitalId" value={form.hospitalId} onChange={handleChange} className={inputClass}>
+              <option value="">Select hospital</option>
+              {hospitalOptions.map((hospital) => (
+                <option key={hospital.id} value={hospital.id}>
+                  {hospital.name} ({hospital.city})
+                </option>
+              ))}
+            </select>
+          </DoctorFormField>
+        )}
+
+        {/* CHANGED: clinic type -> type the place details */}
+        {form.chamberType === "clinic" &&
+          clinicFields.map((field) => (
+            <DoctorFormField key={field.name} label={field.label} required>
+              <input
+                name={field.name}
+                value={String(form[field.name])}
+                onChange={handleChange}
+                className={inputClass}
+              />
+            </DoctorFormField>
           ))}
-        </ul>
-      )}
-    </section>
+
+        <DoctorFormField label="Room / cabin">
+          <input name="room" value={form.room} onChange={handleChange} className={inputClass} />
+        </DoctorFormField>
+
+        <DoctorFormField label="Fee (₹)" required>
+          <input type="number" name="fee" value={form.fee} onChange={handleChange} className={inputClass} />
+        </DoctorFormField>
+      </div>
+
+      {/* CHANGED: switch sends a boolean, not text */}
+      <div className="flex items-center justify-between gap-3 rounded-xl border border-doctor-border px-4 py-3">
+        <div>
+          <p className="text-sm font-medium text-doctor-navy">Taking bookings</p>
+          <p className="text-xs text-doctor-muted">Patients can book this chamber</p>
+        </div>
+        <AvailabilitySwitch
+          checked={form.available}
+          label="Taking bookings"
+          onChange={() => onChange("available", !form.available)}
+        />
+      </div>
+
+      {error && <p className="text-sm font-semibold text-red-600">{error}</p>}
+
+      <div className="flex gap-3">
+        <button
+          type="submit"
+          disabled={isSaving}
+          className="rounded-md bg-doctor-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-doctor-primary-dark disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {isSaving ? "Saving..." : isEditing ? "Save changes" : "Add chamber"}
+        </button>
+        <button
+          type="button"
+          onClick={onCancel}
+          className="rounded-md border border-doctor-border px-5 py-2.5 text-sm font-semibold text-doctor-navy"
+        >
+          Cancel
+        </button>
+      </div>
+    </form>
   )
 }
 
-export default PatientSummary
+export default ChamberForm

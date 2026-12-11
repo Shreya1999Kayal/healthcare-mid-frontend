@@ -26,11 +26,13 @@ import { isActiveBloodRequest } from "../../services/helper/patientHelper/patien
 import { useAppDispatch, useAppSelector } from "../../hooks/useRedux"
 import { getPatientDashboardThunk } from "../../store/slice/patientDashboard.slice" // CHANGED
 import { getMyNotificationsThunk } from "../../store/slice/patientNotification.slice"
+import { getMyBloodRequestsThunk } from "../../store/slice/patientBloodRequest.slice" // CHANGED
 import type { PatientOutletContext } from "../../types/interface/patientInterface/PatientDashboard.interface"
 
 
 const PatientDashboard = () => {
-  const { patient, bloodRequests} = useOutletContext<PatientOutletContext>()
+  const { patient } = useOutletContext<PatientOutletContext>() // CHANGED: bloodRequests removed from context
+  const { requests: bloodRequests } = useAppSelector((state) => state.patientBloodRequest) // CHANGED: real requests
   const dispatch = useAppDispatch() // CHANGED
 
   // CHANGED: counts, next and recent come from /patient/dashboard (not worked out from the full list)
@@ -42,6 +44,7 @@ const PatientDashboard = () => {
   useEffect(() => {
     dispatch(getPatientDashboardThunk())
     dispatch(getMyNotificationsThunk())
+    dispatch(getMyBloodRequestsThunk(false)) // CHANGED: false = normal load (true = 30 s background refresh)
   }, [dispatch])
 
   const activeRequests = bloodRequests.filter(isActiveBloodRequest)
@@ -49,7 +52,7 @@ const PatientDashboard = () => {
   const quickLinks = [
     { label: "Book a doctor", to: patientPath("findDoctors", patient.id), icon: Stethoscope },
     { label: "Request blood", to: patientPath("bloodRequests", patient.id), icon: Droplet },
-    { label: "Find a hospital", to: "/hospitals", icon: Hospital },
+    { label: "Find a hospital", to: patientPath("findHospitals", patient.id), icon: Hospital }, // CHANGED: was "/hospitals"
   ]
 
   return (
@@ -84,7 +87,7 @@ const PatientDashboard = () => {
 
       {/* CHANGED: blood + notifications counts moved to a second row (still from outlet context) */}
       <div className="grid gap-4 sm:grid-cols-2">
-        <PatientSummaryCard label="Active blood requests" value={activeRequests.length} hint="Pending or accepted" icon={Droplet} />
+        <PatientSummaryCard label="Active blood requests" value={activeRequests.length} hint="Waiting, accepted or on the way" icon={Droplet} />
         <PatientSummaryCard label="Unread notifications" value={unreadCount} hint="New updates" icon={Bell} />
       </div>
 
@@ -131,8 +134,8 @@ const PatientDashboard = () => {
               {activeRequests.map((request) => (
                 <li key={request.id} className="flex items-center justify-between gap-3 rounded-lg bg-patient-bg px-3 py-2 text-sm">
                   <span className="text-patient-navy">
-                    <span className="font-extrabold text-red-600">{request.bloodGroup}</span> · {request.units} units for{" "}
-                    {formatPatientDate(request.neededBy)}
+                    <span className="font-extrabold text-red-600">{request.group}</span> · {request.units} units for{" "}
+                    {formatPatientDate(request.requiredBy)} {/* CHANGED: bloodGroup -> group, neededBy -> requiredBy */}
                   </span>
                   <PatientStatusBadge style={patientBloodRequestStatusStyles[request.status]} />
                 </li>

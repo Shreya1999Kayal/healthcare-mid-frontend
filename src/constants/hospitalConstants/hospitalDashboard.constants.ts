@@ -19,10 +19,7 @@ import {
 
 import type {
   AmbulanceStatus,
-  HospitalAmbulance,
-  HospitalAppointment,
   HospitalAppointmentStatus,
-  HospitalBed,
   HospitalNavLink,
   HospitalStatusStyle,
 } from "../../types/type/hospitalType/HospitalDashboard.type"
@@ -30,8 +27,9 @@ import type {
 // Start of every hospital dashboard URL
 export const HOSPITAL_BASE_PATH = "/hospitalDashboard"
 
-// Placeholder "today" that matches the sample data. Replace when data comes from the API.
-export const HOSPITAL_TODAY = "2026-11-21"
+// CHANGED: real today's date "2026-12-09" (was the mock "2026-11-21"; forms + helpers still use this name)
+const today = new Date()
+export const HOSPITAL_TODAY = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, "0")}-${String(today.getDate()).padStart(2, "0")}`
 
 // Card used on every hospital page
 export const hospitalCardClass =
@@ -60,28 +58,7 @@ export const hospitalNavLinks: HospitalNavLink[] = [
   { label: "Settings", section: "settings", icon: Settings },
 ]
 
-// Placeholder data, replace with real data from the API later
-export const hospitalBeds: HospitalBed[] = [
-  { id: "b1", type: "General ward", total: 120, occupied: 86 },
-  { id: "b2", type: "ICU", total: 20, occupied: 18 },
-  { id: "b3", type: "Private room", total: 30, occupied: 21 },
-  { id: "b4", type: "Emergency", total: 15, occupied: 9 },
-]
-
-export const hospitalAmbulances: HospitalAmbulance[] = [
-  { id: "am1", vehicleNo: "WB 02 AB 1234", driver: "Ramesh Yadav", type: "Basic life support", status: "available" },
-  { id: "am2", vehicleNo: "WB 06 CD 5678", driver: "Sunil Mondal", type: "Advanced life support", status: "on-duty" },
-  { id: "am3", vehicleNo: "WB 04 EF 9012", driver: "Bikash Halder", type: "Basic life support", status: "available" },
-  { id: "am4", vehicleNo: "WB 08 GH 3456", driver: "Pintu Saha", type: "Patient transport", status: "maintenance" },
-]
-
-export const hospitalTodayAppointments: HospitalAppointment[] = [
-  { id: "ha1", patient: "Rahul Sen", doctor: "Dr. Leslie Alexander", department: "General Medicine", time: "9:30 AM", status: "completed" },
-  { id: "ha2", patient: "Imran Khan", doctor: "Dr. Amit Roy", department: "Cardiology", time: "10:30 AM", status: "checked-in" },
-  { id: "ha3", patient: "Priya Das", doctor: "Dr. Leslie Alexander", department: "General Medicine", time: "11:00 AM", status: "confirmed" },
-  { id: "ha4", patient: "Meera Bose", doctor: "Dr. Kavita Shah", department: "Paediatrics", time: "12:00 PM", status: "pending" },
-  { id: "ha5", patient: "Rohit Das", doctor: "Dr. Amit Roy", department: "Cardiology", time: "4:00 PM", status: "cancelled" },
-]
+// CHANGED: mock hospitalBeds / hospitalAmbulances / hospitalTodayAppointments removed (Dashboard uses the API)
 
 // CHANGED: hospitalNotifications mock removed (hospital Notifications come from the API now)
 

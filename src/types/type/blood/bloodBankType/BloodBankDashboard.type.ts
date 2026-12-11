@@ -27,3 +27,13 @@ export type BloodBankNotification = {
 }
 
 export type BloodBankNotificationFilter = "all" | "unread" | "read"
+
+// CHANGED: what the backend sends (list + Socket.IO "notification" event)
+export type BloodBankNotificationApi = {
+  id: string
+  type: string // "blood" | "stock" | "review" | "system" ...
+  message: string
+  link: string
+  isRead: boolean
+  createdAt: string
+}

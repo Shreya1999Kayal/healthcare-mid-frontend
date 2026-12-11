@@ -90,14 +90,14 @@ const HospitalManagement = () => {
           {adminHospitals.map((hospital) => (
             <tr key={hospital.id} className={adminRowClass}>
               <td className={adminCellClass}>
-                <p className="font-semibold text-admin-navy">{hospital.name}</p>
+                <p className="font-semibold text-admin-text">{hospital.name}</p>
                 <p className="text-xs text-admin-muted">{hospital.hospitalType}</p>
               </td>
-              <td className={`${adminCellClass} text-admin-navy`}>{hospital.city}</td>
-              <td className={`${adminCellClass} text-admin-navy`}>{hospital.branches.length}</td>
-              <td className={`${adminCellClass} text-admin-navy`}>{hospital.departments.length}</td>
-              <td className={`${adminCellClass} text-admin-navy`}>{hospital.doctors}</td>
-              <td className={`${adminCellClass} text-admin-navy`}>{hospital.totalBeds}</td>
+              <td className={`${adminCellClass} text-admin-text`}>{hospital.city}</td>
+              <td className={`${adminCellClass} text-admin-text`}>{hospital.branches.length}</td>
+              <td className={`${adminCellClass} text-admin-text`}>{hospital.departments.length}</td>
+              <td className={`${adminCellClass} text-admin-text`}>{hospital.doctors}</td>
+              <td className={`${adminCellClass} text-admin-text`}>{hospital.totalBeds}</td>
               <td className={adminCellClass}>
                 <AdminStatusBadge style={adminHospitalActiveStyles[hospital.isActive ? "active" : "inactive"]} />
               </td>

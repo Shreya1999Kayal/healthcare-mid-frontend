@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect } from "react" // CHANGED: useState removed
 import { CircleCheck, CircleX, Clock, Star } from "lucide-react"
 import AdminFilterBar from "../../components/admin/AdminFilterBar"
 import AdminMessage from "../../components/admin/AdminMessage"
@@ -6,67 +6,61 @@ import AdminPageHeader from "../../components/admin/AdminPageHeader"
 import AdminRejectModal from "../../components/admin/AdminRejectModal"
 import AdminSummaryCard from "../../components/admin/AdminSummaryCard"
 import AdminTable from "../../components/admin/AdminTable"
-import { ADMIN_TODAY } from "../../constants/adminConstants/adminDashboard.constants"
 import {
-  ADMIN_ALL,
   adminCellClass,
   adminDangerButtonClass,
-  adminFeedback,
   adminFeedbackTabs,
   adminReviewTargetLabels,
+  adminReviewTargetOptions, // CHANGED
   adminRowClass,
   adminSuccessButtonClass,
 } from "../../constants/adminConstants/adminManagement.constants"
 import { formatAdminDate } from "../../services/helper/adminHelper/adminDashboard.helper"
-import { labelOptions, matchesOption, matchesSearch } from "../../services/helper/adminHelper/adminManagement.helper"
-import type { AdminFeedback, AdminFeedbackStatus } from "../../types/type/adminType/AdminManagement.type"
-import type { AdminReviewDecision } from "../../types/type/adminType/AdminVerification.type"
+import { useAppDispatch, useAppSelector } from "../../hooks/useRedux" // CHANGED
+import {
+  closeReject,
+  getAdminFeedbackThunk,
+  moderateAdminFeedbackThunk,
+  openReject,
+  setSearch,
+  setTab,
+  setTarget,
+} from "../../store/slice/adminFeedback.slice" // CHANGED
+import type { AdminFeedback } from "../../types/type/adminType/AdminManagement.type"
 
+// CHANGED: whole page now uses the API + Redux (mock data and useState removed)
 // Reviews are published only after the admin approves them; the admin cannot edit them
 const FeedbackReviewManagement = () => {
-  // Local copy (UI only, nothing is saved)
-  const [reviews, setReviews] = useState<AdminFeedback[]>(adminFeedback)
-  const [tab, setTab] = useState<AdminFeedbackStatus>("pending")
-  const [search, setSearch] = useState("")
-  const [target, setTarget] = useState(ADMIN_ALL)
-  const [rejectId, setRejectId] = useState("")
-  const [message, setMessage] = useState("")
+  const dispatch = useAppDispatch()
+  const { isLoading, isSaving, isError, reviews, stats, filters, rejectId, message } = useAppSelector(
+    (state) => state.adminFeedback,
+  )
 
-  // Newest first
-  const shownReviews = reviews
-    .filter(
-      (review) =>
-        review.status === tab &&
-        matchesSearch(search, [review.author, review.targetName, review.comment]) &&
-        matchesOption(target, review.target),
-    )
-    .sort((a, b) => b.postedOn.localeCompare(a.postedOn))
+  // CHANGED: one function so approve / reject can reload the list
+  const loadReviews = () => {
+    dispatch(getAdminFeedbackThunk({ status: filters.status, target: filters.target, search: filters.search }))
+  }
+
+  // load again when the tab, type or search changes
+  useEffect(() => {
+    loadReviews()
+  }, [dispatch, filters.status, filters.target, filters.search])
 
   const rejectReview = reviews.find((review) => review.id === rejectId)
-  const countStatus = (value: AdminFeedbackStatus) => reviews.filter((review) => review.status === value).length
+  const isPendingTab = filters.status === "pending"
 
-  const saveDecision = (reviewId: string, decision: AdminReviewDecision, remarks: string) => {
-    setReviews((prev) =>
-      prev.map((item) =>
-        item.id === reviewId ? { ...item, status: decision, reviewedOn: ADMIN_TODAY, adminRemarks: remarks } : item,
-      ),
-    )
-  }
-
-  const approve = (review: AdminFeedback) => {
+  // CHANGED: after approve / reject, reload so the row leaves Pending and the counts change
+  const approve = async (review: AdminFeedback) => {
     if (!window.confirm(`Publish the review by ${review.author} for ${review.targetName}?`)) return
-    saveDecision(review.id, "approved", "")
-    setMessage(`Review by ${review.author} is now published.`)
+    const result = await dispatch(moderateAdminFeedbackThunk({ id: review.id, status: "approved", adminNote: "" }))
+    if (moderateAdminFeedbackThunk.fulfilled.match(result)) loadReviews()
   }
 
-  const reject = (reason: string) => {
+  const reject = async (reason: string) => {
     if (!rejectReview) return
-    saveDecision(rejectReview.id, "rejected", reason)
-    setRejectId("")
-    setMessage(`Review by ${rejectReview.author} was rejected.`)
+    const result = await dispatch(moderateAdminFeedbackThunk({ id: rejectReview.id, status: "rejected", adminNote: reason }))
+    if (moderateAdminFeedbackThunk.fulfilled.match(result)) loadReviews()
   }
-
-  const isPendingTab = tab === "pending"
 
   return (
     <div className="flex flex-col gap-6">
@@ -76,10 +70,11 @@ const FeedbackReviewManagement = () => {
       />
       <AdminMessage message={message} />
 
+      {/* CHANGED: counts from the API */}
       <div className="grid gap-4 sm:grid-cols-3">
-        <AdminSummaryCard label="Pending" value={countStatus("pending")} hint="Waiting for review" icon={Clock} />
-        <AdminSummaryCard label="Published" value={countStatus("approved")} hint="Visible to everyone" icon={CircleCheck} />
-        <AdminSummaryCard label="Rejected" value={countStatus("rejected")} hint="Never published" icon={CircleX} />
+        <AdminSummaryCard label="Pending" value={stats.pending} hint="Waiting for review" icon={Clock} />
+        <AdminSummaryCard label="Published" value={stats.approved} hint="Visible to everyone" icon={CircleCheck} />
+        <AdminSummaryCard label="Rejected" value={stats.rejected} hint="Never published" icon={CircleX} />
       </div>
 
       <div className="flex flex-wrap gap-2">
@@ -87,76 +82,94 @@ const FeedbackReviewManagement = () => {
           <button
             key={option.value}
             type="button"
-            onClick={() => setTab(option.value)}
+            onClick={() => dispatch(setTab(option.value))} // CHANGED
             className={`rounded-full px-4 py-2 text-sm font-semibold ${
-              tab === option.value
+              filters.status === option.value
                 ? "bg-admin-primary text-white"
-                : "border border-admin-border bg-white text-admin-navy hover:bg-admin-bg"
+                : "border border-admin-border bg-admin-card text-admin-text hover:bg-admin-bg"
             }`}
           >
-            {option.label} ({countStatus(option.value)})
+            {option.label} ({stats[option.value]})
           </button>
         ))}
       </div>
 
+      {/* CHANGED: filters live in Redux */}
       <AdminFilterBar
-        search={search}
-        onSearch={setSearch}
+        search={filters.search}
+        onSearch={(value) => dispatch(setSearch(value))}
         placeholder="Search author, name or text"
-        filters={[{ label: "All types", value: target, options: labelOptions(adminReviewTargetLabels), onChange: setTarget }]}
+        filters={[
+          {
+            label: "All types",
+            value: filters.target,
+            options: adminReviewTargetOptions,
+            onChange: (value) => dispatch(setTarget(value)),
+          },
+        ]}
       />
 
-      <AdminTable
-        headers={["Review", "For", "Rating", "Posted", isPendingTab ? "Actions" : "Reviewed"]}
-        isEmpty={shownReviews.length === 0}
-      >
-        {shownReviews.map((review) => (
-          <tr key={review.id} className={adminRowClass}>
-            <td className={`${adminCellClass} max-w-sm`}>
-              <p className="text-admin-navy">"{review.comment}"</p>
-              <p className="mt-1 text-xs text-admin-muted">by {review.author}</p>
-            </td>
-            <td className={adminCellClass}>
-              <p className="font-semibold text-admin-navy">{review.targetName}</p>
-              <p className="text-xs text-admin-muted">{adminReviewTargetLabels[review.target]}</p>
-            </td>
-            <td className={adminCellClass}>
-              <span className="flex items-center gap-1 font-semibold text-admin-navy">
-                <Star size={14} className="fill-amber-400 text-amber-400" />
-                {review.rating}
-              </span>
-            </td>
-            <td className={`${adminCellClass} text-admin-navy`}>{formatAdminDate(review.postedOn)}</td>
-            <td className={adminCellClass}>
-              {isPendingTab ? (
-                <div className="flex flex-wrap gap-2">
-                  <button type="button" onClick={() => approve(review)} className={adminSuccessButtonClass}>
-                    Approve
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setRejectId(review.id)
-                      setMessage("")
-                    }}
-                    className={adminDangerButtonClass}
-                  >
-                    Reject
-                  </button>
-                </div>
-              ) : (
-                <>
-                  <p className="text-admin-navy">{formatAdminDate(review.reviewedOn)}</p>
-                  {review.adminRemarks && <p className="mt-1 text-xs text-red-600">Reason: {review.adminRemarks}</p>}
-                </>
-              )}
-            </td>
-          </tr>
-        ))}
-      </AdminTable>
+      {/* CHANGED: error from the API */}
+      {isError && <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600">{isError}</p>}
+
+      {/* CHANGED: loading */}
+      {isLoading ? (
+        <p className="py-10 text-center text-sm text-admin-muted">Loading reviews...</p>
+      ) : (
+        <AdminTable
+          headers={["Review", "For", "Rating", "Posted", isPendingTab ? "Actions" : "Reviewed"]}
+          isEmpty={reviews.length === 0}
+        >
+          {reviews.map((review) => (
+            <tr key={review.id} className={adminRowClass}>
+              <td className={`${adminCellClass} max-w-sm`}>
+                <p className="text-admin-text">"{review.comment}"</p>
+                <p className="mt-1 text-xs text-admin-muted">by {review.author}</p>
+              </td>
+              <td className={adminCellClass}>
+                <p className="font-semibold text-admin-text">{review.targetName}</p>
+                <p className="text-xs text-admin-muted">{adminReviewTargetLabels[review.target]}</p>
+              </td>
+              <td className={adminCellClass}>
+                <span className="flex items-center gap-1 font-semibold text-admin-text">
+                  <Star size={14} className="fill-amber-400 text-amber-400" />
+                  {review.rating}
+                </span>
+              </td>
+              <td className={`${adminCellClass} text-admin-text`}>{formatAdminDate(review.postedOn)}</td>
+              <td className={adminCellClass}>
+                {isPendingTab ? (
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" disabled={isSaving} onClick={() => approve(review)} className={adminSuccessButtonClass}>
+                      Approve
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isSaving}
+                      onClick={() => dispatch(openReject(review.id))} // CHANGED
+                      className={adminDangerButtonClass}
+                    >
+                      Reject
+                    </button>
+                  </div>
+                ) : (
+                  <>
+                    <p className="text-admin-text">{formatAdminDate(review.reviewedOn)}</p>
+                    {review.adminRemarks && <p className="mt-1 text-xs text-red-600">Reason: {review.adminRemarks}</p>}
+                  </>
+                )}
+              </td>
+            </tr>
+          ))}
+        </AdminTable>
+      )}
 
       {rejectReview && (
-        <AdminRejectModal title={`Reject review by ${rejectReview.author}`} onReject={reject} onClose={() => setRejectId("")} />
+        <AdminRejectModal
+          title={`Reject review by ${rejectReview.author}`}
+          onReject={reject}
+          onClose={() => dispatch(closeReject())} // CHANGED
+        />
       )}
     </div>
   )

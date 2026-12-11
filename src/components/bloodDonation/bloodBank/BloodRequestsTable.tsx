@@ -1,7 +1,7 @@
 import BloodBankBadge from "./BloodBankBadge"
 import { bloodBankCardClass } from "../../../constants/blood/bloodBankConstants/bloodBankDashboard.constants"
-import { requestStatusStyles, urgencyStyles } from "../../../constants/blood/bloodBankConstants/bloodBankRequest.constants"
-import { formatIsoDate, getHospitalName } from "../../../services/helper/blood/bloodBankHelper/bloodBankDashboard.helper"
+import { requestComponentLabels, requestStatusStyles, urgencyStyles } from "../../../constants/blood/bloodBankConstants/bloodBankRequest.constants" // CHANGED: + requestComponentLabels
+import { formatIsoDate } from "../../../services/helper/blood/bloodBankHelper/bloodBankDashboard.helper" // CHANGED: getHospitalName removed
 import { canAcceptRequest, getAvailableUnits, unitsLabel } from "../../../services/helper/blood/bloodBankHelper/bloodBankRequest.helper"
 import type { BloodRequestsTableProps } from "../../../types/interface/blood/bloodBankInterface/BloodBankRequest.interface"
 import type { BloodBankRequest } from "../../../types/type/blood/bloodBankType/BloodBankRequest.type"
@@ -65,13 +65,14 @@ const BloodRequestsTable = ({ requests, rows, onAccept, onReject, onDeliver }: B
           {requests.map((request) => (
             <tr key={request.id} className="align-top">
               <td className="px-4 py-3">
-                <p className="font-semibold text-blood-navy">{getHospitalName(request.hospitalId)}</p>
+                <p className="font-semibold text-blood-navy">{request.hospitalName}</p> {/* CHANGED: name from the API */}
                 <p className="text-xs text-blood-muted">Patient: {request.patient}</p>
                 {request.note && <p className="text-xs text-blood-muted">Note: {request.note}</p>}
               </td>
               <td className="px-4 py-3">
                 <span className="font-bold text-blood-primary-dark">{request.group}</span>
                 <span className="text-blood-muted"> · {unitsLabel(request.units)}</span>
+                <p className="text-xs text-blood-muted">{requestComponentLabels[request.component]}</p> {/* CHANGED */}
               </td>
               <td className="px-4 py-3">
                 <BloodBankBadge style={urgencyStyles[request.urgency]} />

@@ -3,9 +3,10 @@ import { Link, useParams } from "react-router-dom"
 import StatusBadge from "./StatusBadge"
 import type { TodayAppointmentsProps } from "../../types/interface/doctorInterface/DoctorDashboard.interface"
 import { doctorCardClass } from "../../constants/doctorConstants/doctorDashboard.constants"
-import { doctorPath, getChamberName } from "../../services/helper/doctorHelper/doctorDashboard.helper"
+// CHANGED: getChamberName import removed
+import { doctorPath } from "../../services/helper/doctorHelper/doctorDashboard.helper"
 
-const TodayAppointments = ({ appointments, chambers }: TodayAppointmentsProps) => {
+const TodayAppointments = ({ appointments }: TodayAppointmentsProps) => { // CHANGED: no chambers prop
   const { id = "" } = useParams()
   return (
     <section className={doctorCardClass}>
@@ -25,15 +26,9 @@ const TodayAppointments = ({ appointments, chambers }: TodayAppointmentsProps) =
               <div className="flex items-center gap-4">
                 <span className="w-20 shrink-0 text-sm font-semibold text-doctor-navy">{appointment.time}</span>
                 <div>
-                  <p className="font-semibold text-doctor-navy">
-                    {appointment.patient}
-                    <span className="font-normal text-doctor-muted">
-                      {" "}
-                      · {appointment.age} yrs, {appointment.gender}
-                    </span>
-                  </p>
+                  <p className="font-semibold text-doctor-navy">{appointment.patient}</p> {/* CHANGED: age/gender not in API */}
                   <p className="text-xs text-doctor-muted">
-                    {appointment.reason} · {getChamberName(chambers, appointment.chamberId)} · {appointment.mode}
+                    {appointment.reason} · {appointment.chamberName} {/* CHANGED: name from API, mode removed */}
                   </p>
                 </div>
               </div>

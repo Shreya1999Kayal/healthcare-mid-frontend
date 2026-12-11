@@ -41,7 +41,7 @@ const AdminVerificationPanel = ({ title, subtitle, roles }: AdminVerificationPan
   return (
     <div className="flex flex-col gap-6">
       <div>
-        <h1 className="text-2xl font-extrabold text-admin-navy md:text-3xl">{title}</h1>
+        <h1 className="text-2xl font-extrabold text-admin-text md:text-3xl">{title}</h1>
         <p className="text-sm text-admin-muted">{subtitle}</p>
       </div>
 
@@ -66,7 +66,7 @@ const AdminVerificationPanel = ({ title, subtitle, roles }: AdminVerificationPan
             className={`rounded-full px-4 py-2 text-sm font-semibold ${
               tab === option.value
                 ? "bg-admin-primary text-white"
-                : "border border-admin-border bg-white text-admin-navy hover:bg-admin-bg"
+                : "border border-admin-border bg-admin-card text-admin-text hover:bg-admin-bg"
             }`}
           >
             {option.label} ({countApplications(applications, roles, option.value)})

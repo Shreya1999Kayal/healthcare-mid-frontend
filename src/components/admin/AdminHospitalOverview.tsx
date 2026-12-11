@@ -29,19 +29,19 @@ const AdminHospitalOverview = ({ details }: AdminHospitalOverviewProps) => {
   return (
     <div className="flex flex-col gap-6">
       <section className={adminCardClass}>
-        <h2 className="mb-3 text-lg font-bold text-admin-navy">Hospital details</h2>
+        <h2 className="mb-3 text-lg font-bold text-admin-text">Hospital details</h2>
         <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {rows.map((row) => (
             <div key={row.label} className="rounded-lg bg-admin-bg px-3 py-2">
               <dt className="text-xs text-admin-muted">{row.label}</dt>
-              <dd className="text-sm font-semibold text-admin-navy">{row.value || "—"}</dd>
+              <dd className="text-sm font-semibold text-admin-text">{row.value || "—"}</dd>
             </div>
           ))}
         </dl>
       </section>
 
       <section className={adminCardClass}>
-        <h2 className="mb-3 text-lg font-bold text-admin-navy">Documents</h2>
+        <h2 className="mb-3 text-lg font-bold text-admin-text">Documents</h2>
         <div className="grid gap-3 sm:grid-cols-3">
           {details.documents.map((document) => (
             <div key={document.key} className="rounded-lg bg-admin-bg px-3 py-2">
@@ -51,7 +51,7 @@ const AdminHospitalOverview = ({ details }: AdminHospitalOverviewProps) => {
                   {document.fileName || "Open file"}
                 </a>
               ) : (
-                <p className="text-sm font-semibold text-admin-navy">Not uploaded</p>
+                <p className="text-sm font-semibold text-admin-text">Not uploaded</p>
               )}
             </div>
           ))}

@@ -52,22 +52,22 @@ const AdminDoctorScheduleTab = ({ userId }: AdminHospitalTabProps) => {
       ) : (
         <>
           <section className={adminCardClass}>
-            <h2 className="mb-3 text-lg font-bold text-admin-navy">Weekly hours</h2>
+            <h2 className="mb-3 text-lg font-bold text-admin-text">Weekly hours</h2>
             {schedule ? (
               <dl className="grid gap-3 sm:grid-cols-3">
                 <div className="rounded-lg bg-admin-bg px-3 py-2">
                   <dt className="text-xs text-admin-muted">Days</dt>
-                  <dd className="text-sm font-semibold text-admin-navy">{schedule.days.join(", ")}</dd>
+                  <dd className="text-sm font-semibold text-admin-text">{schedule.days.join(", ")}</dd>
                 </div>
                 <div className="rounded-lg bg-admin-bg px-3 py-2">
                   <dt className="text-xs text-admin-muted">Time</dt>
-                  <dd className="text-sm font-semibold text-admin-navy">
+                  <dd className="text-sm font-semibold text-admin-text">
                     {schedule.start} - {schedule.end}
                   </dd>
                 </div>
                 <div className="rounded-lg bg-admin-bg px-3 py-2">
                   <dt className="text-xs text-admin-muted">Slot length</dt>
-                  <dd className="text-sm font-semibold text-admin-navy">{schedule.slotMinutes} minutes</dd>
+                  <dd className="text-sm font-semibold text-admin-text">{schedule.slotMinutes} minutes</dd>
                 </div>
               </dl>
             ) : (
@@ -76,13 +76,13 @@ const AdminDoctorScheduleTab = ({ userId }: AdminHospitalTabProps) => {
           </section>
 
           <section className={adminCardClass}>
-            <h2 className="mb-3 text-lg font-bold text-admin-navy">Blocked dates</h2>
+            <h2 className="mb-3 text-lg font-bold text-admin-text">Blocked dates</h2>
             {leaves.length === 0 ? (
               <p className="text-sm text-admin-muted">No upcoming leave.</p>
             ) : (
               <ul className="flex flex-col gap-2">
                 {leaves.map((leave) => (
-                  <li key={leave.id} className="rounded-lg bg-admin-bg px-3 py-2 text-sm text-admin-navy">
+                  <li key={leave.id} className="rounded-lg bg-admin-bg px-3 py-2 text-sm text-admin-text">
                     <span className="font-semibold">
                       {leave.from} to {leave.to}
                     </span>{" "}
@@ -94,13 +94,13 @@ const AdminDoctorScheduleTab = ({ userId }: AdminHospitalTabProps) => {
           </section>
 
           <section className={adminCardClass}>
-            <h2 className="mb-3 text-lg font-bold text-admin-navy">Special days</h2>
+            <h2 className="mb-3 text-lg font-bold text-admin-text">Special days</h2>
             {specials.length === 0 ? (
               <p className="text-sm text-admin-muted">No special days.</p>
             ) : (
               <ul className="flex flex-col gap-2">
                 {specials.map((special) => (
-                  <li key={special.id} className="rounded-lg bg-admin-bg px-3 py-2 text-sm text-admin-navy">
+                  <li key={special.id} className="rounded-lg bg-admin-bg px-3 py-2 text-sm text-admin-text">
                     <span className="font-semibold">{special.date}</span> · {special.start} - {special.end} · {special.note}
                   </li>
                 ))}

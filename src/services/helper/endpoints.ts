@@ -11,10 +11,17 @@ export const endpoints = {
   },
   // CHANGED: admin has its own login API
   admin: {
-    login: "/admin/auth/login",
+    // CHANGED: removed -> login: "/admin/auth/login" (admin uses auth login)
     verifications: "/admin/verifications", // CHANGED: GET list, PATCH /:userId/approve, PATCH /:userId/reject
     hospitals: "/admin/hospitals", // CHANGED: GET list, PATCH /:id/status
     doctors: "/admin/doctors", // CHANGED: GET list, GET /:userId, GET /:userId/chambers, GET /:userId/schedule, PATCH /:userId/active, DELETE /:userId
+    users: "/admin/users", // CHANGED: GET list, PATCH /:userId/block
+    appointments: "/admin/appointments", // CHANGED: GET list (view only)
+    emergencyCases: "/admin/emergency-cases", // CHANGED: GET list (view only)
+    bedsAmbulances: "/admin/beds-ambulances", // CHANGED: GET overview (view only)
+    reviews: "/admin/reviews", // CHANGED: GET list (+stats), PATCH /:id { status, adminNote }
+    profile: "/admin/profile", // CHANGED: GET, PUT { name }, PUT /photo (key "photo"), DELETE /photo, PUT /password
+    dashboard: "/admin/dashboard", // CHANGED: GET stats + charts
   },
   hospital: {
     verification: "/hospital/verification", // GET, POST, PUT
@@ -22,8 +29,10 @@ export const endpoints = {
     departments: "/hospital/departments", // CHANGED: GET, POST, PUT /:id, PATCH /:id/status, DELETE /:id
     beds: "/hospital/beds", // CHANGED: GET, POST, PUT /:id, PATCH /:id/occupied, DELETE /:id
     ambulances: "/hospital/ambulances", // CHANGED: GET, POST, PUT /:id, PATCH /:id/dispatch, PATCH /:id/complete, PATCH /:id/status, DELETE /:id
-    emergency: "/hospital/emergency", // CHANGED: GET, POST, GET /:id, PUT /:id, PATCH /:id/assign, PATCH /:id/status, PATCH /branches/:id/er-status
+    emergency: "/hospital/emergency", // CHANGED: GET, POST, GET /:id, PUT /:id, PATCH /:id/assign, PATCH /:id/status
     bloodStock: "/hospital/blood-stock", // CHANGED: GET, PATCH (body: bloodGroup, action)
+    bloodRequests: "/hospital/blood-requests", // CHANGED: GET, POST, GET /banks, PATCH /:id/cancel
+    patientBloodRequests: "/hospital/patient-blood-requests", // CHANGED: GET, PATCH /:id/accept | reject | dispatch | deliver
     staff: "/hospital/staff", // CHANGED: GET, POST, GET /:id, PUT /:id, DELETE /:id
     doctors: "/hospital/doctors", // CHANGED: GET, GET /verified, POST /:doctorId, DELETE /:doctorId
     profile: "/hospital/profile", // CHANGED: GET, PUT
@@ -32,6 +41,7 @@ export const endpoints = {
     settingsPassword: "/hospital/settings/password", // CHANGED: PUT
     appointments: "/hospital/appointments", // CHANGED: GET ?date&doctorId&status (read-only)
     reviews: "/hospital/reviews", // CHANGED: GET (approved only, read-only)
+    reports: "/hospital/reports", // CHANGED: GET ?period=week|month|year (read-only)
     notifications: "/hospital/notifications", // CHANGED: GET ?unread, GET /unread-count, PATCH /:id/read, PATCH /read-all
     emergencyRequests: "/hospital/emergency-requests", // CHANGED: GET ?status=active, PATCH /:id/status
   },
@@ -53,6 +63,8 @@ export const endpoints = {
     prescriptions: "/doctor/prescriptions", // CHANGED: GET, GET /pending, POST, GET /:id, PUT /:id
     followUps: "/doctor/follow-ups", // CHANGED: GET, PATCH /:id/remind, /:id/reschedule, /:id/done
     notifications: "/doctor/notifications", // CHANGED: GET ?unread, GET /unread-count, PATCH /:id/read, PATCH /read-all
+    reviews: "/doctor/reviews", // CHANGED: GET my approved reviews
+    dashboard: "/doctor/dashboard", // CHANGED: GET ?chamberId
   },
   // CHANGED: patient profile API
   patient: {
@@ -63,7 +75,7 @@ export const endpoints = {
     dashboard: "/patient/dashboard", // CHANGED: Dashboard - GET counts + next + recent 5
     payments: "/patient/payments", // CHANGED: POST /create-order, /verify, /failed + GET (history), GET /:id/receipt
     prescriptions: "/patient/prescriptions", // CHANGED: GET, GET /follow-ups, GET /:id
-    emergency: "/patient/emergency", // CHANGED: Emergency (read-only) - GET (search, city, acceptingOnly), GET /filters, GET /:hospitalId
+    emergency: "/patient/emergency", // CHANGED: Emergency (read-only) - GET (search, city), GET /filters, GET /:hospitalId
     hospitals: "/patient/hospitals", // CHANGED: Find Hospitals - GET (search, filters, page), GET /filters, GET /:hospitalId
     medicalRecords: "/patient/medical-records", // CHANGED: Medical Records - GET ?type, POST (key "file"), GET /:id, PATCH /:id, DELETE /:id
     reviews: "/patient/reviews", // CHANGED: Reviews - GET, POST, GET /eligible, DELETE /:id, GET /doctor/:doctorId
@@ -72,6 +84,18 @@ export const endpoints = {
     notifications: "/patient/notifications", // CHANGED: GET ?unread, GET /unread-count, PATCH /:id/read, PATCH /read-all
     favorites: "/patient/favorites", // CHANGED: Saved - GET ?type, POST, GET /ids, DELETE /:id
     emergencyRequests: "/patient/emergency-requests", // CHANGED: GET, POST, PATCH /:id/cancel, PATCH /:id/location
+    bloodRequests: "/patient/blood-requests", // CHANGED: GET, POST (form-data), GET /providers, GET /:id, POST /:id/create-order, /verify, /failed, PATCH /:id/cancel, /:id/targets/:targetId/cancel, /:id/received
+  },
+  // CHANGED: blood bank / camp API
+  bloodBank: {
+    verification: "/blood-bank/verification", // GET, POST, PUT
+    inventory: "/blood-bank/inventory", // CHANGED: GET, PATCH /units, PATCH /low-limit
+    requests: "/blood-bank/requests", // CHANGED: GET, PATCH /:id/accept, /:id/reject, /:id/deliver
+    patientRequests: "/blood-bank/patient-requests", // CHANGED: patient -> blood bank. GET, PATCH /:id/accept | reject | dispatch | deliver
+    reports: "/blood-bank/reports", // CHANGED: GET
+    profile: "/blood-bank/profile", // CHANGED: GET, PUT
+    profilePhoto: "/blood-bank/profile/photo", // CHANGED: PUT (key "photo"), DELETE
+    notifications: "/blood-bank/notifications", // CHANGED: GET, GET /unread-count, PATCH /:id/read, PATCH /read-all
   },
   // CHANGED: public driver link (no login)
   track: {

@@ -7,6 +7,7 @@ import type {
   AmbulanceDispatchRequest,
   AmbulanceSaveRequest,
   AmbulanceStatusRequest,
+  AmbulanceType, // CHANGED: admin Beds and ambulances
 } from "../hospitalType/HospitalAmbulance.type" // CHANGED
 
 export type AdminFilterOption = {
@@ -187,6 +188,20 @@ export type AdminAppointment = {
   date: string
   time: string // "10:30 AM"
   status: AdminAppointmentStatus
+  cancelledBy: "patient" | "doctor" | "" // CHANGED: from the API
+}
+
+// CHANGED: counts for the 4 cards
+export type AdminAppointmentStats = Record<AdminAppointmentStatus, number>
+
+// CHANGED: what the appointments list thunk sends
+export type AdminAppointmentListParams = {
+  page: number
+  limit: number
+  search: string
+  doctorId: string
+  hospitalId: string
+  status: string
 }
 
 export type AdminBloodRequestStatus = "pending" | "accepted" | "delivered" | "rejected"
@@ -203,20 +218,44 @@ export type AdminBloodRequest = {
   emergency: boolean
 }
 
-export type AdminEmergencyStatus = "incoming" | "in-treatment" | "stable" | "closed"
+// CHANGED: real statuses from the backend EMERGENCY_STATUS (stable/closed removed)
+export type AdminEmergencyStatus = "incoming" | "arrived" | "in-treatment" | "admitted" | "discharged" | "transferred"
 
+// CHANGED: same fields as adminEmergencyController's reply
 export type AdminEmergencyCase = {
   id: string
   patient: string
-  age: number
+  age: number | null // CHANGED: can be unknown
   condition: string
+  priority: string // CHANGED
   hospital: string
   city: string
   ambulance: string // "" = came on their own
-  reportedAt: string // "12:40 AM"
+  reportedAt: string // CHANGED: ISO date from the API, formatted in the page
   status: AdminEmergencyStatus
 }
 
+// CHANGED: summary cards
+export type AdminEmergencyStats = {
+  incoming: number
+  arrived: number
+  inTreatment: number
+  admitted: number
+}
+
+// CHANGED: thunk input
+export type AdminEmergencyListParams = {
+  page: number
+  limit: number
+  search: string
+  hospitalId: string
+  status: string
+}
+
+// CHANGED: ICU status worked out by adminBedAmbulanceController
+export type AdminIcuStatus = "ok" | "critical" | "none"
+
+// CHANGED: same fields as adminBedAmbulanceController's reply (id = hospital id)
 export type AdminHospitalCapacity = {
   id: string
   hospital: string
@@ -225,17 +264,29 @@ export type AdminHospitalCapacity = {
   generalFree: number
   icuTotal: number
   icuFree: number
+  icuStatus: AdminIcuStatus
 }
 
 export type AdminAmbulanceStatus = "available" | "on-duty" | "maintenance"
 
+// CHANGED: added hospitalId + driverPhone; ambulanceType is the raw value ("bls", "als" ...)
 export type AdminAmbulance = {
   id: string
   vehicleNo: string
+  hospitalId: string
   hospital: string
   driver: string
-  ambulanceType: string
+  driverPhone: string
+  ambulanceType: AmbulanceType
   status: AdminAmbulanceStatus
+}
+
+// CHANGED: summary cards of the Beds and ambulances page
+export type AdminBedAmbulanceSummary = {
+  freeGeneral: number
+  freeIcu: number
+  ambulancesAvailable: number
+  ambulancesTotal: number
 }
 
 // ---------- Feedback ----------
@@ -256,6 +307,27 @@ export type AdminFeedback = {
   status: AdminFeedbackStatus
   reviewedOn: string // empty until reviewed
   adminRemarks: string // reason for rejecting, seen only by the admin
+}
+
+// CHANGED: card + tab counts from GET /admin/reviews
+export type AdminFeedbackStats = {
+  pending: number
+  approved: number
+  rejected: number
+}
+
+// CHANGED: list query
+export type AdminFeedbackListParams = {
+  status: AdminFeedbackStatus
+  target: string // "all" | "doctor" | "hospital"
+  search: string
+}
+
+// CHANGED: approve / reject body
+export type AdminFeedbackModerateParams = {
+  id: string
+  status: "approved" | "rejected"
+  adminNote: string
 }
 
 // CHANGED: one row of Doctor management (GET /admin/doctors)
@@ -332,4 +404,20 @@ export type AdminDoctorDetails = {
   submittedOn: string | null
   approvedOn: string | null
   documents: AdminHospitalDocument[] // same shape as hospital documents
+}
+
+// CHANGED: Users page cards
+export type AdminUserStats = {
+  total: number
+  active: number
+  blocked: number
+}
+
+// CHANGED: what the users list thunk sends
+export type AdminUserListParams = {
+  page: number
+  limit: number
+  search: string
+  role: string
+  status: string
 }

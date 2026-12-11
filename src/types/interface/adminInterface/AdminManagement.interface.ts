@@ -2,13 +2,24 @@ import type { ReactNode } from "react"
 import type { AdminStatusStyle } from "../../type/adminType/AdminDashboard.type"
 // CHANGED: added AdminDoctorRow, AdminDoctorStats, AdminDoctorDetails
 import type {
+  AdminAmbulance, // CHANGED: admin Beds and ambulances
+  AdminAppointment, // CHANGED
+  AdminAppointmentStats, // CHANGED
+  AdminBedAmbulanceSummary, // CHANGED
   AdminDoctorDetails,
   AdminDoctorRow,
   AdminDoctorStats,
+  AdminEmergencyCase, // CHANGED
+  AdminEmergencyStats, // CHANGED
+  AdminFeedback, // CHANGED: admin Feedback and reviews
+  AdminFeedbackStats, // CHANGED
   AdminFilterOption,
   AdminHospital,
+  AdminHospitalCapacity, // CHANGED
   AdminHospitalDetails,
   AdminPagination,
+  AdminUser, // CHANGED
+  AdminUserStats, // CHANGED
 } from "../../type/adminType/AdminManagement.type"
 import type { DoctorChamber } from "../../type/doctorType/DoctorChambers.type" // CHANGED
 import type { ChamberSchedule, DoctorLeave, SpecialSchedule } from "../../type/doctorType/DoctorSchedule.type" // CHANGED
@@ -136,4 +147,81 @@ export interface AdminDoctorOverviewProps {
 // CHANGED: tabs that have no API yet
 export interface AdminDoctorEmptyTabProps {
   text: string
+}
+
+// CHANGED: Users page state (same shape as AdminDoctorState)
+export interface AdminUserState {
+  isLoading: boolean
+  isError: string | null
+  adminUsers: AdminUser[]
+  stats: AdminUserStats
+  filters: {
+    search: string
+    role: string
+    status: string
+  }
+  pagination: AdminPagination
+}
+
+// CHANGED: state of adminAppointment.slice
+export interface AdminAppointmentState {
+  isLoading: boolean
+  isError: string | null
+  adminAppointments: AdminAppointment[]
+  stats: AdminAppointmentStats
+  doctorOptions: AdminFilterOption[]
+  hospitalOptions: AdminFilterOption[]
+  filters: {
+    search: string
+    doctorId: string
+    hospitalId: string
+    status: string
+  }
+  pagination: AdminPagination
+}
+
+// CHANGED: admin Emergency page state (same shape as AdminAppointmentState)
+export interface AdminEmergencyState {
+  isLoading: boolean
+  isError: string | null
+  cases: AdminEmergencyCase[]
+  stats: AdminEmergencyStats
+  hospitalOptions: AdminFilterOption[]
+  filters: {
+    search: string
+    hospitalId: string
+    status: string
+  }
+  pagination: AdminPagination
+}
+
+// CHANGED: admin Beds and ambulances page state (whole list loaded once, filtered in the page)
+export interface AdminBedAmbulanceState {
+  isLoading: boolean
+  isError: string | null
+  summary: AdminBedAmbulanceSummary
+  beds: AdminHospitalCapacity[]
+  ambulances: AdminAmbulance[]
+  hospitalOptions: AdminFilterOption[]
+  filters: {
+    search: string
+    hospitalId: string
+    status: string
+  }
+}
+
+// CHANGED: admin Feedback and reviews page state
+export interface AdminFeedbackState {
+  isLoading: boolean
+  isSaving: boolean // approve / reject in progress
+  isError: string | null
+  reviews: AdminFeedback[]
+  stats: AdminFeedbackStats
+  filters: {
+    status: AdminFeedbackStatus
+    target: string
+    search: string
+  }
+  rejectId: string // review whose reject popup is open ("" = closed)
+  message: string // success message on top
 }

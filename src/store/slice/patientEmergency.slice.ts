@@ -91,10 +91,6 @@ const patientEmergencySlice = createSlice({
     setPatientEmergencyFilter: (state, action: PayloadAction<PatientEmergencyFilterPayload>) => {
       state.filters = { ...state.filters, [action.payload.name]: action.payload.value }
     },
-    // "Accepting only" checkbox
-    setPatientEmergencyAcceptingOnly: (state, action: PayloadAction<boolean>) => {
-      state.filters = { ...state.filters, acceptingOnly: action.payload }
-    },
     resetPatientEmergencyFilters: (state) => {
       state.searchText = ""
       state.filters = emptyPatientEmergencyFilters
@@ -151,7 +147,6 @@ export const {
   setPatientEmergencySearchText,
   applyPatientEmergencySearch,
   setPatientEmergencyFilter,
-  setPatientEmergencyAcceptingOnly,
   resetPatientEmergencyFilters,
   clearPatientSelectedEmergency,
 } = patientEmergencySlice.actions

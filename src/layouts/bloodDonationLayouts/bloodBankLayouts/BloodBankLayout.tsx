@@ -1,144 +1,302 @@
-import { useEffect, useState } from "react"
+import { useEffect } from "react" // CHANGED: useState removed (notifications are in Redux now)
 import { Link, Navigate, Outlet, useLocation, useParams } from "react-router-dom"
+import { toast } from "sonner" // CHANGED
 
 import BloodBankSidebar from "./BloodBankSidebar"
 import BloodBankTopbar from "./BloodBankTopbar"
 
 
 import {
-  BLOOD_BANK_TODAY,
   bloodBankCardClass,
-  bloodBankNotifications,
-  roleLabels,
-} from "../../../constants/blood/bloodBankConstants/bloodBankDashboard.constants"
-import { bloodBankAccounts, verificationStatusStyles } from "../../../constants/blood/bloodBankConstants/bloodBankVerification.constants"
-import { DEFAULT_LOW_STOCK_LIMIT, bloodBankStock } from "../../../constants/blood/bloodBankConstants/bloodBankInventory.constants"
-import { bloodBankRequests } from "../../../constants/blood/bloodBankConstants/bloodBankRequest.constants"
+} from "../../../constants/blood/bloodBankConstants/bloodBankDashboard.constants" // CHANGED: bloodBankNotifications (mock) removed; BLOOD_BANK_TODAY, roleLabels removed
+// CHANGED: bloodBankAccounts / verificationStatusStyles import removed (no more sample banks)
+// CHANGED: DEFAULT_LOW_STOCK_LIMIT / bloodBankStock import removed (inventory comes from the API)
+// CHANGED: bloodBankRequests sample import removed (requests start empty)
 import {
   bloodBankPath,
-  formatIsoDate,
   getBloodBankSection,
   getNavLinksForRole,
   isSectionForRole,
 } from "../../../services/helper/blood/bloodBankHelper/bloodBankDashboard.helper"
 import { isBloodBankSectionLocked } from "../../../services/helper/blood/bloodBankHelper/bloodBankVerification.helper"
 import type { BloodBankOutletContext } from "../../../types/interface/blood/bloodBankInterface/BloodBankDashboard.interface"
-import type { BloodGroup, BloodStock } from "../../../types/type/public/Blood.type"
-import type { BloodBankNotification } from "../../../types/type/blood/bloodBankType/BloodBankDashboard.type"
-import type { BloodBankRequest } from "../../../types/type/blood/bloodBankType/BloodBankRequest.type"
+import type { BloodGroup } from "../../../types/type/public/Blood.type" // CHANGED: BloodStock no longer needed here
+import type { BloodBankRole, BloodBankNotificationApi } from "../../../types/type/blood/bloodBankType/BloodBankDashboard.type" // CHANGED: BloodBankNotification -> BloodBankNotificationApi
 import type {
   BloodBankAccount,
   BloodBankDocuments,
-  BloodBankVerification,
   BloodBankVerificationValues,
 } from "../../../types/type/blood/bloodBankType/BloodBankVerification.type"
 import BloodBankNavItem from "../../../components/bloodDonation/bloodBank/BloodBankNavItem"
 import BloodBankLockedSection from "../../../components/bloodDonation/bloodBank/BloodBankLockedSection"
+import { useAppDispatch, useAppSelector } from "../../../hooks/useRedux" // CHANGED
+import { getBloodBankProfileThunk, getBloodBankVerificationThunk, submitBloodBankVerificationThunk } from "../../../store/slice/bloodBank.slice" // CHANGED: + getBloodBankProfileThunk
+import {
+  getBloodInventoryThunk,
+  updateBloodUnitsThunk,
+  updateLowStockLimitThunk,
+} from "../../../store/slice/bloodInventory.slice" // CHANGED: real inventory
+import {
+  acceptBloodRequestThunk,
+  deliverBloodRequestThunk,
+  getBloodBankRequestsThunk,
+  rejectBloodRequestThunk,
+} from "../../../store/slice/bloodRequest.slice" // CHANGED: real blood requests
+import {
+  acceptBloodBankPatientRequestThunk,
+  deliverBloodBankPatientRequestThunk,
+  dispatchBloodBankPatientRequestThunk,
+  getBloodBankPatientRequestsThunk,
+  rejectBloodBankPatientRequestThunk,
+} from "../../../store/slice/bloodBankPatientRequest.slice" // CHANGED: patient requests
+import { socket } from "../../../socket" // CHANGED: Socket.IO client
+import {
+  addLiveNotification,
+  getBloodBankNotificationsThunk,
+  getBloodBankUnreadCountThunk,
+  markAllBloodBankNotificationsReadThunk,
+  markBloodBankNotificationReadThunk,
+} from "../../../store/slice/bloodBankNotification.slice" // CHANGED
 
 const BloodBankLayout = () => {
   const { pathname } = useLocation()
-  // :id of the child route, e.g. /bloodDonationDashboard/dashboard/bb1 -> "bb1"
+  // :id of the child route = logged in user's id (LoginForm opens /bloodDonationDashboard/dashboard/<user.id>)
   const { id = "" } = useParams()
 
-  // Verification of every sample blood bank, kept here so the sidebar unlocks right after a submit (UI only)
-  const [verifications, setVerifications] = useState<Record<string, BloodBankVerification>>(() =>
-    Object.fromEntries(bloodBankAccounts.map((account) => [account.id, account.verification])),
-  )
+  const dispatch = useAppDispatch() // CHANGED
+  const { user } = useAppSelector((state) => state.auth) // CHANGED: logged in blood bank / camp
+  const { verification, profile, isError } = useAppSelector((state) => state.bloodBank) // CHANGED: + profile (photo)
+  const { stock, lowStockLimit } = useAppSelector((state) => state.bloodInventory) // CHANGED: saved inventory, starts at 0
+  // CHANGED: "verifications" useState with the sample banks removed
 
-  // Kept here so the bell, dashboard, inventory and requests stay in sync (UI only, shared by the sample banks)
-  const [notifications, setNotifications] = useState<BloodBankNotification[]>(bloodBankNotifications)
-  const [stock, setStock] = useState<BloodStock>(bloodBankStock)
-  const [requests, setRequests] = useState<BloodBankRequest[]>(bloodBankRequests)
-  const [lowStockLimit, setLowStockLimit] = useState(DEFAULT_LOW_STOCK_LIMIT)
+  // CHANGED: notifications from Redux (was useState with mock bloodBankNotifications)
+  const { notifications, unreadCount } = useAppSelector((state) => state.bloodBankNotification)
+  // CHANGED: stock useState removed -> state.bloodInventory.stock
+  // CHANGED: real requests from the API (useState removed)
+  const { requests } = useAppSelector((state) => state.bloodRequest)
+  const { requests: patientRequests } = useAppSelector((state) => state.bloodBankPatientRequest) // CHANGED
+  // CHANGED: lowStockLimit useState removed -> state.bloodInventory.lowStockLimit
 
-  const unread = notifications.filter((notification) => notification.unread).length
-
-  const markRead = (notificationId: string) =>
-    setNotifications((prev) =>
-      prev.map((notification) => (notification.id === notificationId ? { ...notification, unread: false } : notification)),
-    )
-
-  const markAllRead = () => setNotifications((prev) => prev.map((notification) => ({ ...notification, unread: false })))
-
-  const updateRequest = (requestId: string, changes: Partial<BloodBankRequest>) =>
-    setRequests((prev) => prev.map((request) => (request.id === requestId ? { ...request, ...changes } : request)))
-
-  // Accepted units become "reserved" (see buildInventoryRows), so available goes down straight away
-  const acceptRequest = (requestId: string) => updateRequest(requestId, { status: "accepted" })
-
-  const rejectRequest = (requestId: string, reason: string) => updateRequest(requestId, { status: "rejected", rejectReason: reason })
-
-  // Delivered units leave the bank, so they are taken off the total
-  const deliverRequest = (requestId: string) => {
-    const request = requests.find((item) => item.id === requestId)
-    if (!request) return
-    setStock((prev) => ({ ...prev, [request.group]: Math.max(prev[request.group] - request.units, 0) }))
-    updateRequest(requestId, { status: "delivered" })
+  // CHANGED: API calls instead of local state
+  const markRead = (notificationId: string) => {
+    dispatch(markBloodBankNotificationReadThunk(notificationId))
   }
 
-  const updateStock = (group: BloodGroup, units: number) => setStock((prev) => ({ ...prev, [group]: units }))
+  const markAllRead = () => {
+    dispatch(markAllBloodBankNotificationsReadThunk())
+  }
+
+  // CHANGED: accept -> API; reserved units are worked out from accepted requests (buildInventoryRows)
+  const acceptRequest = async (requestId: string) => {
+    const response = await dispatch(acceptBloodRequestThunk(requestId))
+    if (acceptBloodRequestThunk.fulfilled.match(response)) return true
+    toast.error(response.payload?.message ?? "Could not accept the request.")
+    return false
+  }
+
+  // CHANGED: reject with reason -> API
+  const rejectRequest = async (requestId: string, reason: string) => {
+    const response = await dispatch(rejectBloodRequestThunk({ requestId, reason }))
+    if (rejectBloodRequestThunk.fulfilled.match(response)) return true
+    toast.error(response.payload?.message ?? "Could not reject the request.")
+    return false
+  }
+
+  // CHANGED: deliver -> API takes units off the saved total, so reload the inventory
+  const deliverRequest = async (requestId: string) => {
+    const response = await dispatch(deliverBloodRequestThunk(requestId))
+    if (deliverBloodRequestThunk.fulfilled.match(response)) {
+      dispatch(getBloodInventoryThunk())
+      return true
+    }
+    toast.error(response.payload?.message ?? "Could not mark as delivered.")
+    return false
+  }
+
+  // CHANGED: patient request actions (errors are toasted here, same as hospital requests)
+  const acceptPatientRequest = async (id: string) => {
+    const response = await dispatch(acceptBloodBankPatientRequestThunk(id))
+    if (acceptBloodBankPatientRequestThunk.fulfilled.match(response)) return true
+    toast.error(response.payload?.message ?? "Could not accept the request.")
+    return false
+  }
+
+  const rejectPatientRequest = async (id: string, reason: string) => {
+    const response = await dispatch(rejectBloodBankPatientRequestThunk({ id, reason }))
+    if (rejectBloodBankPatientRequestThunk.fulfilled.match(response)) return true
+    toast.error(response.payload?.message ?? "Could not reject the request.")
+    return false
+  }
+
+  const dispatchPatientRequest = async (id: string) => {
+    const response = await dispatch(dispatchBloodBankPatientRequestThunk(id))
+    if (dispatchBloodBankPatientRequestThunk.fulfilled.match(response)) return true
+    toast.error(response.payload?.message ?? "Could not mark as dispatched.")
+    return false
+  }
+
+  // deliver takes units out of the saved stock -> reload inventory
+  const deliverPatientRequest = async (id: string) => {
+    const response = await dispatch(deliverBloodBankPatientRequestThunk(id))
+    if (deliverBloodBankPatientRequestThunk.fulfilled.match(response)) {
+      dispatch(getBloodInventoryThunk())
+      return true
+    }
+    toast.error(response.payload?.message ?? "Could not mark as delivered.")
+    return false
+  }
+
+  // CHANGED: saves one group's units in the backend
+  const updateStock = async (group: BloodGroup, units: number) => {
+    const response = await dispatch(updateBloodUnitsThunk({ group, totalUnits: units }))
+    if (updateBloodUnitsThunk.fulfilled.match(response)) {
+      toast.success(response.payload.message)
+      return
+    }
+    toast.error(response.payload?.message ?? "Could not update units.")
+  }
+
+  // CHANGED: saves the low stock limit (Settings) in the backend
+  const changeLowStockLimit = async (limit: number) => {
+    const response = await dispatch(updateLowStockLimitThunk(limit))
+    if (updateLowStockLimitThunk.fulfilled.match(response)) {
+      toast.success(response.payload.message)
+      return
+    }
+    toast.error(response.payload?.message ?? "Could not update the low stock limit.")
+  }
 
   // every page opens from the top
   useEffect(() => {
     window.scrollTo({ top: 0 })
   }, [pathname])
 
-  const account = bloodBankAccounts.find((item) => item.id === id)
+  // CHANGED: load the real verification status once
+  useEffect(() => {
+    dispatch(getBloodBankVerificationThunk())
+  }, [dispatch])
 
-  // Missing or unknown id: pick one of the sample blood banks (until login is built)
-  if (!account) {
+  // CHANGED: inventory API works only after admin approval, so load it once approved
+  const verificationStatus = verification?.status
+  useEffect(() => {
+    if (verificationStatus === "approved") {
+      dispatch(getBloodInventoryThunk())
+      dispatch(getBloodBankProfileThunk()) // CHANGED: profile (photo) only exists after approval
+      dispatch(getBloodBankRequestsThunk()) // CHANGED: real requests (API works only after approval)
+      dispatch(getBloodBankPatientRequestsThunk()) // CHANGED: requests from patients
+    }
+  }, [dispatch, verificationStatus])
+
+  // CHANGED: Effect 1 (docs "Disconnection") - connect when the layout opens, close when it closes
+  // StrictMode in dev runs: connect -> disconnect -> connect (normal)
+  useEffect(() => {
+    socket.connect() // no-op if already connected
+
+    return () => {
+      socket.disconnect()
+    }
+  }, [])
+
+  // CHANGED: Effect 2 (docs) - named listeners, removed one by one in the cleanup, no dependencies
+  // Listener is in the layout (parent), not in BloodNotifications page -> nothing missed on other pages
+  useEffect(() => {
+    // first load + reload after a temporary disconnection (catch up on anything missed)
+    function onConnect() {
+      dispatch(getBloodBankNotificationsThunk())
+      dispatch(getBloodBankUnreadCountThunk())
+    }
+
+    // a new notification arrived from the server
+    function onNotification(value: BloodBankNotificationApi) {
+      dispatch(addLiveNotification(value))
+      toast(value.message) // shows on every page
+
+      // refresh the section the notification is about
+      if (value.type === "blood") {
+        dispatch(getBloodBankRequestsThunk())
+        dispatch(getBloodBankPatientRequestsThunk())
+      }
+      if (value.type === "stock") {
+        dispatch(getBloodInventoryThunk())
+      }
+      if (value.type === "system") {
+        dispatch(getBloodBankVerificationThunk()) // e.g. verification approved / rejected
+      }
+    }
+
+    // token expired (15 min) -> a normal API call refreshes the cookie, then connect again
+    async function onConnectError(error: Error) {
+      if (error.message === "TOKEN_INVALID") {
+        await dispatch(getBloodBankUnreadCountThunk())
+        socket.connect()
+      }
+    }
+
+    socket.on("connect", onConnect)
+    socket.on("notification", onNotification)
+    socket.on("connect_error", onConnectError)
+
+    return () => {
+      socket.off("connect", onConnect)
+      socket.off("notification", onNotification)
+      socket.off("connect_error", onConnectError)
+    }
+  }, [dispatch])
+
+  // CHANGED: URL id must be the logged in user's id (no more sample banks bb1, bc1...)
+  if (!user || user.id !== id) {
     return (
       <div className="flex min-h-screen items-center justify-center bg-blood-bg p-4">
         <div className={`${bloodBankCardClass} w-full max-w-md`}>
-          <h1 className="text-xl font-bold text-blood-navy">{id ? "Blood bank not found" : "Choose a blood bank"}</h1>
-          <p className="mt-1 text-sm text-blood-muted">
-            {id ? `No blood bank has the id "${id}". ` : ""}Open one of the sample blood banks.
-          </p>
-          <ul className="mt-4 flex flex-col gap-2">
-            {bloodBankAccounts.map((item) => {
-              const style = verificationStatusStyles[verifications[item.id].status]
-
-              return (
-                <li key={item.id}>
-                  <Link
-                    to={bloodBankPath("dashboard", item.id)}
-                    className="flex items-center justify-between gap-3 rounded-lg border border-blood-border px-4 py-3 text-sm font-semibold text-blood-navy no-underline hover:bg-blood-bg"
-                  >
-                    <span>
-                      {item.name}{" "}
-                      <span className="font-normal text-blood-muted">
-                        ({item.id}, {roleLabels[item.role]})
-                      </span>
-                    </span>
-                    <span className={`shrink-0 rounded-full px-3 py-1 text-xs font-semibold ${style.className}`}>{style.label}</span>
-                  </Link>
-                </li>
-              )
-            })}
-          </ul>
+          <h1 className="text-xl font-bold text-blood-navy">Blood bank not found</h1>
+          <p className="mt-1 text-sm text-blood-muted">You can open only your own dashboard.</p>
+          {user && (
+            <Link to={bloodBankPath("dashboard", user.id)} className="mt-4 inline-block text-sm font-semibold text-blood-primary-dark">
+              Go to my dashboard
+            </Link>
+          )}
         </div>
       </div>
     )
   }
 
-  const bank: BloodBankAccount = { ...account, verification: verifications[account.id] }
-  const status = bank.verification.status
+  // CHANGED: wait for the API before deciding which sections are locked
+  if (!verification) {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-blood-bg p-4">
+        <p className="text-sm text-blood-muted">{isError ?? "Loading your blood bank..."}</p>
+      </div>
+    )
+  }
+
+  // CHANGED: backend role "camp" = "bloodCamp" in the sidebar links
+  const bankRole: BloodBankRole = user.role === "camp" ? "bloodCamp" : "bloodBank"
+
+  // CHANGED: built from the logged in user + the verification from the API
+  const bank: BloodBankAccount = {
+    id: user.id,
+    name: verification.details.bankName || user.name,
+    city: verification.details.city,
+    role: bankRole,
+    photoUrl: profile?.photoUrl ?? "", // CHANGED
+    verification,
+  }
+  const status = verification.status
   const section = getBloodBankSection(pathname)
 
   // Sidebar shows only this role's links (like the admin-only Category link)
   const navLinks = getNavLinksForRole(bank.role)
 
-  const submitVerification = (details: BloodBankVerificationValues, documents: BloodBankDocuments) => {
-    const sent: BloodBankVerification = {
-      ...verifications[account.id],
-      status: "pending",
-      submittedOn: formatIsoDate(BLOOD_BANK_TODAY),
-      reviewedOn: "",
-      adminRemarks: "",
-      details,
-      documents,
+  // CHANGED: sends details + PDFs (POST first time, PUT after rejection -> decided in the thunk)
+  const submitVerification = async (details: BloodBankVerificationValues, documents: BloodBankDocuments) => {
+    const response = await dispatch(submitBloodBankVerificationThunk({ details, documents }))
+
+    if (submitBloodBankVerificationThunk.fulfilled.match(response)) {
+      toast.success(response.payload.message)
+      return true
     }
-    setVerifications((prev) => ({ ...prev, [account.id]: sent }))
+    toast.error(response.payload?.message ?? "Could not send the verification.")
+    return false
   }
 
   const outletContext: BloodBankOutletContext = {
@@ -154,7 +312,12 @@ const BloodBankLayout = () => {
     onAcceptRequest: acceptRequest,
     onRejectRequest: rejectRequest,
     onDeliverRequest: deliverRequest,
-    onChangeLowStockLimit: setLowStockLimit,
+    onChangeLowStockLimit: changeLowStockLimit, // CHANGED: API instead of local state
+    patientRequests, // CHANGED
+    onAcceptPatientRequest: acceptPatientRequest, // CHANGED
+    onRejectPatientRequest: rejectPatientRequest, // CHANGED
+    onDispatchPatientRequest: dispatchPatientRequest, // CHANGED
+    onDeliverPatientRequest: deliverPatientRequest, // CHANGED
   }
 
   // A camp-only URL typed by a blood bank goes back to the dashboard (like AdminProtect)
@@ -167,7 +330,7 @@ const BloodBankLayout = () => {
       <BloodBankSidebar bank={bank} navLinks={navLinks} />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <BloodBankTopbar bank={bank} unread={unread} />
+        <BloodBankTopbar bank={bank} unread={unreadCount} /> {/* CHANGED: count from Redux */}
 
         {/* Menu for small screens (the sidebar shows on large screens) */}
         <nav className="flex gap-2 overflow-x-auto bg-blood-primary p-2 lg:hidden">

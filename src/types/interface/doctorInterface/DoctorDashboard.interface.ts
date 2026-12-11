@@ -1,5 +1,6 @@
 import type { LucideIcon } from "lucide-react"
-import type { AppointmentStatus, DashboardChamber, DoctorAppointment, DoctorNotification, WeeklyPoint } from "../../type/doctorType/DoctorDashboard.type"
+// CHANGED: import line
+import type { AppointmentStatus, DashboardAppointment, DashboardChamber, DoctorDashboardData, DoctorNotification, WeeklyPoint } from "../../type/doctorType/DoctorDashboard.type"
 import type { ApplicationDocuments, ApplicationFormValues, DoctorAccount } from "../../type/doctorType/DoctorApplication.type"
 
 export interface DoctorOutletContext {
@@ -46,14 +47,19 @@ export interface StatusBadgeProps {
   status: AppointmentStatus
 }
 
+// CHANGED: replace TodayAppointmentsProps + NextAppointmentProps
 export interface TodayAppointmentsProps {
-  appointments: DoctorAppointment[]
-  chambers: DashboardChamber[]
+  appointments: DashboardAppointment[] // chamber name comes from API, no chambers prop
 }
 
 export interface NextAppointmentProps {
-  appointment?: DoctorAppointment
-  chambers: DashboardChamber[]
+  appointment: DashboardAppointment | null
+}
+
+// CHANGED: new
+export interface DoctorDashboardState extends DoctorDashboardData {
+  isLoading: boolean
+  error: string | null
 }
 
 export interface PatientsByChamberProps {

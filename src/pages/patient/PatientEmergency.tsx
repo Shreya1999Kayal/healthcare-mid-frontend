@@ -22,7 +22,6 @@ import {
   getPatientEmergencyFilterOptionsThunk,
   getPatientEmergencyThunk,
   resetPatientEmergencyFilters,
-  setPatientEmergencyAcceptingOnly,
   setPatientEmergencyFilter,
   setPatientEmergencySearchText,
 } from "../../store/slice/patientEmergency.slice"
@@ -85,7 +84,7 @@ const PatientEmergency = () => {
             <strong>{hospital.hospitalName}</strong>
             <span>{branch.name}</span>
             <span>
-              {branch.erAccepting ? "Accepting" : "Diverting"} · {hospital.totalFreeBeds} free bed(s)
+              {hospital.totalFreeBeds} free bed(s)
             </span>
             <a href={getDirectionsLink(branch.lat, branch.lng, `${branch.address}, ${branch.city}`)} target="_blank" rel="noreferrer">
               Get directions
@@ -139,15 +138,6 @@ const PatientEmergency = () => {
             </option>
           ))}
         </select>
-
-        <label className="flex items-center gap-2 text-sm text-patient-navy">
-          <input
-            type="checkbox"
-            checked={filters.acceptingOnly}
-            onChange={(e) => dispatch(setPatientEmergencyAcceptingOnly(e.target.checked))}
-          />
-          Accepting patients only
-        </label>
 
         <div className="flex gap-2">
           <button type="submit" className={`${patientPrimaryButtonClass} flex-1`}>

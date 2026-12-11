@@ -1,6 +1,7 @@
 import { useEffect } from "react"
 import L from "leaflet"
 import { MapContainer, Marker, Popup, TileLayer, useMap, useMapEvents } from "react-leaflet"
+import MapDebug from "./MapDebug" // DEBUG - remove later
 import { DEFAULT_MAP_CENTER, OSM_ATTRIBUTION, OSM_TILE_URL, mapPinIcons } from "./leafletSetup"
 import type { MapFitProps, MapPickProps, SevaMapProps } from "../../../types/interface/map.interface"
 
@@ -39,7 +40,14 @@ const SevaMap = ({ markers, heightClass = "h-72", onPick }: SevaMapProps) => {
     // relative z-0 keeps Leaflet's layers under dialogs / sidebar
     <div className={`relative z-0 w-full overflow-hidden rounded-xl border border-gray-200 ${heightClass}`}>
       <MapContainer center={DEFAULT_MAP_CENTER} zoom={5} scrollWheelZoom={false} className="h-full w-full">
-        <TileLayer url={OSM_TILE_URL} attribution={OSM_ATTRIBUTION} />
+        <TileLayer
+          url={OSM_TILE_URL}
+          attribution={OSM_ATTRIBUTION}
+          eventHandlers={{
+            tileerror: (event) => console.error("[MAP] tile error", event),
+            load: () => console.log("[MAP] tiles loaded"),
+          }}
+        />
 
         {markers.map((item) => (
           <Marker key={item.id} position={[item.lat, item.lng]} icon={mapPinIcons[item.kind]}>
@@ -48,6 +56,7 @@ const SevaMap = ({ markers, heightClass = "h-72", onPick }: SevaMapProps) => {
         ))}
 
         <FitToMarkers markers={markers} />
+        <MapDebug markers={markers} /> {/* DEBUG - remove later */}
         {onPick && <PickOnClick onPick={onPick} />}
       </MapContainer>
     </div>

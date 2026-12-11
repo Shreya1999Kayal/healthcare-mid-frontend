@@ -3,6 +3,7 @@ import type { LucideIcon } from "lucide-react"
 import type { BloodGroup, BloodStock } from "../../../type/public/Blood.type"
 import type { BloodBankNavLink, BloodBankNotification, BloodBankStatusStyle } from "../../../type/blood/bloodBankType/BloodBankDashboard.type"
 import type { BloodBankRequest } from "../../../type/blood/bloodBankType/BloodBankRequest.type"
+import type { BloodBankPatientRequest } from "../../../type/blood/bloodBankType/BloodBankRequest.type" // CHANGED
 import type {
   BloodBankAccount,
   BloodBankDocuments,
@@ -19,16 +20,22 @@ export interface BloodBankOutletContext {
   lowStockLimit: number
   onMarkRead: (notificationId: string) => void
   onMarkAllRead: () => void
-  onSubmitVerification: (details: BloodBankVerificationValues, documents: BloodBankDocuments) => void
+  onSubmitVerification: (details: BloodBankVerificationValues, documents: BloodBankDocuments) => Promise<boolean> // CHANGED: API call, true = sent
   onUpdateStock: (group: BloodGroup, units: number) => void
-  onAcceptRequest: (requestId: string) => void
-  onRejectRequest: (requestId: string, reason: string) => void
-  onDeliverRequest: (requestId: string) => void
+  onAcceptRequest: (requestId: string) => Promise<boolean> // CHANGED: API, true = saved
+  onRejectRequest: (requestId: string, reason: string) => Promise<boolean> // CHANGED
+  onDeliverRequest: (requestId: string) => Promise<boolean> // CHANGED
   onChangeLowStockLimit: (limit: number) => void
+  patientRequests: BloodBankPatientRequest[] // CHANGED: requests from patients
+  onAcceptPatientRequest: (id: string) => Promise<boolean> // CHANGED
+  onRejectPatientRequest: (id: string, reason: string) => Promise<boolean> // CHANGED
+  onDispatchPatientRequest: (id: string) => Promise<boolean> // CHANGED
+  onDeliverPatientRequest: (id: string) => Promise<boolean> // CHANGED
 }
 
 export interface BloodBankAvatarProps {
   name: string
+  photoUrl?: string // CHANGED: shows the photo when there is one
   className?: string
 }
 
@@ -106,4 +113,12 @@ export interface BloodBankNotificationItemProps {
 export interface BloodBankRecentNotificationsProps {
   notifications: BloodBankNotification[]
   bankId: string
+}
+
+// CHANGED: Notifications state in Redux (no useState)
+export interface BloodBankNotificationState {
+  notifications: BloodBankNotification[]
+  unreadCount: number // bell badge
+  isLoading: boolean
+  isError: string | null
 }

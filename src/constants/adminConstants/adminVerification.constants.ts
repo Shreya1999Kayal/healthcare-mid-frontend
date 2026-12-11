@@ -76,3 +76,49 @@ export const adminDoctorDocumentTitles: Record<string, string> = {
   identityProof: "Identity proof",
   experienceCertificate: "Experience certificate",
 }
+
+// CHANGED: labels for the blood bank / camp details in the review modal (same keys as the backend)
+export const adminBloodBankDetailLabels: Record<string, string> = {
+  licenceNo: "Licence no",
+  bankType: "Blood bank type",
+  linkedHospital: "Linked hospital",
+  establishedYear: "Established",
+  medicalOfficer: "Medical officer",
+  officerRegNo: "Officer registration no",
+  email: "Email",
+  phone: "Phone",
+  pincode: "Pincode",
+  address: "Address",
+}
+
+// CHANGED: titles for the blood bank / camp documents in the review modal
+export const adminBloodBankDocumentTitles: Record<string, string> = {
+  licence: "Blood bank licence",
+  registrationCertificate: "Registration certificate",
+  addressProof: "Address proof",
+  nbtcCertificate: "NBTC / SBTC certificate",
+}
+
+// CHANGED: page heading per role (was in the 4 separate page files)
+export const adminVerificationPages: Record<AdminApplicantRole, { title: string; subtitle: string }> = {
+  doctor: {
+    title: "Doctor verification",
+    subtitle: "Check doctor ID, certificates and Aadhaar before the doctor dashboard unlocks.",
+  },
+  hospital: {
+    title: "Hospital verification",
+    subtitle: "Check registration, NABH and fire safety certificates.",
+  },
+  bloodBank: {
+    title: "Blood bank verification",
+    subtitle: "Check licence, registration and NBTC / SBTC certificate of blood banks.",
+  },
+  camp: {
+    title: "Camp verification",
+    subtitle: "Check licence and registration of camp organisers.",
+  },
+  donor: {
+    title: "Donor verification",
+    subtitle: "Check donor ID proof and blood group report.",
+  },
+}

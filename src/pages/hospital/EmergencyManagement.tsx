@@ -1,10 +1,8 @@
 import { useEffect, useState } from "react" // CHANGED: useEffect added
 import { useParams } from "react-router-dom" // CHANGED: hospital id for the details link
 import { Ambulance, CircleCheck, Plus, Search, Siren, TriangleAlert } from "lucide-react"
-import { toast } from "sonner" // CHANGED: show API errors
 import EmergencyCaseCard from "../../components/hospital/EmergencyCaseCard"
 import EmergencyCaseForm from "../../components/hospital/EmergencyCaseForm"
-import EmergencyErStatus from "../../components/hospital/EmergencyErStatus" // CHANGED
 import EmergencyIncomingRequests from "../../components/hospital/EmergencyIncomingRequests" // CHANGED: patient requests
 import HospitalSummaryCard from "../../components/hospital/HospitalSummaryCard"
 import {
@@ -24,10 +22,9 @@ import {
 } from "../../services/helper/hospitalHelper/hospitalEmergency.helper"
 import { useAppDispatch, useAppSelector } from "../../hooks/useRedux" // CHANGED
 import { useHospitalEmergency } from "../../hooks/useHospitalEmergency" // CHANGED
-import { changeErStatusThunk, setEmergencyBranchFilter } from "../../store/slice/hospital.slice" // CHANGED
+import { setEmergencyBranchFilter } from "../../store/slice/hospital.slice" // CHANGED
 import { getHospitalDoctorsThunk } from "../../store/slice/hospitalDoctor.slice" // CHANGED
 import type { EmergencyCaseFormValues, EmergencyFilter } from "../../types/type/hospitalType/HospitalEmergency.type"
-import type { HospitalBranch } from "../../types/type/hospitalType/HospitalBranch.type"
 
 // CHANGED: same pill style for status pills and branch pills
 const pillClass = (selected: boolean) =>
@@ -82,17 +79,6 @@ const EmergencyManagement = () => {
     }
   }
 
-  // CHANGED: accepting <-> diverting for one branch
-  const toggleEr = async (branch: HospitalBranch) => {
-    const response = await dispatch(changeErStatusThunk({ branchId: branch.id, accepting: branch.erAccepting === false }))
-
-    if (changeErStatusThunk.fulfilled.match(response)) {
-      setMessage(response.payload.message)
-    } else {
-      toast.error(response.payload?.message ?? "Could not change the ER status.")
-    }
-  }
-
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
@@ -113,9 +99,6 @@ const EmergencyManagement = () => {
           </button>
         )}
       </div>
-
-      {/* CHANGED: ER status per branch */}
-      <EmergencyErStatus branches={activeBranches} onToggle={toggleEr} />
 
       {/* CHANGED: Request ambulance / I'm coming / Book bed from patients */}
       <EmergencyIncomingRequests />

@@ -1,11 +1,7 @@
-import type { DoctorAppointment } from "../../../types/type/doctorType/DoctorDashboard.type"
 import type { DoctorReview, RatingBreakdownRow, ReviewSort, ReviewStarFilter } from "../../../types/type/doctorType/DoctorReviews.type"
 
-// Scope rule: a review counts only if its visit was completed
-export const getVerifiedReviews = (reviews: DoctorReview[], appointments: DoctorAppointment[]) =>
-  reviews.filter((review) =>
-    appointments.some((appointment) => appointment.id === review.appointmentId && appointment.status === "completed"),
-  )
+// CHANGED: getVerifiedReviews + getPublishedReviews removed,
+// the backend sends only this doctor's approved reviews from completed visits
 
 export const getRatingBreakdown = (reviews: DoctorReview[]): RatingBreakdownRow[] =>
   [5, 4, 3, 2, 1].map((stars) => {
@@ -24,7 +20,3 @@ export const sortReviews = (reviews: DoctorReview[], sort: ReviewSort) =>
     if (sort === "lowest") return a.rating - b.rating || byDate
     return byDate
   })
-
-// Only this doctor's reviews that the admin has approved
-export const getPublishedReviews = (reviews: DoctorReview[], doctorId: string) =>
-  reviews.filter((review) => review.doctorId === doctorId && review.status === "approved")

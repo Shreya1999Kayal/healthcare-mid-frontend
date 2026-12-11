@@ -8,8 +8,8 @@ const AdminSummaryCard = ({ label, value, hint, icon: Icon }: AdminSummaryCardPr
         <Icon size={22} />
       </span>
       <div>
-        <p className="text-2xl font-extrabold leading-none text-admin-navy">{value}</p>
-        <p className="mt-1 text-sm font-semibold text-admin-navy">{label}</p>
+        <p className="text-2xl font-extrabold leading-none text-admin-text">{value}</p>
+        <p className="mt-1 text-sm font-semibold text-admin-text">{label}</p>
         <p className="text-xs text-admin-muted">{hint}</p>
       </div>
     </article>

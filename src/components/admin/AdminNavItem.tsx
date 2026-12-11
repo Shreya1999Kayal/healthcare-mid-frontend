@@ -10,14 +10,15 @@ const AdminNavItem = ({ label, to, icon: Icon, badge = 0, compact = false }: Adm
       to={to}
       className={({ isActive }) =>
         `flex items-center font-medium no-underline transition-colors ${sizeClass} ${
-          isActive ? "bg-white text-admin-primary-dark shadow-sm" : "text-white/85 hover:bg-white/15 hover:text-white"
+          isActive ? "bg-admin-primary text-white shadow-sm" : "text-white/85 hover:bg-white/15 hover:text-white" // CHANGED: was bg-admin-card (after row 3) + primary-dark text
         }`
       }
     >
       {!compact && <Icon size={18} />}
       {label}
+      {/* CHANGED: same badge fix as the sidebar */}
       {badge > 0 && (
-        <span className="ml-auto rounded-full bg-amber-400 px-2 py-0.5 text-[11px] font-bold text-admin-navy">{badge}</span>
+        <span className="ml-auto rounded-full bg-admin-warning px-2 py-0.5 text-[11px] font-bold text-admin-bg">{badge}</span>
       )}
     </NavLink>
   )

@@ -90,15 +90,15 @@ const DonorManagement = () => {
           return (
             <tr key={donor.id} className={adminRowClass}>
               <td className={adminCellClass}>
-                <p className="font-semibold text-admin-navy">{donor.name}</p>
+                <p className="font-semibold text-admin-text">{donor.name}</p>
                 <p className="text-xs text-admin-muted">{donor.phone}</p>
               </td>
               <td className={`${adminCellClass} font-extrabold text-red-600`}>{donor.bloodGroup}</td>
-              <td className={`${adminCellClass} text-admin-navy`}>{donor.city}</td>
-              <td className={`${adminCellClass} text-admin-navy`}>
+              <td className={`${adminCellClass} text-admin-text`}>{donor.city}</td>
+              <td className={`${adminCellClass} text-admin-text`}>
                 {donor.lastDonation ? formatAdminDate(donor.lastDonation) : "Never"}
               </td>
-              <td className={`${adminCellClass} text-admin-navy`}>{donor.donations}</td>
+              <td className={`${adminCellClass} text-admin-text`}>{donor.donations}</td>
               <td className={adminCellClass}>
                 {eligible ? (
                   <AdminStatusBadge style={{ label: "Eligible", className: "bg-emerald-50 text-emerald-700" }} />

@@ -1,10 +1,10 @@
 import { bloodBankCardClass } from "../../../constants/blood/bloodBankConstants/bloodBankDashboard.constants"
-import { getHospital } from "../../../services/helper/blood/bloodBankHelper/bloodBankDashboard.helper"
+// CHANGED: removed  import { getHospital } ...  (name + location come from the API)
 import type { TopHospitalsTableProps } from "../../../types/interface/blood/bloodBankInterface/BloodBankReport.interface"
 
 const TopHospitalsTable = ({ supplies }: TopHospitalsTableProps) => {
-  const sorted = [...supplies].sort((a, b) => b.units - a.units)
-  const maxUnits = sorted[0]?.units ?? 1
+  // CHANGED: API already sorts by units
+  const maxUnits = supplies[0]?.units ?? 1
 
   return (
     <section className={`${bloodBankCardClass} overflow-x-auto`}>
@@ -19,15 +19,13 @@ const TopHospitalsTable = ({ supplies }: TopHospitalsTableProps) => {
           </tr>
         </thead>
         <tbody className="divide-y divide-blood-border">
-          {sorted.map((supply, index) => {
-            const hospital = getHospital(supply.hospitalId)
-
+          {supplies.map((supply, index) => {
             return (
               <tr key={supply.hospitalId}>
                 <td className="py-3 font-bold text-blood-primary-dark">{index + 1}</td>
                 <td className="py-3">
-                  <p className="font-semibold text-blood-navy">{hospital?.name ?? "Unknown hospital"}</p>
-                  <p className="text-xs text-blood-muted">{hospital?.location}</p>
+                  <p className="font-semibold text-blood-navy">{supply.hospitalName}</p> {/* CHANGED */}
+                  <p className="text-xs text-blood-muted">{supply.location}</p> {/* CHANGED */}
                 </td>
                 <td className="py-3 text-blood-navy">{supply.requests}</td>
                 <td className="py-3">

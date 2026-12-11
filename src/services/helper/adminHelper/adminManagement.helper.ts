@@ -13,7 +13,7 @@ import type {
 } from "../../../types/type/adminType/AdminManagement.type"
 // CHANGED
 import type { ApiResponse } from "../../../types/interface/auth.interface"
-import type { AdminDoctorRow, AdminDoctorStats, AdminHospital, AdminPagination, ApiAdminHospital } from "../../../types/type/adminType/AdminManagement.type"
+import type { AdminAmbulance, AdminAppointment, AdminAppointmentStats, AdminBedAmbulanceSummary, AdminDoctorRow, AdminDoctorStats, AdminEmergencyCase, AdminEmergencyStats, AdminFeedback, AdminFeedbackStats, AdminHospital, AdminHospitalCapacity, AdminPagination, AdminUser, AdminUserStats, ApiAdminHospital } from "../../../types/type/adminType/AdminManagement.type"
 
 // Search box: true when the box is empty or any value contains the text
 export const matchesSearch = (search: string, values: string[]) => {
@@ -85,6 +85,63 @@ export const getDoctorsFromResponse = (response: ApiResponse) => {
     stats: AdminDoctorStats
     specialisations: string[]
     pagination: AdminPagination
+  }
+  return data
+}
+
+// CHANGED: reads the users list reply ("2026-11-30T..." -> "2026-11-30")
+export const getUsersFromResponse = (response: ApiResponse) => {
+  const data = response.data as { users: AdminUser[]; stats: AdminUserStats; pagination: AdminPagination }
+  return {
+    users: data.users.map((user) => ({ ...user, joinedOn: user.joinedOn.slice(0, 10) })),
+    stats: data.stats,
+    pagination: data.pagination,
+  }
+}
+
+// CHANGED: reads the appointments list reply
+export const getAppointmentsFromResponse = (response: ApiResponse) => {
+  const data = response.data as {
+    appointments: AdminAppointment[]
+    stats: AdminAppointmentStats
+    doctorOptions: AdminFilterOption[]
+    hospitalOptions: AdminFilterOption[]
+    pagination: AdminPagination
+  }
+  return data
+}
+
+// CHANGED: reads the emergency list reply
+export const getEmergencyCasesFromResponse = (response: ApiResponse) => {
+  const data = response.data as {
+    cases: AdminEmergencyCase[]
+    stats: AdminEmergencyStats
+    hospitalOptions: AdminFilterOption[]
+    pagination: AdminPagination
+  }
+  return data
+}
+
+// CHANGED: "2026-12-08T19:10:00Z" -> "9 Dec, 12:40 am"
+export const formatReportedAt = (iso: string) =>
+  new Date(iso).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })
+
+// CHANGED: reads the beds + ambulances reply
+export const getBedsAmbulancesFromResponse = (response: ApiResponse) => {
+  const data = response.data as {
+    summary: AdminBedAmbulanceSummary
+    beds: AdminHospitalCapacity[]
+    ambulances: AdminAmbulance[]
+    hospitalOptions: AdminFilterOption[]
+  }
+  return data
+}
+
+// CHANGED: reads the reviews reply
+export const getFeedbacksFromResponse = (response: ApiResponse) => {
+  const data = response.data as {
+    feedbacks: AdminFeedback[]
+    stats: AdminFeedbackStats
   }
   return data
 }

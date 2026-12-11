@@ -1,4 +1,4 @@
-import { useEffect } from "react" // CHANGED
+import { useEffect } from "react"
 import { CalendarCheck, Star, Users, UserRoundCheck } from "lucide-react"
 import { Link, useOutletContext } from "react-router-dom"
 import NextAppointment from "../../components/doctor/NextAppointment"
@@ -7,10 +7,10 @@ import RecentNotifications from "../../components/doctor/RecentNotifications"
 import SummaryCard from "../../components/doctor/SummaryCard"
 import TodayAppointments from "../../components/doctor/TodayAppointments"
 import WeeklyChart from "../../components/doctor/WeeklyChart"
-import { ALL_CHAMBERS, doctorAppointments, doctorChambers, weeklyAppointments } from "../../constants/doctorConstants/doctorDashboard.constants"
-import { doctorPath, filterByChamber } from "../../services/helper/doctorHelper/doctorDashboard.helper"
-import { useAppDispatch, useAppSelector } from "../../hooks/useRedux" // CHANGED
-import { getDoctorNotificationsThunk } from "../../store/slice/doctorNotification.slice" // CHANGED
+import { doctorPath } from "../../services/helper/doctorHelper/doctorDashboard.helper" // CHANGED: filterByChamber + mock imports removed
+import { useAppDispatch, useAppSelector } from "../../hooks/useRedux"
+import { getDoctorNotificationsThunk } from "../../store/slice/doctorNotification.slice"
+import { getDoctorDashboardThunk } from "../../store/slice/doctorDashboard.slice" // CHANGED
 import type { DoctorOutletContext } from "../../types/interface/doctorInterface/DoctorDashboard.interface"
 
 const quickLinks = [
@@ -20,26 +20,22 @@ const quickLinks = [
 ]
 
 const DoctorDashboard = () => {
-  const { doctor, chamberId } = useOutletContext<DoctorOutletContext>() // CHANGED: notifications removed from outlet context
-  const dispatch = useAppDispatch() // CHANGED
-  const { notifications } = useAppSelector((state) => state.doctorNotification) // CHANGED: real notifications from Redux
+  const { doctor, chamberId } = useOutletContext<DoctorOutletContext>()
+  const dispatch = useAppDispatch()
+  const { notifications } = useAppSelector((state) => state.doctorNotification)
+  // CHANGED: real dashboard data from Redux
+  const { stats, todayAppointments, nextAppointment, patientsByChamber, weekly, isLoading, error } = useAppSelector(
+    (state) => state.doctorDashboard,
+  )
 
-  // CHANGED: load latest notifications for the "Latest notifications" card
   useEffect(() => {
     dispatch(getDoctorNotificationsThunk())
   }, [dispatch])
 
-  // Still mock data (doctorAppointments, doctorChambers, weeklyAppointments) - will move to real API later
-  const appointments = filterByChamber(doctorAppointments, chamberId)
-  const selectedChambers =
-    chamberId === ALL_CHAMBERS ? doctorChambers : doctorChambers.filter((chamber) => chamber.id === chamberId)
-
-  const todayAppointments = appointments.filter((appointment) => appointment.day === "today")
-  const waiting = todayAppointments.filter((appointment) => appointment.status === "checked-in").length
-  const nextAppointment = todayAppointments.find(
-    (appointment) => appointment.status === "checked-in" || appointment.status === "confirmed",
-  )
-  const totalPatients = selectedChambers.reduce((sum, chamber) => sum + chamber.patients, 0)
+  // CHANGED: load again whenever the topbar chamber changes
+  useEffect(() => {
+    dispatch(getDoctorDashboardThunk(chamberId))
+  }, [dispatch, chamberId])
 
   const todayLabel = new Date().toLocaleDateString("en-IN", {
     weekday: "long",
@@ -68,29 +64,29 @@ const DoctorDashboard = () => {
         </div>
       </div>
 
+      {/* CHANGED: loading / error message */}
+      {isLoading && <p className="text-sm text-doctor-muted">Loading dashboard...</p>}
+      {error && <p className="text-sm text-red-600">{error}</p>}
+
+      {/* CHANGED: all 4 cards from stats */}
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <SummaryCard label="Today's appointments" value={todayAppointments.length} hint="Booked for today" icon={CalendarCheck} />
-        <SummaryCard label="Patients waiting" value={waiting} hint="Checked in, not seen yet" icon={UserRoundCheck} />
-        <SummaryCard label="Total patients" value={totalPatients} hint="Seen so far" icon={Users} />
-        <SummaryCard
-          label="Rating"
-          value={doctor.rating.toFixed(1)}
-          hint={`${doctor.reviewsCount} reviews`}
-          icon={Star}
-        />
+        <SummaryCard label="Today's appointments" value={stats.today} hint="Booked for today" icon={CalendarCheck} />
+        <SummaryCard label="Patients waiting" value={stats.waiting} hint="Checked in, not seen yet" icon={UserRoundCheck} />
+        <SummaryCard label="Total patients" value={stats.totalPatients} hint="Seen so far" icon={Users} />
+        <SummaryCard label="Rating" value={stats.rating.toFixed(1)} hint={`${stats.reviewsCount} reviews`} icon={Star} />
       </div>
 
       <div className="grid gap-6 xl:grid-cols-3">
         <div className="xl:col-span-2">
-          <TodayAppointments appointments={todayAppointments} chambers={doctorChambers} />
+          <TodayAppointments appointments={todayAppointments} /> {/* CHANGED */}
         </div>
-        <NextAppointment appointment={nextAppointment} chambers={doctorChambers} />
+        <NextAppointment appointment={nextAppointment} /> {/* CHANGED */}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2 xl:grid-cols-3">
-        <PatientsByChamber chambers={doctorChambers} />
-        <WeeklyChart data={weeklyAppointments} />
-        <RecentNotifications notifications={notifications.slice(0, 4)} /> {/* CHANGED: real data */}
+        <PatientsByChamber chambers={patientsByChamber} /> {/* CHANGED: real counts */}
+        <WeeklyChart data={weekly} /> {/* CHANGED: last 7 days from API */}
+        <RecentNotifications notifications={notifications.slice(0, 4)} />
       </div>
     </div>
   )

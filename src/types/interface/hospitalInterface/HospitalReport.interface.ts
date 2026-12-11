@@ -1,5 +1,5 @@
 import type { LucideIcon } from "lucide-react"
-import type { BreakdownItem, ReportKpi, TopDoctor, TrendPoint } from "../../type/hospitalType/HospitalReport.type"
+import type { BreakdownItem, HospitalReport, ReportKpi, ReportPeriod, TopDoctor, TrendPoint } from "../../type/hospitalType/HospitalReport.type" // CHANGED: + HospitalReport, ReportPeriod
 
 export interface ReportKpiCardProps {
   kpi: ReportKpi
@@ -21,4 +21,12 @@ export interface BreakdownBarsProps {
 
 export interface TopDoctorsTableProps {
   doctors: TopDoctor[]
+}
+
+// CHANGED: Reports state (everything in Redux, no useState)
+export interface HospitalReportState {
+  isLoading: boolean
+  isError: string | null
+  report: HospitalReport
+  period: ReportPeriod
 }

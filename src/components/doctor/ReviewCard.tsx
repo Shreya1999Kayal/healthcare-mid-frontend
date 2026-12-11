@@ -5,7 +5,7 @@ import { doctorCardClass } from "../../constants/doctorConstants/doctorDashboard
 import { formatIsoDate } from "../../services/helper/doctorHelper/doctorDashboard.helper"
 import type { ReviewCardProps } from "../../types/interface/doctorInterface/DoctorReviews.interface"
 
-const ReviewCard = ({ review, chamberName }: ReviewCardProps) => {
+const ReviewCard = ({ review }: ReviewCardProps) => { // CHANGED: chamberName prop removed
   return (
     <article className={`${doctorCardClass} flex flex-col gap-3`}>
       <div className="flex items-start justify-between gap-3">
@@ -14,7 +14,7 @@ const ReviewCard = ({ review, chamberName }: ReviewCardProps) => {
           <div>
             <p className="font-semibold text-doctor-navy">{review.patient}</p>
             <p className="text-xs text-doctor-muted">
-              {chamberName} · {formatIsoDate(review.date)}
+              {review.chamberName} · {formatIsoDate(review.date)} {/* CHANGED: chamber name from the API */}
             </p>
           </div>
         </div>

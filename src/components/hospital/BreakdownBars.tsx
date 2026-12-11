@@ -10,6 +10,8 @@ const BreakdownBars = ({ title, items, suffix = "", max, showShare = false }: Br
   return (
     <section className={hospitalCardClass}>
       <h2 className="mb-4 text-lg font-bold text-hospital-navy">{title}</h2>
+      {/* CHANGED: empty state when the API has nothing for this period */}
+      {items.length === 0 && <p className="text-sm text-hospital-muted">No data yet.</p>}
       <ul className="flex flex-col gap-4">
         {items.map((item) => (
           <li key={item.label}>

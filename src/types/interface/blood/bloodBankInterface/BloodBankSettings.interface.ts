@@ -1,5 +1,5 @@
 import type { ReactNode } from "react"
-import type { BloodBankNotificationPreferences } from "../../../type/blood/bloodBankType/BloodBankSettings.type"
+// CHANGED: removed BloodBankNotificationPreferences import (type deleted)
 
 export interface BloodBankSettingsSectionProps {
   title: string
@@ -13,10 +13,7 @@ export interface BloodBankSwitchProps {
   onChange: () => void
 }
 
-export interface BloodBankNotificationPreferencesFormProps {
-  preferences: BloodBankNotificationPreferences
-  onSave: (preferences: BloodBankNotificationPreferences) => void
-}
+// CHANGED: removed BloodBankNotificationPreferencesFormProps (component deleted)
 
 export interface LowStockLimitFormProps {
   limit: number

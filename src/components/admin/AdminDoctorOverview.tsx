@@ -39,27 +39,27 @@ const AdminDoctorOverview = ({ details }: AdminDoctorOverviewProps) => {
         {details.photoUrl ? (
           <img src={details.photoUrl} alt={details.name} className="h-20 w-20 rounded-full object-cover" />
         ) : (
-          <div className="flex h-20 w-20 items-center justify-center rounded-full bg-admin-bg text-xl font-bold text-admin-navy">
+          <div className="flex h-20 w-20 items-center justify-center rounded-full bg-admin-bg text-xl font-bold text-admin-text">
             {details.name.charAt(0)}
           </div>
         )}
-        <p className="flex-1 text-sm text-admin-navy">{details.bio || "No bio added yet."}</p>
+        <p className="flex-1 text-sm text-admin-text">{details.bio || "No bio added yet."}</p>
       </section>
 
       <section className={adminCardClass}>
-        <h2 className="mb-3 text-lg font-bold text-admin-navy">Doctor details</h2>
+        <h2 className="mb-3 text-lg font-bold text-admin-text">Doctor details</h2>
         <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {rows.map((row) => (
             <div key={row.label} className="rounded-lg bg-admin-bg px-3 py-2">
               <dt className="text-xs text-admin-muted">{row.label}</dt>
-              <dd className="text-sm font-semibold text-admin-navy">{row.value || "—"}</dd>
+              <dd className="text-sm font-semibold text-admin-text">{row.value || "—"}</dd>
             </div>
           ))}
         </dl>
       </section>
 
       <section className={adminCardClass}>
-        <h2 className="mb-3 text-lg font-bold text-admin-navy">Documents</h2>
+        <h2 className="mb-3 text-lg font-bold text-admin-text">Documents</h2>
         <div className="grid gap-3 sm:grid-cols-3">
           {details.documents.map((document) => (
             <div key={document.key} className="rounded-lg bg-admin-bg px-3 py-2">
@@ -69,7 +69,7 @@ const AdminDoctorOverview = ({ details }: AdminDoctorOverviewProps) => {
                   {document.fileName || "Open file"}
                 </a>
               ) : (
-                <p className="text-sm font-semibold text-admin-navy">Not uploaded</p>
+                <p className="text-sm font-semibold text-admin-text">Not uploaded</p>
               )}
             </div>
           ))}

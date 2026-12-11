@@ -24,7 +24,7 @@ const BloodBankSidebar = ({ bank, navLinks }: BloodBankSidebarProps) => {
       </Link>
 
       <div className="mx-4 mb-4 flex items-center gap-3 rounded-xl bg-white/15 p-3">
-        <BloodBankAvatar name={bank.name} className="h-11 w-11" />
+        <BloodBankAvatar name={bank.name} photoUrl={bank.photoUrl} className="h-11 w-11" /> {/* CHANGED */}
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold">{bank.name}</p>
           <p className="truncate text-xs text-white/75">{bank.city}</p>

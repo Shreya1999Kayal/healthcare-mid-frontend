@@ -1,4 +1,5 @@
 import type { BloodGroup } from "../public/Blood.type"
+import type { BloodComponent, RequestUrgency } from "../hospitalType/HospitalBlood.type" // CHANGED: same values as backend
 
 // ---------- Appointments ----------
 export type PatientAppointmentStatus = "pending" | "confirmed" | "completed" | "cancelled"
@@ -180,31 +181,135 @@ export type PatientPrescriptionData = {
 }
 
 // ---------- Blood requests ----------
-export type PatientBloodRequestStatus = "pending" | "accepted" | "delivered" | "rejected" | "cancelled"
+// CHANGED: one request -> many providers (hospital / blood bank / donor), ₹30 each
 
+export type PatientBloodTargetType = "hospital" | "bloodBank" | "donor"
+
+// whole request (same as backend PATIENT_BLOOD_STATUS)
+export type PatientBloodRequestStatus = "awaitingPayment" | "waiting" | "accepted" | "dispatched" | "delivered" | "closed"
+
+// one provider row (same as backend BLOOD_TARGET_STATUS)
+export type PatientBloodTargetStatus =
+  | "pending"
+  | "accepted"
+  | "dispatched"
+  | "delivered"
+  | "rejected"
+  | "cancelled"
+  | "autoCancelled"
+  | "expired"
+
+export type PatientRefundStatus = "none" | "processing" | "refunded" | "failed"
+
+// same shape as backend toTargetData
+export type PatientBloodTarget = {
+  id: string
+  targetType: PatientBloodTargetType
+  name: string
+  city: string
+  status: PatientBloodTargetStatus
+  rejectReason: string
+  refundAmount: number // ₹25
+  refundStatus: PatientRefundStatus
+  acceptedAt: string | null
+  dispatchedAt: string | null
+  deliveredAt: string | null
+  endedAt: string | null
+}
+
+// same shape as backend toRequestData
 export type PatientBloodRequest = {
   id: string
-  bloodGroup: BloodGroup
+  patient: string
+  hospitalName: string
+  group: BloodGroup
+  component: BloodComponent
   units: number
-  neededBy: string
-  hospital: string
-  bloodBank: string // "" until a bank accepts
-  emergency: boolean
+  urgency: RequestUrgency
+  requiredBy: string // yyyy-mm-dd
+  requestedOn: string // yyyy-mm-dd
   note: string
-  requestedOn: string
+  prescriptionUrl: string
+  testReportUrl: string
+  targetCount: number
+  unitAmount: number // CHANGED: ₹ units x 20 (once)
+  providerAmount: number // CHANGED: ₹ providers x 30
+  totalAmount: number // ₹ unitAmount + providerAmount
+  unitRefundStatus: PatientRefundStatus // CHANGED: unit charge back when nobody accepts
   status: PatientBloodRequestStatus
+  paidAt: string | null
+  expiresAt: string | null
+  receivedAt: string | null
+  acceptedTargetId: string | null
+  targets: PatientBloodTarget[]
 }
 
+// CHANGED: bloodBankId removed (providers are picked in step 2)
 export type PatientBloodRequestValues = {
-  bloodGroup: string
+  patient: string
+  hospitalName: string
+  group: string
+  component: string
   units: string
-  neededBy: string
-  hospital: string
-  emergency: boolean
+  urgency: string
+  requiredBy: string
   note: string
 }
 
-export type PatientBloodRequestErrors = Partial<Record<"bloodGroup" | "units" | "neededBy" | "hospital", string>>
+export type PatientBloodFileKey = "prescription" | "testReport"
+
+// CHANGED: + the two file errors
+export type PatientBloodRequestErrors = Partial<Record<keyof PatientBloodRequestValues | PatientBloodFileKey, string>>
+
+export type PatientBloodRequestField = {
+  name: keyof PatientBloodRequestValues
+  value: string
+}
+
+// CHANGED: File can't go in Redux -> kept in a ref on the page
+export type PatientBloodFiles = Record<PatientBloodFileKey, File | null>
+
+export type PatientBloodFileName = {
+  key: PatientBloodFileKey
+  name: string
+}
+
+// GET /patient/blood-requests/providers
+export type PatientBloodProvider = {
+  id: string
+  type: PatientBloodTargetType
+  name: string
+  city: string
+  units: number | null // null = donor (no stock)
+}
+
+// one ticked provider in step 2
+export type PatientBloodChosen = {
+  targetType: PatientBloodTargetType
+  targetId: string
+  name: string
+}
+
+export type PatientBloodProviderQuery = {
+  type: PatientBloodTargetType
+  group: string
+}
+
+export type PatientBloodTargetCancel = {
+  requestId: string
+  targetId: string
+}
+
+export type PatientBloodPayStatus = "idle" | "saving" | "paying" | "verifying" | "failed"
+
+// create-order data from the backend
+export type PatientBloodOrder = {
+  orderId: string
+  amount: number // paise
+  currency: string
+  keyId: string
+  requestId: string
+}
 
 // ---------- Favourites ---------- // CHANGED: API shape (bloodBank comes later with the blood part)
 export type PatientFavoriteType = "doctor" | "hospital"

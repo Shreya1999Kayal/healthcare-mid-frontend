@@ -1,11 +1,11 @@
-import { PackageCheck, X } from "lucide-react"
+import { X } from "lucide-react" // CHANGED: PackageCheck removed
 import { hospitalCardClass } from "../../constants/hospitalConstants/hospitalDashboard.constants"
 import { bloodComponentLabels, bloodRequestStatusStyles, urgencyStyles } from "../../constants/hospitalConstants/hospitalBlood.constants"
 import { formatIsoDate } from "../../services/helper/hospitalHelper/hospitalDashboard.helper"
 import { canCancelRequest } from "../../services/helper/hospitalHelper/hospitalBlood.helper"
 import type { BloodRequestsTableProps } from "../../types/interface/hospitalInterface/HospitalBlood.interface"
 
-const BloodRequestsTable = ({ requests, onCancelRequest, onMarkReceived }: BloodRequestsTableProps) => {
+const BloodRequestsTable = ({ requests, onCancelRequest }: BloodRequestsTableProps) => { // CHANGED: onMarkReceived removed
   return (
     <section className={hospitalCardClass}>
       <div className="overflow-x-auto">
@@ -48,15 +48,6 @@ const BloodRequestsTable = ({ requests, onCancelRequest, onMarkReceived }: Blood
                     <span className={`rounded-full px-3 py-1 text-xs font-semibold ${status.className}`}>{status.label}</span>
                   </td>
                   <td className="py-3">
-                    {request.status === "dispatched" && (
-                      <button
-                        type="button"
-                        onClick={() => onMarkReceived(request)}
-                        className="flex items-center gap-1.5 rounded-md bg-hospital-primary px-3 py-1.5 text-xs font-semibold text-white hover:bg-hospital-primary-dark"
-                      >
-                        <PackageCheck size={14} /> Mark received
-                      </button>
-                    )}
                     {canCancelRequest(request.status) && (
                       <button
                         type="button"
@@ -66,7 +57,9 @@ const BloodRequestsTable = ({ requests, onCancelRequest, onMarkReceived }: Blood
                         <X size={14} /> Cancel
                       </button>
                     )}
-                    {!canCancelRequest(request.status) && request.status !== "dispatched" && (
+                    {/* CHANGED: show the bank's reason; "Mark received" removed (bank's Deliver adds to stock) */}
+                    {request.status === "rejected" && <p className="max-w-56 text-xs text-rose-700">Reason: {request.rejectReason}</p>}
+                    {!canCancelRequest(request.status) && request.status !== "rejected" && (
                       <span className="text-xs text-hospital-muted">—</span>
                     )}
                   </td>

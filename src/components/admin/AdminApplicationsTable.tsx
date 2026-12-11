@@ -27,13 +27,13 @@ const AdminApplicationsTable = ({ applications, showRole, onOpen }: AdminApplica
               return (
                 <tr key={application.id} className="border-b border-admin-border/60 align-top last:border-0">
                   <td className="py-3">
-                    <p className="font-semibold text-admin-navy">{application.name}</p>
+                    <p className="font-semibold text-admin-text">{application.name}</p>
                     <p className="text-xs text-admin-muted">ID: {application.applicantId}</p>
                   </td>
-                  {showRole && <td className="py-3 text-admin-navy">{adminRoleLabels[application.role]}</td>}
-                  <td className="py-3 text-admin-navy">{application.city}</td>
-                  <td className="py-3 text-admin-navy">{formatAdminDate(application.submittedOn)}</td>
-                  <td className="py-3 text-admin-navy">{formatAdminDate(application.reviewedOn)}</td>
+                  {showRole && <td className="py-3 text-admin-text">{adminRoleLabels[application.role]}</td>}
+                  <td className="py-3 text-admin-text">{application.city}</td>
+                  <td className="py-3 text-admin-text">{formatAdminDate(application.submittedOn)}</td>
+                  <td className="py-3 text-admin-text">{formatAdminDate(application.reviewedOn)}</td>
                   <td className="py-3">
                     <span className={`rounded-full px-3 py-1 text-xs font-semibold ${status.className}`}>{status.label}</span>
                   </td>

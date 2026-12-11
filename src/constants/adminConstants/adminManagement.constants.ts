@@ -1,6 +1,5 @@
 import type { AdminStatusStyle } from "../../types/type/adminType/AdminDashboard.type"
 import type {
-  AdminAmbulance,
   AdminAmbulanceStatus,
   AdminAppointment,
   AdminAppointmentStatus,
@@ -13,17 +12,14 @@ import type {
   AdminCampStatus,
   AdminDoctor,
   AdminDonor,
-  AdminEmergencyCase,
   AdminEmergencyStatus,
-  AdminFeedback,
   AdminFeedbackStatus,
   AdminFilterOption,
-  AdminHospitalCapacity,
+  AdminIcuStatus, // CHANGED
   AdminHospitalTab, // CHANGED
   AdminDoctorTab, // CHANGED: doctor details tabs
   AdminProviderStatus,
   AdminReviewTarget,
-  AdminUser,
   AdminUserRole,
   AdminUserStatus,
 } from "../../types/type/adminType/AdminManagement.type"
@@ -34,7 +30,6 @@ export const ADMIN_ALL = "all"
 // System values (will move to Settings later)
 export const ADMIN_DONATION_GAP_DAYS = 90
 export const ADMIN_LOW_STOCK_UNITS = 5 // below this = low stock
-export const ADMIN_ICU_CRITICAL = 2 // ICU free beds at or below this = critical
 
 // Table rows and small buttons on management pages
 export const adminRowClass = "border-b border-admin-border/60 align-top last:border-0"
@@ -42,7 +37,7 @@ export const adminCellClass = "py-3 pr-3"
 export const adminViewButtonClass =
   "rounded-md bg-admin-primary px-3 py-1.5 text-xs font-semibold text-white hover:bg-admin-primary-dark"
 export const adminOutlineButtonClass =
-  "rounded-md border border-admin-border px-3 py-1.5 text-xs font-semibold text-admin-navy hover:bg-admin-bg"
+  "rounded-md border border-admin-border px-3 py-1.5 text-xs font-semibold text-admin-text hover:bg-admin-bg"
 export const adminDangerButtonClass =
   "rounded-md border border-red-200 px-3 py-1.5 text-xs font-semibold text-red-600 hover:bg-red-50"
 export const adminSuccessButtonClass =
@@ -98,7 +93,7 @@ export const adminCampStatusStyles: Record<AdminCampStatus, AdminStatusStyle> = 
 
 export const adminAppointmentStatusStyles: Record<AdminAppointmentStatus, AdminStatusStyle> = {
   pending: { label: "Pending", className: "bg-amber-50 text-amber-700" },
-  confirmed: { label: "Confirmed", className: "bg-admin-bg-soft text-admin-primary-dark" },
+  confirmed: { label: "Confirmed", className: "bg-admin-primary/15 text-admin-primary" }, // CHANGED: soft/primary-dark was unreadable on dark
   completed: { label: "Completed", className: "bg-emerald-50 text-emerald-700" },
   cancelled: { label: "Cancelled", className: "bg-red-50 text-red-600" },
 }
@@ -110,17 +105,27 @@ export const adminBloodRequestStatusStyles: Record<AdminBloodRequestStatus, Admi
   rejected: { label: "Rejected", className: "bg-red-50 text-red-600" },
 }
 
+// CHANGED: real statuses (stable/closed removed)
 export const adminEmergencyStatusStyles: Record<AdminEmergencyStatus, AdminStatusStyle> = {
   incoming: { label: "Incoming", className: "bg-red-50 text-red-600" },
+  arrived: { label: "Arrived", className: "bg-orange-50 text-orange-600" },
   "in-treatment": { label: "In treatment", className: "bg-amber-50 text-amber-700" },
-  stable: { label: "Stable", className: "bg-emerald-50 text-emerald-700" },
-  closed: { label: "Closed", className: "bg-slate-100 text-slate-600" },
+  admitted: { label: "Admitted", className: "bg-blue-50 text-blue-700" },
+  discharged: { label: "Discharged", className: "bg-emerald-50 text-emerald-700" },
+  transferred: { label: "Transferred", className: "bg-slate-100 text-slate-600" },
 }
 
 export const adminAmbulanceStatusStyles: Record<AdminAmbulanceStatus, AdminStatusStyle> = {
   available: { label: "Available", className: "bg-emerald-50 text-emerald-700" },
   "on-duty": { label: "On duty", className: "bg-amber-50 text-amber-700" },
   maintenance: { label: "Maintenance", className: "bg-slate-100 text-slate-600" },
+}
+
+// CHANGED: ICU status badge (status comes from the API)
+export const adminIcuStatusStyles: Record<AdminIcuStatus, AdminStatusStyle> = {
+  ok: { label: "OK", className: "bg-emerald-50 text-emerald-700" },
+  critical: { label: "Critical", className: "bg-red-50 text-red-600" },
+  none: { label: "No ICU", className: "bg-slate-100 text-slate-600" },
 }
 
 export const adminFeedbackStatusStyles: Record<AdminFeedbackStatus, AdminStatusStyle> = {
@@ -146,17 +151,6 @@ export const adminRequestTypeOptions: AdminFilterOption[] = [
 ]
 
 // ---------- Placeholder data (today = ADMIN_TODAY = 2026-11-26), replace with the API later ----------
-
-export const adminUsers: AdminUser[] = [
-  { id: "p1", name: "Ananya Mitra", email: "ananya@mail.com", phone: "9830016001", role: "patient", city: "Kolkata", joinedOn: "2026-09-12", status: "active" },
-  { id: "p2", name: "Kabir Sinha", email: "kabir@mail.com", phone: "9830016002", role: "patient", city: "Howrah", joinedOn: "2026-10-03", status: "blocked" },
-  { id: "d2", name: "Dr. Amit Roy", email: "amit.roy@mail.com", phone: "9830012002", role: "doctor", city: "Howrah", joinedOn: "2026-11-18", status: "active" },
-  { id: "d4", name: "Dr. Rakesh Jain", email: "rakesh.jain@mail.com", phone: "9830012004", role: "doctor", city: "Kolkata", joinedOn: "2026-08-21", status: "active" },
-  { id: "h1", name: "Seva City Hospital", email: "contact@sevacity.in", phone: "9830013002", role: "hospital", city: "Kolkata", joinedOn: "2026-11-10", status: "active" },
-  { id: "bb1", name: "City Blood Bank", email: "citybb@mail.com", phone: "9830014004", role: "bloodBank", city: "Kolkata", joinedOn: "2026-07-15", status: "active" },
-  { id: "c1", name: "Rotary Blood Camp", email: "rotary@mail.com", phone: "9830014002", role: "camp", city: "Salt Lake", joinedOn: "2026-11-25", status: "active" },
-  { id: "dn2", name: "Priya Das", email: "priya@mail.com", phone: "9830015002", role: "donor", city: "Howrah", joinedOn: "2026-11-20", status: "active" },
-]
 
 export const adminDoctors: AdminDoctor[] = [
   { id: "d2", name: "Dr. Amit Roy", specialisation: "Cardiology", qualification: "MBBS, DM", hospital: "Seva City Hospital", city: "Howrah", phone: "9830012002", experience: 15, appointments: 342, rating: 4.6, reviews: 128, approvedOn: "2026-11-19", status: "active" },
@@ -202,33 +196,16 @@ export const adminBloodRequests: AdminBloodRequest[] = [
   { id: "br5", patient: "Meera Bose", hospital: "Riverside Hospital", bloodBank: "Red Drop Blood Bank", bloodGroup: "O+", units: 4, requestedOn: "2026-11-26", status: "pending", emergency: false },
 ]
 
-export const adminEmergencyCases: AdminEmergencyCase[] = [
-  { id: "em1", patient: "Unknown male", age: 40, condition: "Road accident, head injury", hospital: "Seva City Hospital", city: "Kolkata", ambulance: "WB 06 CD 5678", reportedAt: "12:40 AM", status: "incoming" },
-  { id: "em2", patient: "Sima Ghosh", age: 62, condition: "Chest pain, suspected heart attack", hospital: "Riverside Hospital", city: "Kolkata", ambulance: "", reportedAt: "12:15 AM", status: "in-treatment" },
-  { id: "em3", patient: "Bablu Saha", age: 9, condition: "High fever with fits", hospital: "Seva City Hospital", city: "Kolkata", ambulance: "WB 02 AB 1234", reportedAt: "11:50 PM", status: "stable" },
-  { id: "em4", patient: "Rina Paul", age: 31, condition: "Burn injury", hospital: "Sunrise Clinic", city: "Durgapur", ambulance: "", reportedAt: "10:05 PM", status: "closed" },
-]
+// CHANGED: adminEmergencyCases mock removed (admin Emergency page uses the API now)
 
-export const adminHospitalCapacity: AdminHospitalCapacity[] = [
-  { id: "h1", hospital: "Seva City Hospital", city: "Kolkata", generalTotal: 120, generalFree: 34, icuTotal: 20, icuFree: 2 },
-  { id: "h3", hospital: "Riverside Hospital", city: "Kolkata", generalTotal: 80, generalFree: 22, icuTotal: 10, icuFree: 4 },
-  { id: "h4", hospital: "Sunrise Clinic", city: "Durgapur", generalTotal: 24, generalFree: 6, icuTotal: 4, icuFree: 0 },
-]
+// CHANGED: adminHospitalCapacity + adminAmbulances mocks removed (Beds and ambulances page uses the API now)
 
-export const adminAmbulances: AdminAmbulance[] = [
-  { id: "am1", vehicleNo: "WB 02 AB 1234", hospital: "Seva City Hospital", driver: "Ramesh Yadav", ambulanceType: "Basic life support", status: "available" },
-  { id: "am2", vehicleNo: "WB 06 CD 5678", hospital: "Seva City Hospital", driver: "Sunil Mondal", ambulanceType: "Advanced life support", status: "on-duty" },
-  { id: "am3", vehicleNo: "WB 04 EF 9012", hospital: "Riverside Hospital", driver: "Bikash Halder", ambulanceType: "Basic life support", status: "available" },
-  { id: "am4", vehicleNo: "WB 08 GH 3456", hospital: "Sunrise Clinic", driver: "Pintu Saha", ambulanceType: "Patient transport", status: "maintenance" },
-]
+// CHANGED: adminFeedback mock removed (Feedback and reviews page uses the API now)
 
-export const adminFeedback: AdminFeedback[] = [
-  { id: "fb1", author: "Rahul Sen", target: "doctor", targetId: "d1", targetName: "Dr. Leslie Alexander", rating: 5, comment: "Explained everything clearly and was very kind.", postedOn: "2026-11-25", status: "pending", reviewedOn: "", adminRemarks: "" },
-  { id: "fb2", author: "Kabir Sinha", target: "hospital", targetId: "h1", targetName: "Seva City Hospital", rating: 1, comment: "Worst place ever, the staff are useless idiots.", postedOn: "2026-11-25", status: "pending", reviewedOn: "", adminRemarks: "" },
-  { id: "fb3", author: "Priya Das", target: "bloodBank", targetId: "bb2", targetName: "Red Drop Blood Bank", rating: 4, comment: "Quick service, blood was ready on time.", postedOn: "2026-11-24", status: "pending", reviewedOn: "", adminRemarks: "" },
-  { id: "fb4", author: "Meera Bose", target: "camp", targetId: "bc1", targetName: "Seva with Local Clubs Forum", rating: 5, comment: "Well organised camp, the volunteers were very helpful.", postedOn: "2026-11-23", status: "approved", reviewedOn: "2026-11-24", adminRemarks: "" },
-  { id: "fb5", author: "Ananya Mitra", target: "doctor", targetId: "d1", targetName: "Dr. Leslie Alexander", rating: 2, comment: "Had to wait two hours past my slot.", postedOn: "2026-11-20", status: "approved", reviewedOn: "2026-11-21", adminRemarks: "" },
-  { id: "fb6", author: "Anonymous", target: "hospital", targetId: "h1", targetName: "Seva City Hospital", rating: 1, comment: "Spam: buy cheap medicines at this link", postedOn: "2026-11-19", status: "rejected", reviewedOn: "2026-11-19", adminRemarks: "Spam link, not a real review." },
+// CHANGED: only doctor + hospital reviews exist in the backend (blood bank / camp later)
+export const adminReviewTargetOptions: AdminFilterOption[] = [
+  { value: "doctor", label: "Doctor" },
+  { value: "hospital", label: "Hospital" },
 ]
 
 // CHANGED: tab pills on the admin hospital details page (like the ward filters)

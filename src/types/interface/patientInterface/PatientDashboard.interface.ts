@@ -6,9 +6,7 @@ import type {
   PatientStatusStyle,
 } from "../../type/patientType/PatientDashboard.type" //  PatientNotification removed
 import type {
-  PatientAppointment,
-  PatientBloodRequest,
-  PatientBloodRequestValues,
+  PatientAppointment, // CHANGED: PatientBloodRequest, PatientBloodRequestValues removed
   PatientPrescription,
   PatientReviewOption,
   PatientReviewValues,
@@ -17,10 +15,8 @@ import type {
 export interface PatientOutletContext {
   patient: PatientAccount // current patient (from :id) with the live profile
   //appointments + onBook/onReschedule/onCancel removed (My Appointments uses Redux now)
-  bloodRequests: PatientBloodRequest[]
   // CHANGED: notifications, onMarkRead, onMarkAllRead removed (Notifications uses Redux now)
-  onRequestBlood: (values: PatientBloodRequestValues) => void
-  onCancelBloodRequest: (requestId: string) => void
+  // CHANGED: bloodRequests, onRequestBlood, onCancelBloodRequest removed (Blood requests uses Redux now)
 }
 
 export interface PatientSidebarProps {
@@ -77,10 +73,7 @@ export interface PatientCancelDialogProps {
   onClose: () => void
 }
 
-export interface PatientBloodRequestFormProps {
-  onSave: (values: PatientBloodRequestValues) => void
-  onCancel: () => void
-}
+// CHANGED: PatientBloodRequestFormProps deleted (form reads Redux, no props)
 
 export interface PatientReviewFormProps {
   options: PatientReviewOption[]

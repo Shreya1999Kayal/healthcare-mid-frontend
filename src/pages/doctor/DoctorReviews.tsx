@@ -1,26 +1,32 @@
-import { useState } from "react"
+import { useEffect } from "react"
 import { useOutletContext } from "react-router-dom"
 import { Info } from "lucide-react"
 import DoctorEmptyState from "../../components/doctor/DoctorEmptyState"
 import DoctorTabs from "../../components/doctor/DoctorTabs"
 import RatingSummary from "../../components/doctor/RatingSummary"
 import ReviewCard from "../../components/doctor/ReviewCard"
-import { doctorAppointments, doctorChambers, doctorFieldClass } from "../../constants/doctorConstants/doctorDashboard.constants"
-import { doctorReviews, reviewSortOptions, reviewStarTabs } from "../../constants/doctorConstants/doctorReviews.constants"
-import { filterByChamber, getChamberName } from "../../services/helper/doctorHelper/doctorDashboard.helper"
-import { filterByStars, getPublishedReviews, getVerifiedReviews, sortReviews } from "../../services/helper/doctorHelper/doctorReviews.helper"
+import { doctorFieldClass } from "../../constants/doctorConstants/doctorDashboard.constants"
+import { reviewSortOptions, reviewStarTabs } from "../../constants/doctorConstants/doctorReviews.constants" // CHANGED: no mock list
+import { useAppDispatch, useAppSelector } from "../../hooks/useRedux"
+import { filterByChamber } from "../../services/helper/doctorHelper/doctorDashboard.helper"
+import { filterByStars, sortReviews } from "../../services/helper/doctorHelper/doctorReviews.helper"
+import { getDoctorReviewsThunk, setReviewSort, setReviewStars } from "../../store/slice/doctorReview.slice"
 import type { DoctorOutletContext } from "../../types/interface/doctorInterface/DoctorDashboard.interface"
-import type { ReviewSort, ReviewStarFilter } from "../../types/type/doctorType/DoctorReviews.type"
+import type { ReviewSort } from "../../types/type/doctorType/DoctorReviews.type"
 
+// CHANGED: real reviews from the API, no mock data and no useState
 const DoctorReviews = () => {
-  const { doctor, chamberId } = useOutletContext<DoctorOutletContext>()
+  const { chamberId } = useOutletContext<DoctorOutletContext>()
 
-  // Own reviews, approved by the admin, tied to a completed visit
-  const verifiedReviews = getVerifiedReviews(getPublishedReviews(doctorReviews, doctor.id), doctorAppointments)
-  const [stars, setStars] = useState<ReviewStarFilter>("all")
-  const [sort, setSort] = useState<ReviewSort>("newest")
+  const dispatch = useAppDispatch()
+  const { reviews, stars, sort, isLoading, isError } = useAppSelector((state) => state.doctorReview)
 
-  const chamberReviews = filterByChamber(verifiedReviews, chamberId)
+  // CHANGED: fresh list every time the page opens
+  useEffect(() => {
+    dispatch(getDoctorReviewsThunk())
+  }, [dispatch])
+
+  const chamberReviews = filterByChamber(reviews, chamberId)
   const visibleReviews = sortReviews(filterByStars(chamberReviews, stars), sort)
   const tabs = reviewStarTabs.map((tab) => ({ ...tab, count: filterByStars(chamberReviews, tab.id).length }))
 
@@ -36,13 +42,17 @@ const DoctorReviews = () => {
         <p>Only patients who completed a visit can leave a review. Reviews appear here after the admin approves them, and they can't be edited or deleted.</p>
       </div>
 
+      {/* CHANGED: server error message */}
+      {isError && <p className="rounded-md bg-red-50 px-4 py-3 text-sm font-semibold text-red-600">{isError}</p>}
+
       <RatingSummary reviews={chamberReviews} />
 
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-        <DoctorTabs options={tabs} value={stars} onChange={setStars} />
+        {/* CHANGED: Redux instead of useState */}
+        <DoctorTabs options={tabs} value={stars} onChange={(value) => dispatch(setReviewStars(value))} />
         <select
           value={sort}
-          onChange={(e) => setSort(e.target.value as ReviewSort)}
+          onChange={(e) => dispatch(setReviewSort(e.target.value as ReviewSort))}
           aria-label="Sort reviews"
           className={doctorFieldClass}
         >
@@ -54,10 +64,13 @@ const DoctorReviews = () => {
         </select>
       </div>
 
-      {visibleReviews.length > 0 ? (
+      {/* CHANGED: loading state */}
+      {isLoading ? (
+        <p className="text-sm text-doctor-muted">Loading reviews...</p>
+      ) : visibleReviews.length > 0 ? (
         <div className="grid gap-4 md:grid-cols-2">
           {visibleReviews.map((review) => (
-            <ReviewCard key={review.id} review={review} chamberName={getChamberName(doctorChambers, review.chamberId)} />
+            <ReviewCard key={review.id} review={review} /> // CHANGED: chamberName comes inside review
           ))}
         </div>
       ) : (
@@ -65,7 +78,7 @@ const DoctorReviews = () => {
           title="No reviews here"
           message="Try another star filter or choose All chambers."
           actionLabel={stars !== "all" ? "Show all" : undefined}
-          onAction={() => setStars("all")}
+          onAction={() => dispatch(setReviewStars("all"))}
         />
       )}
     </div>

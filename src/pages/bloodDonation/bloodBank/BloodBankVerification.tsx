@@ -19,8 +19,10 @@ const BloodBankVerification = () => {
   // A new blood bank sees the form straight away; a rejected one opens it with "Edit and resubmit"
   const showForm = verification.status === "not-submitted" || (editing && canEditBloodBankVerification(verification.status))
 
-  const submit = (details: BloodBankVerificationValues, documents: BloodBankDocuments) => {
-    onSubmitVerification(details, documents)
+  // CHANGED: waits for the API; message only when it was really sent
+  const submit = async (details: BloodBankVerificationValues, documents: BloodBankDocuments) => {
+    const sent = await onSubmitVerification(details, documents)
+    if (!sent) return
     setEditing(false)
     setMessage("Details sent. The admin will verify your blood bank. Other sections open after approval.")
   }

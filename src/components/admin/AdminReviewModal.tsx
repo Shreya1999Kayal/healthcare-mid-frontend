@@ -30,11 +30,11 @@ const AdminReviewModal = ({ application, onReview, onClose }: AdminReviewModalPr
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true">
-      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6 shadow-xl">
+      <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-admin-card p-6 shadow-xl">
         {/* Header */}
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 className="text-xl font-bold text-admin-navy">{application.name}</h2>
+            <h2 className="text-xl font-bold text-admin-text">{application.name}</h2>
             <p className="text-sm text-admin-muted">
               {adminRoleLabels[application.role]} · {application.city} · ID: {application.applicantId}
             </p>
@@ -48,10 +48,10 @@ const AdminReviewModal = ({ application, onReview, onClose }: AdminReviewModalPr
         {/* Dates */}
         <div className="mt-4 flex flex-wrap gap-6 text-sm">
           <p className="text-admin-muted">
-            Submitted: <span className="font-semibold text-admin-navy">{formatAdminDate(application.submittedOn)}</span>
+            Submitted: <span className="font-semibold text-admin-text">{formatAdminDate(application.submittedOn)}</span>
           </p>
           <p className="text-admin-muted">
-            Reviewed: <span className="font-semibold text-admin-navy">{formatAdminDate(application.reviewedOn)}</span>
+            Reviewed: <span className="font-semibold text-admin-text">{formatAdminDate(application.reviewedOn)}</span>
           </p>
         </div>
 
@@ -61,7 +61,7 @@ const AdminReviewModal = ({ application, onReview, onClose }: AdminReviewModalPr
           {application.details.map((detail) => (
             <div key={detail.label} className="rounded-lg bg-admin-bg px-3 py-2">
               <dt className="text-xs text-admin-muted">{detail.label}</dt>
-              <dd className="text-sm font-semibold text-admin-navy">{detail.value || "—"}</dd>
+              <dd className="text-sm font-semibold text-admin-text">{detail.value || "—"}</dd>
             </div>
           ))}
         </dl>
@@ -72,7 +72,7 @@ const AdminReviewModal = ({ application, onReview, onClose }: AdminReviewModalPr
           {application.documents.map((document) => (
             <li key={document.title} className="flex items-center gap-3 rounded-lg border border-admin-border px-3 py-2 text-sm">
               <FileText size={18} className="shrink-0 text-admin-primary" />
-              <span className="font-semibold text-admin-navy">{document.title}</span>
+              <span className="font-semibold text-admin-text">{document.title}</span>
               {/* CHANGED: click opens the PDF in a new tab */}
               {document.url ? (
                 <a
@@ -120,7 +120,7 @@ const AdminReviewModal = ({ application, onReview, onClose }: AdminReviewModalPr
 
         {isPending && rejecting && (
           <div className="mt-6 flex flex-col gap-2">
-            <label htmlFor="reject-reason" className="text-sm font-semibold text-admin-navy">
+            <label htmlFor="reject-reason" className="text-sm font-semibold text-admin-text">
               Reason for rejection <span className="text-red-600">*</span>
             </label>
             <textarea
@@ -143,7 +143,7 @@ const AdminReviewModal = ({ application, onReview, onClose }: AdminReviewModalPr
                   setReason("")
                   setError("")
                 }}
-                className="rounded-md border border-admin-border px-4 py-2 text-sm font-semibold text-admin-navy hover:bg-admin-bg"
+                className="rounded-md border border-admin-border px-4 py-2 text-sm font-semibold text-admin-text hover:bg-admin-bg"
               >
                 Back
               </button>

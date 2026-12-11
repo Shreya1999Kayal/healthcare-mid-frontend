@@ -1,21 +1,28 @@
-import { useState } from "react"
+import { useEffect } from "react" // CHANGED: useState removed
 import { Download, Printer } from "lucide-react"
 import { useOutletContext } from "react-router-dom"
 import BreakdownBars from "../../components/hospital/BreakdownBars"
 import ReportKpiCard from "../../components/hospital/ReportKpiCard"
 import TopDoctorsTable from "../../components/hospital/TopDoctorsTable"
 import TrendChart from "../../components/hospital/TrendChart"
-import { hospitalReports, kpiIcons, reportPeriods } from "../../constants/hospitalConstants/hospitalReport.constants"
-import { buildReportCsv, downloadCsv } from "../../services/helper/hospitalHelper/hospitalReport.helper"
+import { kpiIcons, reportPeriods } from "../../constants/hospitalConstants/hospitalReport.constants" // CHANGED: mock hospitalReports removed
+import { addOutcomeColors, buildReportCsv, downloadCsv } from "../../services/helper/hospitalHelper/hospitalReport.helper" // CHANGED: + addOutcomeColors
+import { useAppDispatch, useAppSelector } from "../../hooks/useRedux" // CHANGED
+import { getHospitalReportThunk, setReportPeriod } from "../../store/slice/hospitalReport.slice" // CHANGED
 import type { HospitalOutletContext } from "../../types/interface/hospitalInterface/HospitalDashboard.interface"
-import type { ReportPeriod } from "../../types/type/hospitalType/HospitalReport.type"
 
 const ReportsAnalytics = () => {
   const { hospital } = useOutletContext<HospitalOutletContext>()
-  const [period, setPeriod] = useState<ReportPeriod>("week")
+  const dispatch = useAppDispatch() // CHANGED
+  const { report, period, isLoading, isError } = useAppSelector((state) => state.hospitalReport) // CHANGED: from the API
 
-  const report = hospitalReports[period]
+  // CHANGED: load the report again whenever the period changes
+  useEffect(() => {
+    dispatch(getHospitalReportThunk(period))
+  }, [dispatch, period])
+
   const periodLabel = reportPeriods.find((option) => option.value === period)?.label ?? ""
+  const outcomes = addOutcomeColors(report.appointmentOutcomes) // CHANGED: colours added here
 
   const downloadReport = () => {
     const csv = buildReportCsv(report, periodLabel, hospital.name)
@@ -33,7 +40,8 @@ const ReportsAnalytics = () => {
           <button
             type="button"
             onClick={downloadReport}
-            className="flex items-center gap-2 rounded-md bg-hospital-primary px-4 py-2 text-sm font-semibold text-white hover:bg-hospital-primary-dark"
+            disabled={report.kpis.length === 0} // CHANGED: nothing to download yet
+            className="flex items-center gap-2 rounded-md bg-hospital-primary px-4 py-2 text-sm font-semibold text-white hover:bg-hospital-primary-dark disabled:opacity-50"
           >
             <Download size={16} /> Download CSV
           </button>
@@ -52,7 +60,7 @@ const ReportsAnalytics = () => {
           <button
             key={option.value}
             type="button"
-            onClick={() => setPeriod(option.value)}
+            onClick={() => dispatch(setReportPeriod(option.value))} // CHANGED: Redux, not useState
             className={`rounded-full px-4 py-2 text-sm font-semibold ${
               period === option.value
                 ? "bg-hospital-primary text-white"
@@ -64,32 +72,43 @@ const ReportsAnalytics = () => {
         ))}
       </div>
 
-      {/* Only this part is printed (see .print-area in index.css) */}
-      <div className="print-area flex flex-col gap-6">
-        <p className="text-sm font-semibold text-hospital-muted">
-          {hospital.name} · {periodLabel} · compared with the period before
+      {/* CHANGED: API error */}
+      {isError && (
+        <p className="rounded-md bg-red-50 px-4 py-3 text-sm font-semibold text-red-600" role="alert">
+          {isError}
         </p>
+      )}
 
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {report.kpis.map((kpi) => (
-            <ReportKpiCard key={kpi.key} kpi={kpi} icon={kpiIcons[kpi.key]} />
-          ))}
-        </div>
+      {/* CHANGED: loading state */}
+      {isLoading && <p className="text-sm text-hospital-muted">Loading report...</p>}
 
-        <div className="grid gap-6 xl:grid-cols-3">
-          <div className="xl:col-span-2">
-            <TrendChart title="Appointments and admissions" points={report.trend} />
+      {!isLoading && report.kpis.length > 0 && (
+        <div className="print-area flex flex-col gap-6">
+          <p className="text-sm font-semibold text-hospital-muted">
+            {hospital.name} · {periodLabel} · compared with the period before
+          </p>
+
+          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            {report.kpis.map((kpi) => (
+              <ReportKpiCard key={kpi.key} kpi={kpi} icon={kpiIcons[kpi.key]} />
+            ))}
           </div>
-          <BreakdownBars title="Appointment outcomes" items={report.appointmentOutcomes} showShare />
-        </div>
 
-        <div className="grid gap-6 lg:grid-cols-2">
-          <BreakdownBars title="Patients by department" items={report.departments} showShare />
-          <BreakdownBars title="Bed occupancy by type" items={report.bedOccupancy} suffix="%" max={100} />
-        </div>
+          <div className="grid gap-6 xl:grid-cols-3">
+            <div className="xl:col-span-2">
+              <TrendChart title="Appointments and admissions" points={report.trend} />
+            </div>
+            <BreakdownBars title="Appointment outcomes" items={outcomes} showShare /> {/* CHANGED: coloured outcomes */}
+          </div>
 
-        <TopDoctorsTable doctors={report.topDoctors} />
-      </div>
+          <div className="grid gap-6 lg:grid-cols-2">
+            <BreakdownBars title="Patients by department" items={report.departments} showShare />
+            <BreakdownBars title="Bed occupancy by type" items={report.bedOccupancy} suffix="%" max={100} />
+          </div>
+
+          <TopDoctorsTable doctors={report.topDoctors} />
+        </div>
+      )}
     </div>
   )
 }

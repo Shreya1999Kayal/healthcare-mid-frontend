@@ -1,5 +1,5 @@
 import type { ApiResponse } from "../../../types/interface/auth.interface" // CHANGED
-import type { HospitalNotification } from "../../../types/type/hospitalType/HospitalDashboard.type"
+import type { HospitalNotification, HospitalNotificationType } from "../../../types/type/hospitalType/HospitalDashboard.type" // CHANGED: + HospitalNotificationType
 import type { HospitalNotificationFilter } from "../../../types/type/hospitalType/HospitalNotification.type"
 
 export const filterHospitalNotifications = (notifications: HospitalNotification[], filter: HospitalNotificationFilter) => {
@@ -38,4 +38,21 @@ export const formatHospitalNotificationTime = (createdAt: string) => {
   if (hours < 24) return `${hours} hour${hours > 1 ? "s" : ""} ago`
   const [year, month, day] = createdAt.slice(0, 10).split("-")
   return `${day} ${months[Number(month) - 1]} ${year}`
+}
+
+// CHANGED: backend can send types the hospital UI has no icon for (cancellation, reschedule, stock...)
+// -> map them, otherwise notificationTypeStyles[type] is undefined and the icon breaks
+export const toHospitalNotificationType = (type: string): HospitalNotificationType => {
+  if (type === "stock") return "blood"
+  if (
+    type === "appointment" ||
+    type === "emergency" ||
+    type === "blood" ||
+    type === "bed" ||
+    type === "review" ||
+    type === "payment"
+  ) {
+    return type
+  }
+  return "system"
 }

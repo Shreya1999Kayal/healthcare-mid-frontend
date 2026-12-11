@@ -2,6 +2,9 @@ import { bloodGroups } from "../../../../constants/public/bloods.constants"
 import type { BloodGroup, BloodStock } from "../../../../types/type/public/Blood.type"
 import type { InventoryRow, InventoryTotals, StockLevel } from "../../../../types/type/blood/bloodBankType/BloodBankInventory.type"
 import type { BloodBankRequest } from "../../../../types/type/blood/bloodBankType/BloodBankRequest.type"
+import type { ApiResponse } from "../../../../types/interface/auth.interface" // CHANGED
+import type { BloodInventoryApiData } from "../../../../types/interface/blood/bloodBankInterface/BloodBankInventory.interface" // CHANGED
+import { DEFAULT_LOW_STOCK_LIMIT } from "../../../../constants/blood/bloodBankConstants/bloodBankInventory.constants" // CHANGED
 
 export const getStockLevel = (available: number, limit: number): StockLevel => {
   if (available === 0) return "out"
@@ -37,4 +40,24 @@ export const validateStockUnits = (value: string, reserved: number) => {
   if (!/^\d+$/.test(value)) return "Enter a whole number"
   if (Number(value) < reserved) return `Can't be less than ${reserved} reserved units`
   return ""
+}
+
+// CHANGED: all groups at 0 (before the API answers)
+export const emptyBloodStock = (): BloodStock => {
+  const stock = {} as BloodStock
+  bloodGroups.forEach((group) => {
+    stock[group] = 0
+  })
+  return stock
+}
+
+// CHANGED: API { inventory: { groups: [{ group, totalUnits }], lowStockLimit } } -> BloodStock + limit
+export const getBloodInventoryFromResponse = (response: ApiResponse) => {
+  const data = response.data as { inventory?: BloodInventoryApiData } | undefined
+  const stock = emptyBloodStock()
+  const groups = data?.inventory?.groups ?? []
+  groups.forEach((item) => {
+    stock[item.group] = item.totalUnits
+  })
+  return { stock, lowStockLimit: data?.inventory?.lowStockLimit ?? DEFAULT_LOW_STOCK_LIMIT }
 }

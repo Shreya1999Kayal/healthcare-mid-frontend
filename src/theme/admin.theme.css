@@ -1,13 +1,22 @@
-/* Admin theme: indigo and white */
+/* Admin theme: dark (Vuesax style) */
+/* CHANGED: removed @import "tailwindcss" — index.css already imports it once (blood theme file does the same) */
+
 @theme {
-  --color-admin-primary: #4338ca;
-  --color-admin-primary-dark: #312e81;
+  /* CHANGED: all values are dark-theme now */
+  --color-admin-primary: #7367f0;
+  --color-admin-primary-dark: #5e50ee;   /* button hover */
 
-  --color-admin-navy: #1e1b4b;
+  --color-admin-navy: #0c1230;           /* sidebar */
 
-  --color-admin-bg: #eef0fb;
-  --color-admin-bg-soft: #dfe3f8;
+  --color-admin-bg: #10163a;             /* page background */
+  --color-admin-bg-soft: #262d55;        /* inputs, inner boxes, hover */
+  --color-admin-card: #1e2547;           /* CHANGED: new — cards, tables, modals */
 
-  --color-admin-muted: #5b6275;
-  --color-admin-border: #c7cdee;
+  --color-admin-text: #e2e8f0;           /* CHANGED: new — main text */
+  --color-admin-muted: #94a3b8;
+  --color-admin-border: #2c3462;
+
+  --color-admin-success: #28c76f;        /* CHANGED: new */
+  --color-admin-warning: #ff9f43;        /* CHANGED: new */
+  --color-admin-danger: #eba0a0;         /* CHANGED: new */
 }

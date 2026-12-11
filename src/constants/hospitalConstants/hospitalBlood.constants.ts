@@ -6,7 +6,6 @@ import type {
   BloodRequestFormValues,
   BloodRequestStatus,
   BloodStockItem,
-  HospitalBloodRequest,
   RequestUrgency,
   StockLevel,
 } from "../../types/type/hospitalType/HospitalBlood.type"
@@ -30,12 +29,12 @@ export const urgencyStyles: Record<RequestUrgency, HospitalStatusStyle> = {
 }
 
 export const bloodRequestStatusStyles: Record<BloodRequestStatus, HospitalStatusStyle> = {
-  pending: { label: "Pending", className: "bg-amber-50 text-amber-700" },
+  requested: { label: "Requested", className: "bg-amber-50 text-amber-700" }, // CHANGED: was pending
   accepted: { label: "Accepted", className: "bg-sky-50 text-sky-700" },
-  dispatched: { label: "Dispatched", className: "bg-indigo-50 text-indigo-700" },
   delivered: { label: "Received", className: "bg-emerald-50 text-emerald-700" },
   rejected: { label: "Rejected", className: "bg-rose-50 text-rose-700" },
   cancelled: { label: "Cancelled", className: "bg-slate-100 text-slate-600" },
+  // CHANGED: dispatched removed
 }
 
 export const stockLevelStyles: Record<StockLevel, HospitalStatusStyle> = {
@@ -51,14 +50,10 @@ export const bloodRequestFilters: { value: BloodRequestFilter; label: string }[]
 ]
 
 // Statuses that still need something to happen
-export const activeRequestStatuses: BloodRequestStatus[] = ["pending", "accepted", "dispatched"]
+// CHANGED: same names as the backend
+export const activeRequestStatuses: BloodRequestStatus[] = ["requested", "accepted"]
 
-export const partnerBloodBanks = [
-  "Lifeline Blood Bank, Park Street",
-  "Central Blood Bank, Maniktala",
-  "Red Cross Blood Bank, Salt Lake",
-  "Seva Community Blood Bank, Howrah",
-]
+// CHANGED: partnerBloodBanks removed - real blood banks come from the API
 
 export const emptyBloodRequestForm: BloodRequestFormValues = {
   patient: "", group: "", component: "", units: "1", urgency: "normal", bloodBank: "", requiredBy: "", note: "",
@@ -76,30 +71,16 @@ export const hospitalBloodStock: BloodStockItem[] = [
   { group: "O-", units: 1 },
 ]
 
-export const hospitalBloodRequests: HospitalBloodRequest[] = [
-  {
-    id: "br1", patient: "Arjun Paul", group: "O-", component: "prbc", units: 2, urgency: "emergency",
-    bloodBank: "Lifeline Blood Bank, Park Street", requiredBy: "2026-11-21", requestedOn: "2026-11-21",
-    note: "Road accident, surgery at 2 PM", status: "dispatched",
-  },
-  {
-    id: "br2", patient: "Priya Das", group: "AB-", component: "whole-blood", units: 1, urgency: "urgent",
-    bloodBank: "Central Blood Bank, Maniktala", requiredBy: "2026-11-22", requestedOn: "2026-11-21",
-    note: "", status: "pending",
-  },
-  {
-    id: "br3", patient: "Meera Bose", group: "B+", component: "platelets", units: 4, urgency: "normal",
-    bloodBank: "Red Cross Blood Bank, Salt Lake", requiredBy: "2026-11-24", requestedOn: "2026-11-20",
-    note: "Dengue, platelet count low", status: "accepted",
-  },
-  {
-    id: "br4", patient: "Imran Khan", group: "A+", component: "plasma", units: 2, urgency: "normal",
-    bloodBank: "Lifeline Blood Bank, Park Street", requiredBy: "2026-11-19", requestedOn: "2026-11-18",
-    note: "", status: "delivered",
-  },
-  {
-    id: "br5", patient: "Rohit Das", group: "O+", component: "whole-blood", units: 3, urgency: "urgent",
-    bloodBank: "Seva Community Blood Bank, Howrah", requiredBy: "2026-11-20", requestedOn: "2026-11-19",
-    note: "", status: "rejected",
-  },
-]
+// CHANGED: hospitalBloodRequests mock removed - requests come from the API
+
+// CHANGED: status badge for requests coming from patients
+export const patientRequestStatusStyles: Record<string, { label: string; className: string }> = {
+  pending: { label: "New", className: "bg-amber-100 text-amber-800" },
+  accepted: { label: "Accepted", className: "bg-sky-100 text-sky-800" },
+  dispatched: { label: "On the way", className: "bg-indigo-100 text-indigo-800" },
+  delivered: { label: "Delivered", className: "bg-emerald-100 text-emerald-800" },
+  rejected: { label: "Rejected", className: "bg-rose-100 text-rose-700" },
+  cancelled: { label: "Cancelled by patient", className: "bg-slate-100 text-slate-600" },
+  autoCancelled: { label: "Taken by another provider", className: "bg-slate-100 text-slate-600" },
+  expired: { label: "Expired", className: "bg-slate-100 text-slate-600" },
+}
