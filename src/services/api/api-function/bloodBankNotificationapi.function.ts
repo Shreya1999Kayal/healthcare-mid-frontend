@@ -1,4 +1,3 @@
-ts
 import axios from "axios"
 import api from "../api"
 import { endpoints } from "../../helper/endpoints"

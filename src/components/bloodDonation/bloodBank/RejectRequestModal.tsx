@@ -7,7 +7,8 @@ import {
   outlineButtonClass,
   primaryButtonClass,
 } from "../../../constants/blood/bloodBankConstants/bloodBankDashboard.constants"
-import { getHospitalName } from "../../../services/helper/blood/bloodBankHelper/bloodBankDashboard.helper"
+// CHANGED: removed this import line - hospital name now comes from the API
+// import { getHospitalName } from "../../../services/helper/blood/bloodBankHelper/bloodBankDashboard.helper"
 import { unitsLabel } from "../../../services/helper/blood/bloodBankHelper/bloodBankRequest.helper"
 import type { RejectRequestModalProps } from "../../../types/interface/blood/bloodBankInterface/BloodBankRequest.interface"
 
@@ -32,7 +33,7 @@ const RejectRequestModal = ({ request, onConfirm, onClose }: RejectRequestModalP
             Reject request
           </h2>
           <p className="text-sm text-blood-muted">
-            {unitsLabel(request.units)} of {request.group} for {request.patient}, {getHospitalName(request.hospitalId)}
+            {unitsLabel(request.units)} of {request.group} for {request.patient}, {request.hospitalName} {/* CHANGED: was getHospitalName(request.hospitalId) */}
           </p>
         </div>
 

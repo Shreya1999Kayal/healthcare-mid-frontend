@@ -180,12 +180,12 @@ export const adminDonors: AdminDonor[] = [
 ]
 
 export const adminAppointments: AdminAppointment[] = [
-  { id: "apt1", patient: "Rahul Sen", doctor: "Dr. Amit Roy", hospital: "Seva City Hospital", date: "2026-11-26", time: "10:30 AM", status: "confirmed" },
-  { id: "apt2", patient: "Priya Das", doctor: "Dr. Rakesh Jain", hospital: "Seva City Hospital", date: "2026-11-26", time: "11:00 AM", status: "pending" },
-  { id: "apt3", patient: "Imran Khan", doctor: "Dr. Nisha Verma", hospital: "Riverside Hospital", date: "2026-11-25", time: "4:00 PM", status: "completed" },
-  { id: "apt4", patient: "Tania Dey", doctor: "Dr. Amit Roy", hospital: "Seva City Hospital", date: "2026-11-24", time: "9:30 AM", status: "cancelled" },
-  { id: "apt5", patient: "Neha Roy", doctor: "Dr. Sourav Pal", hospital: "Sunrise Clinic", date: "2026-11-28", time: "12:00 PM", status: "pending" },
-  { id: "apt6", patient: "Kabir Sinha", doctor: "Dr. Nisha Verma", hospital: "Riverside Hospital", date: "2026-11-29", time: "3:30 PM", status: "confirmed" },
+  { id: "apt1", patient: "Rahul Sen", doctor: "Dr. Amit Roy", hospital: "Seva City Hospital", date: "2026-11-26", time: "10:30 AM", status: "confirmed", cancelledBy: "" }, // CHANGED
+  { id: "apt2", patient: "Priya Das", doctor: "Dr. Rakesh Jain", hospital: "Seva City Hospital", date: "2026-11-26", time: "11:00 AM", status: "pending", cancelledBy: "" }, // CHANGED
+  { id: "apt3", patient: "Imran Khan", doctor: "Dr. Nisha Verma", hospital: "Riverside Hospital", date: "2026-11-25", time: "4:00 PM", status: "completed", cancelledBy: "" }, // CHANGED
+  { id: "apt4", patient: "Tania Dey", doctor: "Dr. Amit Roy", hospital: "Seva City Hospital", date: "2026-11-24", time: "9:30 AM", status: "cancelled", cancelledBy: "patient" }, // CHANGED
+  { id: "apt5", patient: "Neha Roy", doctor: "Dr. Sourav Pal", hospital: "Sunrise Clinic", date: "2026-11-28", time: "12:00 PM", status: "pending", cancelledBy: "" }, // CHANGED
+  { id: "apt6", patient: "Kabir Sinha", doctor: "Dr. Nisha Verma", hospital: "Riverside Hospital", date: "2026-11-29", time: "3:30 PM", status: "confirmed", cancelledBy: "" }, // CHANGED
 ]
 
 export const adminBloodRequests: AdminBloodRequest[] = [
