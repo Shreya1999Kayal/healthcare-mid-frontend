@@ -1,9 +1,10 @@
-import { useEffect } from "react"
+import { useEffect, useState } from "react"
 import { useOutletContext } from "react-router-dom"
 import { toast } from "sonner"
 import { Check, Droplet, MapPin, X } from "lucide-react"
 import {
   patientCardClass,
+  patientFieldClass,
   patientOutlineButtonClass,
   patientPrimaryButtonClass,
 } from "../../constants/patientConstants/patientDashboard.constants"
@@ -40,19 +41,20 @@ import type { PatientOutletContext } from "../../types/interface/patientInterfac
 import type { PatientBloodOrder } from "../../types/type/patientType/PatientCare.type"
 import type { BloodComponent } from "../../types/type/hospitalType/HospitalBlood.type"
 
-// CHANGED: new file, step 2 - tick hospitals / blood banks / donors, pay ₹30 each (same Razorpay flow as PatientPayConfirm)
+// step 2 - choose providers and pay the fee for each selected provider
 const PatientBloodProviderPicker = ({ filesRef }: PatientBloodFilesProps) => {
   const { patient } = useOutletContext<PatientOutletContext>()
   const dispatch = useAppDispatch()
   const { form, providerTab, providers, providersLoading, providersError, chosen, draftId, payStatus, saveError } =
     useAppSelector((state) => state.patientBloodRequest)
+  const [donorCity, setDonorCity] = useState("")
 
   // tab changed -> load that list (blood group decides the stock shown)
   useEffect(() => {
-    dispatch(getBloodProvidersThunk({ type: providerTab, group: form.group }))
-  }, [dispatch, providerTab, form.group])
+    dispatch(getBloodProvidersThunk({ type: providerTab, group: form.group, city: providerTab === "donor" ? donorCity : undefined }))
+  }, [dispatch, providerTab, form.group, donorCity])
 
-  // CHANGED: units x ₹20 (once) + providers x ₹30
+  // units x ₹20 (once) + provider fee for each selected provider
   const unitTotal = Number(form.units) * PATIENT_BLOOD_UNIT_PRICE
   const providerTotal = chosen.length * PATIENT_BLOOD_FEE
   const total = unitTotal + providerTotal
@@ -154,6 +156,18 @@ const PatientBloodProviderPicker = ({ filesRef }: PatientBloodFilesProps) => {
         ))}
       </div>
 
+      {providerTab === "donor" && (
+        <label className="flex flex-col gap-1 text-sm font-semibold text-patient-navy">
+          Filter donors by city
+          <input
+            value={donorCity}
+            onChange={(event) => setDonorCity(event.target.value)}
+            placeholder="Enter city to find available donors"
+            className={patientFieldClass}
+          />
+        </label>
+      )}
+
       {/* list */}
       {providersLoading ? (
         <p className="text-sm text-patient-muted">Loading...</p>
@@ -181,11 +195,13 @@ const PatientBloodProviderPicker = ({ filesRef }: PatientBloodFilesProps) => {
               >
                 <div>
                   <p className="font-semibold text-patient-navy">{provider.name}</p>
+                  {provider.profilePhoto && <img src={provider.profilePhoto} alt="" className="mb-2 h-12 w-12 rounded-full object-cover" />}
                   {provider.city && (
                     <p className="flex items-center gap-1 text-xs text-patient-muted">
                       <MapPin size={12} /> {provider.city}
                     </p>
                   )}
+                  {provider.bio && <p className="mt-1 text-xs text-patient-muted">{provider.bio}</p>}
                   {/* donor has no stock (units = null) */}
                   {provider.units !== null && (
                     <p
@@ -257,7 +273,8 @@ const PatientBloodProviderPicker = ({ filesRef }: PatientBloodFilesProps) => {
           </p>
         </div>
         <p className="text-xs text-patient-muted">
-          If a provider doesn't accept or doesn't reply in {PATIENT_BLOOD_REPLY_DAYS} days, ₹{PATIENT_BLOOD_REFUND} is
+          If a provider doesn't accept or doesn't reply in {PATIENT_BLOOD_REPLY_DAYS} days or by your needed date
+          (whichever is first), ₹{PATIENT_BLOOD_REFUND} is
           refunded for that provider. If nobody accepts, the ₹{unitTotal} unit charge is refunded too.
         </p>
       </div>

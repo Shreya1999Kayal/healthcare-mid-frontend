@@ -10,7 +10,7 @@ import BloodBankAvatar from "../../../components/bloodDonation/bloodBank/BloodBa
 import BloodBankNavItem from "../../../components/bloodDonation/bloodBank/BloodBankNavItem"
 import { useLogout } from "../../../hooks/useLogout"
 
-const BloodBankSidebar = ({ bank, navLinks }: BloodBankSidebarProps) => {
+const BloodBankSidebar = ({ bank, navLinks, unread }: BloodBankSidebarProps) => { // CHANGED: + unread
   const logout = useLogout()
   const status = bank.verification.status
   const statusStyle = verificationStatusStyles[status]
@@ -43,6 +43,7 @@ const BloodBankSidebar = ({ bank, navLinks }: BloodBankSidebarProps) => {
             icon={icon}
             to={bloodBankPath(section, bank.id)}
             locked={isBloodBankSectionLocked(section, status)}
+            badge={section === "notifications" ? unread : 0} // CHANGED: live unread count
           />
         ))}
       </nav>

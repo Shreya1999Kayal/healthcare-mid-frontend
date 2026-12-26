@@ -2,6 +2,7 @@ import { BadgeCheck, MessageSquareWarning } from "lucide-react"
 import type { DonorStatusBannerProps } from "../../../types/interface/blood/donorInterface/DonorVerification.interface"
 import { donorStatusStyles } from "../../../constants/blood/donorConstants/donorVerification.constants"
 import { donorCardClass } from "../../../constants/blood/donorConstants/donorDashboard.constants"
+import { formatDonorDate } from "../../../services/helper/blood/donorHelper/donorDashboard.helper"
 
 
 const DonorStatusBanner = ({ verification }: DonorStatusBannerProps) => {
@@ -26,8 +27,8 @@ const DonorStatusBanner = ({ verification }: DonorStatusBannerProps) => {
 
         {verification.status !== "not-submitted" && (
           <div className="text-right text-xs text-blood-muted">
-            <p>Submitted: {verification.submittedOn || "—"}</p>
-            <p>Reviewed: {verification.reviewedOn || "—"}</p>
+            <p>Submitted: {verification.submittedOn ? formatDonorDate(verification.submittedOn.slice(0, 10)) : "—"}</p>
+            <p>Reviewed: {verification.reviewedOn ? formatDonorDate(verification.reviewedOn.slice(0, 10)) : "—"}</p>
           </div>
         )}
       </div>

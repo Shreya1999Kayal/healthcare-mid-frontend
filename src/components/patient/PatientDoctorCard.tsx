@@ -1,10 +1,10 @@
 import { Link } from "react-router-dom"
-import { BriefcaseMedical, IndianRupee, Languages, MapPin } from "lucide-react"
+import { BriefcaseMedical, IndianRupee, Languages, MapPin, Star } from "lucide-react"
 import PatientAvatar from "./PatientAvatar"
 import PatientSaveButton from "./PatientSaveButton" // CHANGED
 import { patientCardClass, patientPrimaryButtonClass } from "../../constants/patientConstants/patientDashboard.constants"
 import { patientPath } from "../../services/helper/patientHelper/patientDashboard.helper"
-import { formatPatientFee, joinOrDash } from "../../services/helper/patientHelper/patientDoctor.helper"
+import { formatPatientFee, getRatingText, joinOrDash } from "../../services/helper/patientHelper/patientDoctor.helper"
 import type { PatientDoctorCardProps } from "../../types/interface/patientInterface/PatientDoctor.interface"
 
 // CHANGED: new file, one verified doctor on the Find Doctors list
@@ -26,6 +26,9 @@ const PatientDoctorCard = ({ doctor, patientId }: PatientDoctorCardProps) => {
       </div>
 
       <div className="flex flex-col gap-1.5 text-sm text-patient-muted">
+        <span className="flex items-center gap-2"> {/* CHANGED: rating */}
+          <Star size={15} className="fill-amber-400 text-amber-400" /> {getRatingText(doctor.averageRating, doctor.totalReviews)}
+        </span>
         <span className="flex items-center gap-2">
           <BriefcaseMedical size={15} /> {doctor.experience} years experience
         </span>

@@ -1,7 +1,7 @@
 import { bloodGroups } from "../../../../constants/public/bloods.constants"
 import type { BloodGroup, BloodStock } from "../../../../types/type/public/Blood.type"
 import type { InventoryRow, InventoryTotals, StockLevel } from "../../../../types/type/blood/bloodBankType/BloodBankInventory.type"
-import type { BloodBankRequest } from "../../../../types/type/blood/bloodBankType/BloodBankRequest.type"
+import type { BloodBankPatientRequest, BloodBankRequest } from "../../../../types/type/blood/bloodBankType/BloodBankRequest.type"
 import type { ApiResponse } from "../../../../types/interface/auth.interface" // CHANGED
 import type { BloodInventoryApiData } from "../../../../types/interface/blood/bloodBankInterface/BloodBankInventory.interface" // CHANGED
 import { DEFAULT_LOW_STOCK_LIMIT } from "../../../../constants/blood/bloodBankConstants/bloodBankInventory.constants" // CHANGED
@@ -12,15 +12,32 @@ export const getStockLevel = (available: number, limit: number): StockLevel => {
   return "ok"
 }
 
-// Accepted but not delivered = reserved for that hospital
-export const getReservedUnits = (requests: BloodBankRequest[], group: BloodGroup) =>
-  requests
+// CHANGED: accepted but not delivered = reserved, for hospitals AND patients (same rule as backend getReservedMap)
+export const getReservedUnits = (
+  requests: BloodBankRequest[],
+  patientRequests: BloodBankPatientRequest[],
+  group: BloodGroup,
+) => {
+  const hospitalUnits = requests
     .filter((request) => request.status === "accepted" && request.group === group)
     .reduce((sum, request) => sum + request.units, 0)
 
-export const buildInventoryRows = (stock: BloodStock, requests: BloodBankRequest[], limit: number): InventoryRow[] =>
+  const patientUnits = patientRequests
+    .filter((request) => (request.status === "accepted" || request.status === "dispatched") && request.group === group)
+    .reduce((sum, request) => sum + request.units, 0)
+
+  return hospitalUnits + patientUnits
+}
+
+// CHANGED: + patientRequests
+export const buildInventoryRows = (
+  stock: BloodStock,
+  requests: BloodBankRequest[],
+  patientRequests: BloodBankPatientRequest[],
+  limit: number,
+): InventoryRow[] =>
   bloodGroups.map((group) => {
-    const reserved = getReservedUnits(requests, group)
+    const reserved = getReservedUnits(requests, patientRequests, group)
     const available = Math.max(stock[group] - reserved, 0)
     return { group, total: stock[group], reserved, available, level: getStockLevel(available, limit) }
   })

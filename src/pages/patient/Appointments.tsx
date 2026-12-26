@@ -157,10 +157,12 @@ const Appointments = () => {
               </p>
               {appointment.reason && <p className="text-sm text-patient-muted">Reason: {appointment.reason}</p>}
 
-              {/* CHANGED: who cancelled + why */}
+              {/* CHANGED: "system" = doctor did not confirm in time */}
               {appointment.status === "cancelled" && (
                 <p className="rounded-md bg-red-50 px-3 py-2 text-sm text-red-600">
-                  Cancelled by {appointment.cancelledBy === "doctor" ? "the doctor" : "you"}
+                  {appointment.cancelledBy === "system"
+                    ? "Cancelled automatically"
+                    : `Cancelled by ${appointment.cancelledBy === "doctor" ? "the doctor" : "you"}`}
                   {appointment.cancelReason && `: ${appointment.cancelReason}`}
                 </p>
               )}

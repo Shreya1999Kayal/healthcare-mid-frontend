@@ -1,43 +1,43 @@
-import { useState } from "react"
-import type { ChangeEvent, FormEvent } from "react"
+import type { FormEvent } from "react" // CHANGED: useState and ChangeEvent removed
 import { Eye, EyeOff } from "lucide-react"
 import BloodBankFormField from "./BloodBankFormField"
 import { bloodBankFieldClass, primaryButtonClass } from "../../../constants/blood/bloodBankConstants/bloodBankDashboard.constants"
-import { bloodBankPasswordFields, initialBloodBankPasswordForm } from "../../../constants/blood/bloodBankConstants/bloodBankSettings.constants"
+import { BLOOD_BANK_PASSWORD_HINT, bloodBankPasswordFields } from "../../../constants/blood/bloodBankConstants/bloodBankSettings.constants" // CHANGED: + hint
 import { validateBloodBankPassword } from "../../../services/helper/blood/bloodBankHelper/bloodBankSettings.helper"
-import type { BloodBankPasswordValues } from "../../../types/type/blood/bloodBankType/BloodBankSettings.type"
+import { useAppDispatch, useAppSelector } from "../../../hooks/useRedux" // CHANGED
+import {
+  setBloodBankPasswordError,
+  setBloodBankPasswordField,
+  toggleBloodBankShowPasswords,
+} from "../../../store/slice/bloodBankSettings.slice" // CHANGED
+import type { BloodBankPasswordFormProps } from "../../../types/interface/blood/bloodBankInterface/BloodBankSettings.interface" // CHANGED
 
-const BloodBankPasswordForm = () => {
-  const [form, setForm] = useState<BloodBankPasswordValues>(initialBloodBankPasswordForm)
-  const [showPasswords, setShowPasswords] = useState(false)
-  const [error, setError] = useState("")
-  const [saved, setSaved] = useState(false)
+// CHANGED: values come from Redux (no useState), the page calls the API (same as HospitalPasswordForm)
+const BloodBankPasswordForm = ({ onSubmit }: BloodBankPasswordFormProps) => {
+  const dispatch = useAppDispatch()
+  const { passwordForm, passwordError, showPasswords, isPasswordSaving } = useAppSelector((state) => state.bloodBankSettings)
 
-  const handleChange = (e: ChangeEvent<HTMLInputElement>) => {
-    setSaved(false)
-    setForm((prev) => ({ ...prev, [e.target.name]: e.target.value }))
-  }
-
-  // UI only: no backend yet, so we check the rules and clear the form
+  // CHANGED: check the rules here first, then the page calls the API (was "UI only: no backend yet")
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    const problem = validateBloodBankPassword(form)
-    setError(problem)
-    if (problem) return
-    setSaved(true)
-    setForm(initialBloodBankPasswordForm)
+    const problem = validateBloodBankPassword(passwordForm)
+    if (problem) {
+      dispatch(setBloodBankPasswordError(problem))
+      return
+    }
+    onSubmit(passwordForm)
   }
 
   return (
-    <form onSubmit={handleSubmit} className="flex max-w-md flex-col gap-4">
+    <form onSubmit={handleSubmit} className="flex max-w-md flex-col gap-4" noValidate>
       {bloodBankPasswordFields.map((field) => (
         <BloodBankFormField key={field.name} label={field.label} required>
           <input
             type={showPasswords ? "text" : "password"}
             name={field.name}
-            value={form[field.name]}
-            onChange={handleChange}
-            autoComplete={field.name === "current" ? "current-password" : "new-password"}
+            value={passwordForm[field.name]}
+            onChange={(e) => dispatch(setBloodBankPasswordField({ name: field.name, value: e.target.value }))} // CHANGED: Redux
+            autoComplete={field.name === "currentPassword" ? "current-password" : "new-password"} // CHANGED: new field name
             className={`${bloodBankFieldClass} w-full`}
           />
         </BloodBankFormField>
@@ -45,18 +45,18 @@ const BloodBankPasswordForm = () => {
 
       <button
         type="button"
-        onClick={() => setShowPasswords((prev) => !prev)}
+        onClick={() => dispatch(toggleBloodBankShowPasswords())} // CHANGED: Redux
         className="flex w-fit items-center gap-2 text-sm font-semibold text-blood-primary-dark"
       >
         {showPasswords ? <EyeOff size={16} /> : <Eye size={16} />} {showPasswords ? "Hide passwords" : "Show passwords"}
       </button>
 
-      <p className="text-xs text-blood-muted">At least 8 characters, with letters and numbers.</p>
-      {error && <p className="text-sm font-semibold text-red-600">{error}</p>}
-      {saved && <p className="text-sm font-semibold text-emerald-700">Password changed.</p>}
+      <p className="text-xs text-blood-muted">{BLOOD_BANK_PASSWORD_HINT}</p> {/* CHANGED: backend rules */}
+      {passwordError && <p className="text-sm font-semibold text-red-600">{passwordError}</p>}
+      {/* CHANGED: fake "Password changed." message removed - success is a toast + logout in the page */}
 
-      <button type="submit" className={`${primaryButtonClass} w-fit`}>
-        Change password
+      <button type="submit" disabled={isPasswordSaving} className={`${primaryButtonClass} w-fit disabled:opacity-60`}>
+        {isPasswordSaving ? "Changing..." : "Change password"} {/* CHANGED */}
       </button>
     </form>
   )

@@ -4,7 +4,7 @@ import {
   createHospitalBloodRequestFns,
   getBloodBanksForHospitalFns,
   getHospitalBloodRequestsFns,
-} from "../../services/api/api-function/hospitalBloodRequestapi.function"
+} from "../../api/api-function/hospitalBloodRequestapi.function"
 import type { ApiResponse } from "../../types/interface/auth.interface"
 import type { HospitalBloodRequestState } from "../../types/interface/hospitalInterface/HospitalBlood.interface"
 import type {

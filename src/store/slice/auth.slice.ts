@@ -9,7 +9,7 @@ import {
   resendOtpFns,
   verifyEmailFns,
   // CHANGED: removed adminLoginFns
-} from "../../services/api/api-function/auth.function"
+} from "../../api/api-function/auth.function"
 import type { AuthState, LoginResponse } from "../../types/interface/auth.interface"
 import type { SignupPayload } from "../../types/interface/signup.interface"
 import type { LoginPayload } from "../../types/interface/login.interface"

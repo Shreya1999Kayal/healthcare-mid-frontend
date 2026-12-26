@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit"
-import { getDoctorQueueFns, updateDoctorQueueFns } from "../../services/api/api-function/doctor.function"
+import { getDoctorQueueFns, updateDoctorQueueFns } from "../../api/api-function/doctor.function"
 import { AVG_CONSULT_MINUTES } from "../../constants/doctorConstants/doctorQueue.constants"
 import type { ApiResponse } from "../../types/interface/auth.interface"
 import type { DoctorQueueState } from "../../types/interface/doctorInterface/DoctorQueue.interface"

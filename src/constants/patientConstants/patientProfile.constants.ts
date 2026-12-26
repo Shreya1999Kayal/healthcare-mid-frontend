@@ -15,4 +15,4 @@ export const emptyPatientProfileForm: PatientProfileValues = {
 
 // Same rules as backend uploadMiddleware
 export const PATIENT_PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"]
-export const PATIENT_PHOTO_MAX_SIZE = 5 * 1024 * 1024 // 5 MB
+export const PATIENT_PHOTO_MAX_SIZE = 4 * 1024 * 1024 // CHANGED: 4 MB, same as backend

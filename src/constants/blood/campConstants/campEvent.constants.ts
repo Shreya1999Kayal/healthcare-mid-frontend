@@ -1,45 +1,38 @@
-import type { BloodBankField } from "../../../types/type/blood/bloodBankType/BloodBankVerification.type";
-import type { CampEvent, CampEventFieldName, CampEventFormValues } from "../../../types/type/blood/campType/CampEvent.type";
-import type { CampView } from "../../../types/type/public/Blood.type";
+import type { BloodBankField } from "../../../types/type/blood/bloodBankType/BloodBankVerification.type"
+import type { CampEventFieldName, CampEventFormValues, CampEventView } from "../../../types/type/blood/campType/CampEvent.type"
 
-
-export const campViewOptions: { value: CampView; label: string }[] = [
+// CHANGED: 3 tabs (was Upcoming / Existing)
+export const campViewOptions: { value: CampEventView; label: string }[] = [
   { value: "upcoming", label: "Upcoming" },
-  { value: "existing", label: "Existing" },
+  { value: "today", label: "Today" },
+  { value: "past", label: "Past" },
 ]
 
+// CHANGED: empty message per tab
+export const campEmptyMessages: Record<CampEventView, { title: string; message: string }> = {
+  upcoming: { title: "No upcoming camps", message: "Create a camp to get started." },
+  today: { title: "No camp today", message: "Camps planned for today show here." },
+  past: { title: "No past camps", message: "Camps show here after they are held." },
+}
+
+// CHANGED: start/end time, address, target units added; unitsCollected removed (own modal now)
 export const campEventFields: BloodBankField<CampEventFieldName>[] = [
   { name: "title", label: "Camp title", required: true, placeholder: "e.g. Winter Blood Donation Camp", fullWidth: true },
   { name: "date", label: "Date", required: true, type: "date" },
-  { name: "time", label: "Time", required: true, placeholder: "e.g. 9:00 AM - 3:00 PM" },
+  { name: "targetUnits", label: "Target units", required: true, type: "number", placeholder: "e.g. 50" },
+  { name: "startTime", label: "Start time", required: true, type: "time" },
+  { name: "endTime", label: "End time", required: true, type: "time" },
   { name: "venue", label: "Venue", required: true },
   { name: "city", label: "City", required: true },
-  { name: "unitsCollected", label: "Units collected (after the camp)", type: "number" },
+  { name: "address", label: "Address", fullWidth: true },
   { name: "note", label: "Note for donors", type: "textarea", fullWidth: true, placeholder: "e.g. Walk-ins welcome" },
 ]
 
 export const emptyCampEventForm: CampEventFormValues = {
-  title: "", date: "", time: "", venue: "", city: "", note: "", unitsCollected: "",
+  title: "", date: "", startTime: "", endTime: "", venue: "", city: "",
+  address: "", targetUnits: "", partnerBankId: "", note: "",
 }
 
-// Placeholder camps per organiser id (from campOrganisers). Replace with the API later.
-export const campEvents: Record<string, CampEvent[]> = {
-  o4: [
-    {
-      id: "ce1", title: "Winter Para Camp", date: "2026-12-13", time: "10:00 AM - 4:00 PM",
-      venue: "Salt Lake Community Hall", city: "Kolkata", note: "Walk-ins welcome", registrations: 38, unitsCollected: null,
-    },
-    {
-      id: "ce2", title: "New Year Club Drive", date: "2027-01-03", time: "9:00 AM - 2:00 PM",
-      venue: "Bidhannagar Club Ground", city: "Kolkata", note: "Register to get a time slot", registrations: 12, unitsCollected: null,
-    },
-    {
-      id: "ce3", title: "Community Puja Camp", date: "2026-10-12", time: "10:00 AM - 5:00 PM",
-      venue: "Salt Lake Community Hall", city: "Kolkata", note: "Thank you to every donor", registrations: 140, unitsCollected: 112,
-    },
-    {
-      id: "ce4", title: "Spring Festival Camp", date: "2026-03-22", time: "10:00 AM - 3:00 PM",
-      venue: "Bidhannagar Club Ground", city: "Kolkata", note: "", registrations: 70, unitsCollected: 52,
-    },
-  ],
-}
+export const CAMP_CANCEL_REASON_MIN = 5
+
+// CHANGED: mock campEvents removed - camps come from the API

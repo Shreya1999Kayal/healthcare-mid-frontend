@@ -5,20 +5,21 @@ import ChamberCard from "../../components/doctor/ChamberCard"
 import ChamberForm from "../../components/doctor/ChamberForm"
 import DoctorEmptyState from "../../components/doctor/DoctorEmptyState"
 import SummaryCard from "../../components/doctor/SummaryCard"
-import { ALL_CHAMBERS, doctorAppointments } from "../../constants/doctorConstants/doctorDashboard.constants"
-import { doctorSchedules } from "../../constants/doctorConstants/doctorSchedule.constants"
+import { ALL_CHAMBERS } from "../../constants/doctorConstants/doctorDashboard.constants" // CHANGED: mock doctorAppointments removed
 import { useAppDispatch, useAppSelector } from "../../hooks/useRedux"
 import {
   closeChamberForm,
   createDoctorChamberThunk,
   deleteDoctorChamberThunk,
   getChamberHospitalsThunk,
+  getDoctorChambersThunk, // CHANGED
   openChamberForm,
   setChamberError,
   setChamberField,
   toggleChamberAvailabilityThunk,
   updateDoctorChamberThunk,
 } from "../../store/slice/doctor.slice"
+import { getDoctorAppointmentsThunk } from "../../store/slice/doctorAppointment.slice" // CHANGED: real bookings
 import { getChamberCounts, getChamberFormError, toChamberRequest } from "../../services/helper/doctorHelper/doctorChambers.helper"
 import type { DoctorOutletContext } from "../../types/interface/doctorInterface/DoctorDashboard.interface"
 import type { ChamberFormValues, DoctorChamber } from "../../types/type/doctorType/DoctorChambers.type"
@@ -39,16 +40,19 @@ const DoctorChambers = () => {
     editingChamberId,
     chamberForm,
   } = useAppSelector((state) => state.doctor)
+  const { appointments } = useAppSelector((state) => state.doctorAppointment) // CHANGED: for Today / Upcoming
 
-  // CHANGED: chambers are loaded in DoctorLayout (topbar needs them too); only the dropdown here
   useEffect(() => {
+    dispatch(getDoctorChambersThunk()) // CHANGED: fresh list, so a schedule you just saved shows
+    dispatch(getDoctorAppointmentsThunk()) // CHANGED
     dispatch(getChamberHospitalsThunk())
   }, [dispatch])
 
   // Topbar picker: all chambers or just the chosen one
   const shownChambers = chamberId === ALL_CHAMBERS ? chambers : chambers.filter((chamber) => chamber.id === chamberId)
   const openCount = chambers.filter((chamber) => chamber.available).length
-  const todayCount = shownChambers.reduce((sum, chamber) => sum + getChamberCounts(chamber.id, doctorAppointments).today, 0)
+  // CHANGED: appointments from the API
+  const todayCount = shownChambers.reduce((sum, chamber) => sum + getChamberCounts(chamber.id, appointments).today, 0)
 
   const changeField = (name: keyof ChamberFormValues, value: string | boolean) => {
     dispatch(setChamberField({ name, value }))
@@ -147,8 +151,8 @@ const DoctorChambers = () => {
           <ChamberCard
             key={chamber.id}
             chamber={chamber}
-            schedule={doctorSchedules.find((schedule) => schedule.chamberId === chamber.id)}
-            counts={getChamberCounts(chamber.id, doctorAppointments)}
+            schedule={chamber.schedule} // CHANGED: from the API
+            counts={getChamberCounts(chamber.id, appointments)} // CHANGED: from the API
             isSaving={isChamberSaving}
             onToggle={() => toggleChamber(chamber)}
             onEdit={() => dispatch(openChamberForm(chamber))}

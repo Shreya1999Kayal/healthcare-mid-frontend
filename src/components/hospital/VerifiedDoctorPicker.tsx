@@ -17,7 +17,7 @@ const VerifiedDoctorPicker = () => {
     const response = await dispatch(addHospitalDoctorThunk(doctor.id))
 
     if (addHospitalDoctorThunk.rejected.match(response)) {
-      toast.error(response.payload?.message ?? "Could not add the doctor.") // e.g. already added (409)
+      toast.error(response.payload?.message ?? "Could not send the request.") // CHANGED: e.g. already waiting (409)
     }
   }
 
@@ -26,7 +26,7 @@ const VerifiedDoctorPicker = () => {
       <div className="flex items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-bold text-hospital-navy">Add a verified doctor</h2>
-          <p className="text-xs text-hospital-muted">Only doctors approved by admin are shown.</p>
+          <p className="text-xs text-hospital-muted">Only admin-verified doctors are shown. Admin approves each request.</p> {/* CHANGED */}
         </div>
         <button
           type="button"
@@ -79,7 +79,7 @@ const VerifiedDoctorPicker = () => {
                 disabled={busyId === doctor.id}
                 className="flex items-center gap-1 rounded-md bg-hospital-primary px-3 py-1.5 text-xs font-semibold text-white hover:bg-hospital-primary-dark disabled:opacity-50"
               >
-                <Plus size={14} /> Add
+                <Plus size={14} /> Send request {/* CHANGED: was "Add" - it is a request now */}
               </button>
             </li>
           ))}

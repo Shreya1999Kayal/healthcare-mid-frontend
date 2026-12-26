@@ -37,7 +37,7 @@ const PatientPayments = () => {
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="text-2xl font-extrabold text-patient-navy md:text-3xl">Payments</h1>
-        <p className="text-sm text-patient-muted">Your appointment payments and receipts.</p>
+        <p className="text-sm text-patient-muted">Your appointment and blood request payments.</p>
       </div>
 
       {error && <p className="rounded-md bg-red-50 px-4 py-3 text-sm font-semibold text-red-600">{error}</p>}

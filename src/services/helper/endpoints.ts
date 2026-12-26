@@ -89,6 +89,7 @@ export const endpoints = {
   // CHANGED: blood bank / camp API
   bloodBank: {
     verification: "/blood-bank/verification", // GET, POST, PUT
+    hospitals: "/blood-bank/hospitals", // CHANGED: GET approved hospitals (Linked hospital dropdown)
     inventory: "/blood-bank/inventory", // CHANGED: GET, PATCH /units, PATCH /low-limit
     requests: "/blood-bank/requests", // CHANGED: GET, PATCH /:id/accept, /:id/reject, /:id/deliver
     patientRequests: "/blood-bank/patient-requests", // CHANGED: patient -> blood bank. GET, PATCH /:id/accept | reject | dispatch | deliver
@@ -96,9 +97,64 @@ export const endpoints = {
     profile: "/blood-bank/profile", // CHANGED: GET, PUT
     profilePhoto: "/blood-bank/profile/photo", // CHANGED: PUT (key "photo"), DELETE
     notifications: "/blood-bank/notifications", // CHANGED: GET, GET /unread-count, PATCH /:id/read, PATCH /read-all
+    campReviews: "/blood-bank/camp-reviews", // CHANGED: GET, POST; /reviewable GET
+    reviews: "/blood-bank/reviews", // CHANGED: GET my approved reviews + summary
+    settingsPassword: "/blood-bank/settings/password", // CHANGED: PUT change password
+  },
+  donor: {
+    verification: "/donor/verification", // GET, POST, PUT
+    dashboard: "/donor/dashboard", // GET summary, eligibility, recent donations, monthly chart
+    profile: "/donor/profile", // GET, PUT
+    profilePhoto: "/donor/profile/photo", // PUT (key "photo"), DELETE
+    bloodRequests: "/donor/blood-requests", // GET, PATCH /:id/accept | reject | dispatch | deliver | donated
+    camps: "/donor/camps", // GET /my, PATCH /registrations/:id/respond
+    donationRecords: "/donor/donation-records", // GET mine
+    campReviews: "/donor/camp-reviews", // CHANGED: GET, POST; /reviewable GET
+    reviews: "/donor/reviews", // GET approved patient reviews
+    settingsPassword: "/donor/settings/password", // PUT change password
+    notifications: "/donor/notifications", // GET, unread-count, read, read-all
+  },
+  // CHANGED: camp organiser Profile
+  // CHANGED: camp Donation camps
+  campEvent: {
+    camps: "/blood-bank/camps", // GET, POST; /:id PUT; /:id/cancel PATCH; /:id/units PATCH
+  },
+  // CHANGED: camp Donors
+  campDonor: {
+    donors: "/blood-bank/camp-donors", // GET ?bloodCampId; /eligible GET; /outsiders POST; /invite POST; /:id/status PATCH; /:id DELETE
+  },
+  // CHANGED: camp Collections + blood bank Camp handovers
+  campCollection: {
+    collections: "/blood-bank/camp-collections", // GET; /:id/recount PATCH; /:id/hand-over PATCH
+    bankHandovers: "/blood-bank/camp-collections/bank", // /incoming GET; /:id/accept PATCH; /:id/reject PATCH
+  },
+  // CHANGED: camp Reports
+  campReport: {
+    reports: "/blood-bank/camp-reports", // GET
+  },
+  // CHANGED: camp Dashboard
+  campDashboard: {
+    dashboard: "/blood-bank/camp-dashboard", // GET
+  },
+  campProfile: {
+    profile: "/blood-bank/camp-profile", // GET, PUT
+    partnerBanks: "/blood-bank/camp-profile/partner-banks", // GET verified blood banks
+  },
+  // CHANGED: public Blood page (no login)
+  publicCamp: {
+    camps: "/public/camps", // GET ?view=upcoming | past; /:id GET
+  },
+  // CHANGED: real public blood banks, donors and Home counts (no login)
+  publicBlood: {
+    banks: "/public/blood-banks", // GET ?view=hospital | organisation
+    donors: "/public/donors", // GET ?group=O+
+    summary: "/public/blood-summary", // GET
   },
   // CHANGED: public driver link (no login)
   track: {
     trip: "/track", // GET /:token, PATCH /:token/location, PATCH /:token/picked-up
   },
 }
+
+
+

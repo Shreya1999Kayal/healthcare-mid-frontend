@@ -1,6 +1,9 @@
 import { DOCTOR_FEE_MAX } from "../../../constants/doctorConstants/doctorProfile.constants"
 import type { ApiResponse } from "../../../types/interface/auth.interface"
-import type { DashboardChamber, DoctorAppointment } from "../../../types/type/doctorType/DoctorDashboard.type"
+// CHANGED: DoctorAppointment (mock type) removed, API type used
+import { getAppointmentDay } from "./doctorAppointments.helper"
+import type { DoctorApiAppointment } from "../../../types/type/doctorType/DoctorAppointments.type"
+import type { DashboardChamber } from "../../../types/type/doctorType/DoctorDashboard.type"
 import type {
   ChamberCounts,
   ChamberFormValues,
@@ -97,15 +100,14 @@ export const getChamberFormError = (form: ChamberFormValues) => {
 export const toDashboardChambers = (chambers: DoctorChamber[]): DashboardChamber[] =>
   chambers.map((chamber) => ({ id: chamber.id, hospital: chamber.name, patients: 0 }))
 
-// Active bookings only (cancelled and rejected are left out) - appointments are still mock
-export const getChamberCounts = (chamberId: string, appointments: DoctorAppointment[]): ChamberCounts => {
+// CHANGED: counts real bookings (cancelled ones are left out)
+export const getChamberCounts = (chamberId: string, appointments: DoctorApiAppointment[]): ChamberCounts => {
   const active = appointments.filter(
-    (appointment) =>
-      appointment.chamberId === chamberId && appointment.status !== "cancelled" && appointment.status !== "rejected",
+    (appointment) => appointment.chamber?.id === chamberId && appointment.status !== "cancelled",
   )
 
   return {
-    today: active.filter((appointment) => appointment.day === "today").length,
-    upcoming: active.filter((appointment) => appointment.day === "upcoming").length,
+    today: active.filter((appointment) => getAppointmentDay(appointment.date) === "today").length,
+    upcoming: active.filter((appointment) => getAppointmentDay(appointment.date) === "upcoming").length,
   }
 }

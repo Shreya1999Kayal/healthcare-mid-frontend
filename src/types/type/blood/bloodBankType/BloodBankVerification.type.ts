@@ -43,10 +43,17 @@ export type BloodBankField<T extends string> = {
   name: T
   label: string
   required?: boolean
-  type?: "text" | "number" | "tel" | "email" | "textarea" | "date"
+  type?: "text" | "number" | "tel" | "email" | "textarea" | "date" | "time" // CHANGED: + time (camp start/end time)
   options?: string[] // shows a select
   placeholder?: string
   fullWidth?: boolean
+}
+
+// CHANGED: one approved hospital for the "Linked hospital" dropdown
+export type BloodBankHospitalOption = {
+  id: string
+  name: string
+  city: string
 }
 
 export type BloodBankDocumentConfig = {

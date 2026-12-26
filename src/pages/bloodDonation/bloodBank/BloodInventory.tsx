@@ -7,9 +7,9 @@ import BloodBankSummaryCard from "../../../components/bloodDonation/bloodBank/Bl
 import BloodInventoryTable from "../../../components/bloodDonation/bloodBank/BloodInventoryTable"
 
 const BloodInventory = () => {
-  const { stock, requests, lowStockLimit, onUpdateStock } = useOutletContext<BloodBankOutletContext>()
+  const { stock, requests, patientRequests, lowStockLimit, onUpdateStock } = useOutletContext<BloodBankOutletContext>()
 
-  const rows = buildInventoryRows(stock, requests, lowStockLimit)
+  const rows = buildInventoryRows(stock, requests, patientRequests, lowStockLimit) // CHANGED: + patientRequests
   const totals = getInventoryTotals(rows)
 
   return (

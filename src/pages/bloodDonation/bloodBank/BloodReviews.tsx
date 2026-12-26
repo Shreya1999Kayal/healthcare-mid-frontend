@@ -1,26 +1,34 @@
-import { useState } from "react"
-import { useOutletContext } from "react-router-dom"
-import type { ReviewStarFilter } from "../../../types/type/blood/bloodBankType/BloodBankReview.type"
-import type { BloodBankOutletContext } from "../../../types/interface/blood/bloodBankInterface/BloodBankDashboard.interface"
-import { bloodBankReviews, reviewStarTabs } from "../../../constants/blood/bloodBankConstants/bloodBankReview.constants"
-import {
-  filterReviewsByStars,
-  getPublishedBankReviews,
-  sortNewestFirst,
-} from "../../../services/helper/blood/bloodBankHelper/bloodBankReview.helper"
+import { useEffect } from "react" // CHANGED: useState removed
+import { reviewStarTabs } from "../../../constants/blood/bloodBankConstants/bloodBankReview.constants"
+import { filterReviewsByStars, getBloodStarTabCount } from "../../../services/helper/blood/bloodBankHelper/bloodBankReview.helper"
+import { useAppDispatch, useAppSelector } from "../../../hooks/useRedux" // CHANGED
+import { getBloodBankReviewsThunk, setBloodReviewStars } from "../../../store/slice/bloodBankReview.slice" // CHANGED
 import BloodBankRatingSummary from "../../../components/bloodDonation/bloodBank/BloodBankRatingSummary"
 import BloodBankFilterTabs from "../../../components/bloodDonation/bloodBank/BloodBankFilterTabs"
 import BloodBankEmptyState from "../../../components/bloodDonation/bloodBank/BloodBankEmptyState"
 import BloodBankReviewCard from "../../../components/bloodDonation/bloodBank/BloodBankReviewCard"
+import { setCampReviewTab } from "../../../store/slice/campReview.slice" // CHANGED
+import { campReviewTabs } from "../../../constants/blood/campConstants/campReview.constants" // CHANGED
+import CampReviewSection from "../../../components/bloodDonation/bloodCamp/CampReviewSection" // CHANGED
+import type { ReviewStarFilter } from "../../../types/type/blood/bloodBankType/BloodBankReview.type"
 
+// CHANGED: API instead of mock data, no useState (all in bloodBankReview.slice)
+// backend sends only this bank's / camp's approved reviews
 const BloodReviews = () => {
-  const { bank } = useOutletContext<BloodBankOutletContext>()
-  const [stars, setStars] = useState<ReviewStarFilter>("all")
+  const dispatch = useAppDispatch()
+  const { reviews, summary, stars, isLoading, isError } = useAppSelector((state) => state.bloodBankReview)
+  const { user } = useAppSelector((state) => state.auth) // CHANGED
+  const { tab } = useAppSelector((state) => state.campReview) // CHANGED
+  const isCamp = user?.role === "camp" // CHANGED
+  const showWriteTab = !isCamp && tab === "camps" // CHANGED: only a blood bank writes camp reviews
 
-  // Own reviews only (blood bank or camp), approved by the admin
-  const myReviews = getPublishedBankReviews(bloodBankReviews, bank.id)
-  const shownReviews = sortNewestFirst(filterReviewsByStars(myReviews, stars))
-  const tabs = reviewStarTabs.map((tab) => ({ ...tab, count: filterReviewsByStars(myReviews, tab.value).length }))
+  // CHANGED: fresh list every time the page opens
+  useEffect(() => {
+    dispatch(getBloodBankReviewsThunk())
+  }, [dispatch])
+
+  const shownReviews = filterReviewsByStars(reviews, stars)
+  const tabs = reviewStarTabs.map((tab) => ({ ...tab, count: getBloodStarTabCount(summary, tab.value) })) // CHANGED
 
   return (
     <div className="flex flex-col gap-6">
@@ -31,18 +39,45 @@ const BloodReviews = () => {
         </p>
       </div>
 
-      <BloodBankRatingSummary reviews={myReviews} />
+      {/* CHANGED: About me | Review camps (blood bank only) */}
+      {!isCamp && (
+        <BloodBankFilterTabs options={campReviewTabs} value={tab} onChange={(value) => dispatch(setCampReviewTab(value))} />
+      )}
 
-      <BloodBankFilterTabs options={tabs} value={stars} onChange={setStars} />
+      {showWriteTab ? <CampReviewSection role="bloodBank" /> : (
+      <>
+      {/* CHANGED */}
+      {isError && <p className="rounded-md bg-red-50 px-4 py-3 text-sm font-semibold text-red-600">{isError}</p>}
 
-      {shownReviews.length === 0 ? (
-        <BloodBankEmptyState title="No reviews here" message="Try another star filter." />
+      <BloodBankRatingSummary summary={summary} /> {/* CHANGED */}
+
+      <BloodBankFilterTabs
+        options={tabs}
+        value={stars}
+        onChange={(value: ReviewStarFilter) => dispatch(setBloodReviewStars(value))} // CHANGED
+      />
+
+      {isLoading ? (
+        <p className="text-center text-sm text-blood-muted">Loading...</p>
+      ) : shownReviews.length === 0 ? (
+        <BloodBankEmptyState
+          title="No reviews here"
+          message={
+            reviews.length > 0
+              ? "Try another star filter."
+              : isCamp
+                ? "Approved donor and blood bank reviews will show here." // CHANGED
+                : "Approved patient reviews will show here."
+          }
+        />
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {shownReviews.map((review) => (
-            <BloodBankReviewCard key={review.id} review={review} />
+            <BloodBankReviewCard key={review._id} review={review} />
           ))}
         </div>
+      )}
+      </>
       )}
     </div>
   )

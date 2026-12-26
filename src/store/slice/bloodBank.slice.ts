@@ -1,31 +1,37 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit"
 import type { PayloadAction } from "@reduxjs/toolkit" // CHANGED
 import {
+  getBloodBankHospitalsFns, // CHANGED
   getBloodBankVerificationFns,
   resubmitBloodBankVerificationFns,
   submitBloodBankVerificationFns,
-} from "../../services/api/api-function/bloodBank.function"
+} from "../../api/api-function/bloodBank.function"
 import {
   getBloodBankVerificationFromResponse,
   toBloodBankFormData,
 } from "../../services/helper/blood/bloodBankHelper/bloodBankVerification.helper"
 import type { ApiResponse } from "../../types/interface/auth.interface"
 import type { BloodBankState } from "../../types/interface/blood/bloodBankInterface/BloodBankVerification.interface"
-import type { BloodBankVerificationSubmitRequest } from "../../types/type/blood/bloodBankType/BloodBankVerification.type"
+import type { BloodBankHospitalOption, BloodBankVerificationSubmitRequest } from "../../types/type/blood/bloodBankType/BloodBankVerification.type"
 import type { RootState } from "../../types/type/redux.type"
 import {
   deleteBloodBankPhotoFns, // CHANGED
   getBloodBankProfileFns, // CHANGED
   updateBloodBankProfileFns, // CHANGED
   uploadBloodBankPhotoFns, // CHANGED
-} from "../../services/api/api-function/bloodBank.function" // CHANGED
+} from "../../api/api-function/bloodBank.function" // CHANGED
 import type { BloodBankProfile, BloodBankProfileDetails } from "../../types/type/blood/bloodBankType/BloodBankProfile.type" // CHANGED
+import { updateCampProfileThunk } from "./campProfile.slice" // CHANGED: camp Profile keeps sidebar name / city in sync
+import { BLOOD_BANK_VERIFICATION_SENT_MESSAGE } from "../../constants/blood/bloodBankConstants/bloodBankVerification.constants" // CHANGED
 
 // CHANGED: real data replaces the mock bloodBankAccounts
 const initialState: BloodBankState = {
   verification: null,
   profile: null, // CHANGED
   profileEditing: false, // CHANGED
+  verificationEditing: false, // CHANGED: form closed at start
+  verificationMessage: "", // CHANGED: no message at start
+  hospitalOptions: [], // CHANGED: filled only from the API
   isLoading: false,
   isError: null,
 }
@@ -35,6 +41,19 @@ export const getBloodBankVerificationThunk = createAsyncThunk<ApiResponse, void,
   async (_, { rejectWithValue }) => {
     // not using try catch here, errors are already handled in bloodBank.function.ts
     const response = await getBloodBankVerificationFns()
+    if (response.success) {
+      return response
+    } else {
+      return rejectWithValue(response)
+    }
+  },
+)
+
+// CHANGED: approved hospitals for the "Linked hospital" dropdown
+export const getBloodBankHospitalsThunk = createAsyncThunk<ApiResponse, void, { rejectValue: ApiResponse }>(
+  "bloodBank/getHospitals",
+  async (_, { rejectWithValue }) => {
+    const response = await getBloodBankHospitalsFns()
     if (response.success) {
       return response
     } else {
@@ -123,6 +142,15 @@ const bloodBankSlice = createSlice({
     setBloodBankProfileEditing: (state, action: PayloadAction<boolean>) => {
       state.profileEditing = action.payload
     },
+    // CHANGED: open / close the Verification form; opening or closing also hides the old message
+    setBloodBankVerificationEditing: (state, action: PayloadAction<boolean>) => {
+      state.verificationEditing = action.payload
+      state.verificationMessage = ""
+    },
+    // CHANGED: used when the user leaves the Verification page
+    clearBloodBankVerificationMessage: (state) => {
+      state.verificationMessage = ""
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -140,18 +168,27 @@ const bloodBankSlice = createSlice({
         state.isError = action.payload?.message ?? "Could not load the verification."
       })
 
+      // CHANGED: linked hospital dropdown
+      .addCase(getBloodBankHospitalsThunk.fulfilled, (state, action) => {
+        state.hospitalOptions = (action.payload.data as { hospitals: BloodBankHospitalOption[] }).hospitals
+      })
+
       // submit / resubmit verification
       .addCase(submitBloodBankVerificationThunk.pending, (state) => {
         state.isLoading = true
         state.isError = null
+        state.verificationMessage = "" // CHANGED: hide the old message while sending
       })
       .addCase(submitBloodBankVerificationThunk.fulfilled, (state, action) => {
         state.isLoading = false
         state.verification = getBloodBankVerificationFromResponse(action.payload) // now pending
+        state.verificationEditing = false // CHANGED: close the form (was setEditing(false) in the page)
+        state.verificationMessage = BLOOD_BANK_VERIFICATION_SENT_MESSAGE // CHANGED: was setMessage(...) in the page
       })
       .addCase(submitBloodBankVerificationThunk.rejected, (state, action) => {
         state.isLoading = false
         state.isError = action.payload?.message ?? "Could not send the verification."
+        // form stays open so the user can fix and send again
       })
 
       // ================= PROFILE ================= (CHANGED)
@@ -212,8 +249,21 @@ const bloodBankSlice = createSlice({
         state.isLoading = false
         state.isError = action.payload?.message ?? "Could not delete the photo."
       })
+
+      // CHANGED: camp saved its profile -> sidebar / topbar read name and city from verification
+      .addCase(updateCampProfileThunk.fulfilled, (state, action) => {
+        const saved = (action.payload.data as { profile: { bankName: string; city: string } }).profile
+        if (state.verification) {
+          state.verification.details.bankName = saved.bankName
+          state.verification.details.city = saved.city
+        }
+      })
   },
 })
 
-export const { setBloodBankProfileEditing } = bloodBankSlice.actions // CHANGED
+export const {
+  setBloodBankProfileEditing,
+  setBloodBankVerificationEditing, // CHANGED
+  clearBloodBankVerificationMessage, // CHANGED
+} = bloodBankSlice.actions
 export default bloodBankSlice.reducer

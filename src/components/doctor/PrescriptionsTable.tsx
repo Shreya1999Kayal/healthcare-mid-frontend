@@ -4,7 +4,7 @@ import type { PrescriptionsTableProps } from "../../types/interface/doctorInterf
 const columns = ["Date", "Patient", "Chamber", "Diagnosis", "Medicines", ""]
 
 // CHANGED: patient + chamber come from the API
-const PrescriptionsTable = ({ prescriptions, onView }: PrescriptionsTableProps) => {
+const PrescriptionsTable = ({ prescriptions, onView, onEdit }: PrescriptionsTableProps) => { // CHANGED: + onEdit
   return (
     <div className="overflow-x-auto rounded-2xl border border-doctor-border bg-white shadow-sm shadow-doctor-navy/10">
       <table className="w-full min-w-[44rem] text-left text-sm">
@@ -34,13 +34,21 @@ const PrescriptionsTable = ({ prescriptions, onView }: PrescriptionsTableProps) 
                   {prescription.medicines.length} {prescription.medicines.length === 1 ? "medicine" : "medicines"}
                 </span>
               </td>
-              <td className="px-4 py-3 text-right">
+              <td className="whitespace-nowrap px-4 py-3 text-right"> {/* CHANGED: buttons stay on one line */}
                 <button
                   type="button"
                   onClick={() => onView(prescription.id)}
                   className="rounded-md border border-doctor-primary px-3 py-1.5 text-xs font-semibold text-doctor-primary-dark hover:bg-doctor-bg-soft"
                 >
                   View
+                </button>
+                {/* CHANGED: new Edit button */}
+                <button
+                  type="button"
+                  onClick={() => onEdit(prescription.id)}
+                  className="ml-2 rounded-md border border-doctor-border px-3 py-1.5 text-xs font-semibold text-doctor-navy hover:bg-doctor-bg"
+                >
+                  Edit
                 </button>
               </td>
             </tr>

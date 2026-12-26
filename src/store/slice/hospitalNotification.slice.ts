@@ -4,7 +4,7 @@ import {
   getHospitalUnreadCountFns,
   markAllHospitalNotificationsReadFns,
   markHospitalNotificationReadFns,
-} from "../../services/api/api-function/hospitalNotificationapi.function"
+} from "../../api/api-function/hospitalNotificationapi.function"
 import {
   getHospitalNotificationsFromResponse,
   getHospitalUnreadCountFromResponse,

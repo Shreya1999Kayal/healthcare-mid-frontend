@@ -1,18 +1,29 @@
-import { useState } from "react"
+import { useEffect, useState } from "react" // CHANGED: + useEffect
 import type { ChangeEvent, FormEvent } from "react"
 import BloodBankFieldInput from "./BloodBankFieldInput"
 import BloodBankFileField from "./BloodBankFileField"
 import type { BloodBankVerificationFormProps } from "../../../types/interface/blood/bloodBankInterface/BloodBankVerification.interface"
 import type { BloodBankDocumentKey, BloodBankDocuments, BloodBankField, BloodBankFieldName, BloodBankVerificationErrors, BloodBankVerificationValues } from "../../../types/type/blood/bloodBankType/BloodBankVerification.type"
 import { formatIsoDate } from "../../../services/helper/blood/bloodBankHelper/bloodBankDashboard.helper"
-import { BLOOD_BANK_TODAY, bloodBankCardClass, outlineButtonClass, primaryButtonClass } from "../../../constants/blood/bloodBankConstants/bloodBankDashboard.constants"
-import { validateBloodBankVerification } from "../../../services/helper/blood/bloodBankHelper/bloodBankVerification.helper"
-import { bankContactFields, bankFields, bloodBankDocuments } from "../../../constants/blood/bloodBankConstants/bloodBankVerification.constants"
+import { bloodBankCardClass, outlineButtonClass, primaryButtonClass } from "../../../constants/blood/bloodBankConstants/bloodBankDashboard.constants"
+import { validateBloodBankVerification, getVerificationConfig, withHospitalOptions } from "../../../services/helper/blood/bloodBankHelper/bloodBankVerification.helper" // CHANGED: added getVerificationConfig
+import { bankContactFields } from "../../../constants/blood/bloodBankConstants/bloodBankVerification.constants" // CHANGED: bankFields and bloodBankDocuments removed (they come from the helper now)
+import { useAppDispatch, useAppSelector } from "../../../hooks/useRedux" // CHANGED
+import { getBloodBankHospitalsThunk } from "../../../store/slice/bloodBank.slice" // CHANGED
 
 
 
 
-const BloodBankVerificationForm = ({ verification, onSubmit, onCancel }: BloodBankVerificationFormProps) => {
+const BloodBankVerificationForm = ({ verification, role, onSubmit, onCancel }: BloodBankVerificationFormProps) => { // CHANGED: role added
+  const config = getVerificationConfig(role) // CHANGED: camp or bank labels
+
+  // CHANGED: real hospitals for the "Linked hospital" select
+  const dispatch = useAppDispatch()
+  const { hospitalOptions } = useAppSelector((state) => state.bloodBank)
+  useEffect(() => {
+    dispatch(getBloodBankHospitalsThunk())
+  }, [dispatch])
+
   // Starts from the saved data, so a rejected blood bank sees the old answers
   const [form, setForm] = useState<BloodBankVerificationValues>(verification.details)
   const [documents, setDocuments] = useState<BloodBankDocuments>(verification.documents)
@@ -36,30 +47,36 @@ const BloodBankVerificationForm = ({ verification, onSubmit, onCancel }: BloodBa
       setErrors((prev) => ({ ...prev, [key]: "File must be 4 MB or less" }))
       return
     }
-    setDocuments((prev) => ({ ...prev, [key]: { fileName: file.name, uploadedOn: formatIsoDate(BLOOD_BANK_TODAY), file } }))
+    setDocuments((prev) => ({ ...prev, [key]: { fileName: file.name, uploadedOn: formatIsoDate(new Date().toISOString().slice(0, 10)), file } }))
     setErrors((prev) => ({ ...prev, [key]: undefined }))
   }
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    const found = validateBloodBankVerification(form, documents)
+    const found = validateBloodBankVerification(form, documents, role) // CHANGED: role passed
     setErrors(found)
     if (Object.keys(found).length > 0) return
     onSubmit(form, documents)
   }
 
   const renderField = (field: BloodBankField<BloodBankFieldName>) => (
-    <BloodBankFieldInput key={field.name} field={field} value={form[field.name]} error={errors[field.name]} onChange={handleChange} />
+    <BloodBankFieldInput
+      key={field.name}
+      field={withHospitalOptions(field, hospitalOptions, verification.details.linkedHospital)} // CHANGED
+      value={form[field.name]}
+      error={errors[field.name]}
+      onChange={handleChange}
+    />
   )
 
   return (
     <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-6">
       <section className={`${bloodBankCardClass} grid gap-4 md:grid-cols-2`}>
         <div className="md:col-span-2">
-          <h2 className="text-lg font-bold text-blood-navy">Blood bank details</h2>
-          <p className="text-sm text-blood-muted">Write them as they appear on your blood bank licence.</p>
+          <h2 className="text-lg font-bold text-blood-navy">{config.text.heading}</h2> {/* CHANGED */}
+          <p className="text-sm text-blood-muted">{config.text.subtitle}</p> {/* CHANGED */}
         </div>
-        {bankFields.map(renderField)}
+        {config.fields.map(renderField)} {/* CHANGED: was bankFields */}
       </section>
 
       <section className={`${bloodBankCardClass} grid gap-4 md:grid-cols-2`}>
@@ -73,8 +90,8 @@ const BloodBankVerificationForm = ({ verification, onSubmit, onCancel }: BloodBa
           <p className="text-sm text-blood-muted">PDF or image. Upload a clear scan of the full page.</p>
         </div>
         <div className="grid gap-4 md:grid-cols-2">
-          {bloodBankDocuments.map((config) => (
-            <BloodBankFileField key={config.key} config={config} file={documents[config.key]} error={errors[config.key]} onPick={pickFile} />
+          {config.documents.map((config2) => ( /* CHANGED: was bloodBankDocuments */
+            <BloodBankFileField key={config2.key} config={config2} file={documents[config2.key]} error={errors[config2.key]} onPick={pickFile} />
           ))}
         </div>
       </section>

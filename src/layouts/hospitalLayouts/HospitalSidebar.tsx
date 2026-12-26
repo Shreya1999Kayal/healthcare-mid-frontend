@@ -9,7 +9,7 @@ import { isHospitalApproved, isHospitalSectionLocked } from "../../services/help
 import type { HospitalSidebarProps } from "../../types/interface/hospitalInterface/HospitalDashboard.interface"
 import { useLogout } from "../../hooks/useLogout"
 
-const HospitalSidebar = ({ hospital }: HospitalSidebarProps) => {
+const HospitalSidebar = ({ hospital, unread }: HospitalSidebarProps) => { // CHANGED: + unread
   const logout = useLogout()
   const status = hospital.verification.status
   const statusStyle = verificationStatusStyles[status]
@@ -41,6 +41,7 @@ const HospitalSidebar = ({ hospital }: HospitalSidebarProps) => {
             icon={icon}
             to={hospitalPath(section, hospital.id)}
             locked={isHospitalSectionLocked(section, status)}
+            badge={section === "notifications" ? unread : 0} // CHANGED: live unread count
           />
         ))}
       </nav>

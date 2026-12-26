@@ -4,7 +4,7 @@ import {
   getBloodBankUnreadCountFns,
   markAllBloodBankNotificationsReadFns,
   markBloodBankNotificationReadFns,
-} from "../../services/api/api-function/bloodBankNotificationapi.function"
+} from "../../api/api-function/bloodBankNotificationapi.function"
 import {
   getBloodBankNotificationsFromResponse,
   getBloodBankUnreadCountFromResponse,
@@ -12,12 +12,13 @@ import {
 } from "../../services/helper/blood/bloodBankHelper/bloodBankNotification.helper"
 import type { ApiResponse } from "../../types/interface/auth.interface"
 import type { BloodBankNotificationState } from "../../types/interface/blood/bloodBankInterface/BloodBankDashboard.interface"
-import type { BloodBankNotificationApi } from "../../types/type/blood/bloodBankType/BloodBankDashboard.type"
+import type { BloodBankNotificationApi, BloodBankNotificationFilter } from "../../types/type/blood/bloodBankType/BloodBankDashboard.type" // CHANGED: + BloodBankNotificationFilter
 
 // CHANGED: new file, category slice pattern (same as hospitalNotification.slice)
 const initialState: BloodBankNotificationState = {
   notifications: [],
   unreadCount: 0,
+  filter: "all", // CHANGED: default tab
   isLoading: false,
   isError: null,
 }
@@ -76,6 +77,10 @@ const bloodBankNotificationSlice = createSlice({
   name: "bloodBankNotification",
   initialState,
   reducers: {
+    // CHANGED: tab click -> save filter in Redux (same as setHospitalNotificationFilter)
+    setBloodBankNotificationFilter: (state, action: PayloadAction<BloodBankNotificationFilter>) => {
+      state.filter = action.payload
+    },
     // CHANGED: Socket.IO "notification" event -> new item on top + bell +1
     // (docs: setFooEvents(previous => [...previous, value]), here in Redux)
     addLiveNotification: (state, action: PayloadAction<BloodBankNotificationApi>) => {
@@ -123,6 +128,6 @@ const bloodBankNotificationSlice = createSlice({
   },
 })
 
-export const { addLiveNotification } = bloodBankNotificationSlice.actions
+export const { setBloodBankNotificationFilter, addLiveNotification } = bloodBankNotificationSlice.actions // CHANGED: + setBloodBankNotificationFilter
 
 export default bloodBankNotificationSlice.reducer

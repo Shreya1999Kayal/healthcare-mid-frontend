@@ -4,15 +4,17 @@ import {
   getDoctorUnreadCountFns,
   markAllDoctorNotificationsReadFns,
   markDoctorNotificationReadFns,
-} from "../../services/api/api-function/doctorNotificationapi.function"
+} from "../../api/api-function/doctorNotificationapi.function"
 import {
   getDoctorNotificationsFromResponse,
   getDoctorUnreadCountFromResponse,
+  toDoctorNotificationType, // CHANGED
 } from "../../services/helper/doctorHelper/doctorNotifications.helper"
 import { ALL_TYPES } from "../../constants/doctorConstants/doctorNotifications.constants"
 import type { ApiResponse } from "../../types/interface/auth.interface"
 import type { DoctorNotificationState } from "../../types/interface/doctorInterface/DoctorNotifications.interface"
 import type { NotificationReadFilter, NotificationTypeFilter } from "../../types/type/doctorType/DoctorNotifications.type"
+import type { DoctorNotification } from "../../types/type/doctorType/DoctorDashboard.type" // CHANGED: socket data type
 
 // CHANGED: new file, category slice pattern (same as hospitalNotification.slice)
 const initialState: DoctorNotificationState = {
@@ -88,6 +90,12 @@ const doctorNotificationSlice = createSlice({
       state.readFilter = "all"
       state.typeFilter = ALL_TYPES
     },
+    // CHANGED: Socket.IO "notification" event -> new item on top + bell +1
+    addLiveDoctorNotification: (state, action: PayloadAction<DoctorNotification>) => {
+      const item = { ...action.payload, type: toDoctorNotificationType(action.payload.type) }
+      state.notifications = [item, ...state.notifications]
+      state.unreadCount = state.unreadCount + 1
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -129,7 +137,11 @@ const doctorNotificationSlice = createSlice({
   },
 })
 
-export const { setDoctorNotificationReadFilter, setDoctorNotificationTypeFilter, resetDoctorNotificationFilters } =
-  doctorNotificationSlice.actions
+export const {
+  setDoctorNotificationReadFilter,
+  setDoctorNotificationTypeFilter,
+  resetDoctorNotificationFilters,
+  addLiveDoctorNotification, // CHANGED
+} = doctorNotificationSlice.actions
 
 export default doctorNotificationSlice.reducer

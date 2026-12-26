@@ -74,4 +74,5 @@ export const hospitalAppointmentStatusStyles: Record<HospitalAppointmentStatus, 
   "checked-in": { label: "Checked in", className: "bg-sky-50 text-sky-700" },
   completed: { label: "Completed", className: "bg-emerald-50 text-emerald-700" },
   cancelled: { label: "Cancelled", className: "bg-red-50 text-red-600" },
+  "no-show": { label: "No-show", className: "bg-slate-100 text-slate-600" }, // CHANGED
 }

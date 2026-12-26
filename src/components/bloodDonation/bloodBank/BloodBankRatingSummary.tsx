@@ -1,23 +1,21 @@
 import StarRating from "../../doctor/StarRating"
 import { bloodBankCardClass } from "../../../constants/blood/bloodBankConstants/bloodBankDashboard.constants"
-import { getBloodBankAverage } from "../../../services/helper/blood/bloodBankHelper/bloodBankReview.helper"
 import type { BloodBankRatingSummaryProps } from "../../../types/interface/blood/bloodBankInterface/BloodBankReview.interface"
 
-const BloodBankRatingSummary = ({ reviews }: BloodBankRatingSummaryProps) => {
-  const average = getBloodBankAverage(reviews)
-
+// CHANGED: numbers from the backend summary (not counted from a mock list)
+const BloodBankRatingSummary = ({ summary }: BloodBankRatingSummaryProps) => {
   return (
     <section className={`${bloodBankCardClass} grid gap-6 md:grid-cols-[12rem_1fr]`}>
       <div className="flex flex-col items-center justify-center text-center">
-        <p className="text-5xl font-extrabold text-blood-navy">{average.toFixed(1)}</p>
-        <StarRating rating={average} size={18} />
-        <p className="mt-1 text-sm text-blood-muted">{reviews.length} reviews</p>
+        <p className="text-5xl font-extrabold text-blood-navy">{summary.averageRating.toFixed(1)}</p>
+        <StarRating rating={summary.averageRating} size={18} />
+        <p className="mt-1 text-sm text-blood-muted">{summary.totalReviews} reviews</p>
       </div>
 
       <ul className="flex flex-col gap-2">
         {[5, 4, 3, 2, 1].map((star) => {
-          const count = reviews.filter((review) => review.rating === star).length
-          const percent = reviews.length === 0 ? 0 : (count / reviews.length) * 100
+          const count = summary.starCounts[String(star)] ?? 0 // CHANGED
+          const percent = summary.totalReviews === 0 ? 0 : (count / summary.totalReviews) * 100 // CHANGED
 
           return (
             <li key={star} className="flex items-center gap-3 text-sm">

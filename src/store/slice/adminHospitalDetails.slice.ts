@@ -23,7 +23,10 @@ import {
   adminUpdateDepartmentFns,
   adminUpdateDepartmentStatusFns,
   adminUpdateWardFns,
-} from "../../services/api/api-function/adminHospitalDetailsapi.function"
+  adminApproveHospitalDoctorFns, // CHANGED
+  adminGetHospitalDoctorsFns, // CHANGED
+  adminRejectHospitalDoctorFns, // CHANGED
+} from "../../api/api-function/adminHospitalDetailsapi.function"
 import { toBranchPayload } from "../../services/helper/hospitalHelper/hospitalBranch.helper"
 import { toDepartmentPayload } from "../../services/helper/hospitalHelper/hospitalDepartment.helper"
 import { toWardPayload } from "../../services/helper/hospitalHelper/hospitalBed.helper"
@@ -40,6 +43,8 @@ import type {
   AdminDepartmentStatusRequest,
   AdminHospitalDetails,
   AdminHospitalItemRequest,
+  AdminHospitalDoctorRejectRequest, // CHANGED
+  AdminHospitalDoctorReviewed, // CHANGED
   AdminWardOccupiedRequest,
   AdminWardSaveRequest,
 } from "../../types/type/adminType/AdminManagement.type"
@@ -47,6 +52,7 @@ import type { HospitalBranch } from "../../types/type/hospitalType/HospitalBranc
 import type { HospitalDepartment } from "../../types/type/hospitalType/HospitalDepartment.type"
 import type { HospitalWard } from "../../types/type/hospitalType/HospitalBed.type"
 import type { AmbulanceVehicle } from "../../types/type/hospitalType/HospitalAmbulance.type" // CHANGED
+import type { HospitalDoctorRequest } from "../../types/type/hospitalType/HospitalDoctor.type" // CHANGED
 
 // CHANGED: new file. One hospital opened from View (like hospital.slice, but with userId)
 
@@ -58,6 +64,9 @@ const initialState: AdminHospitalDetailsState = {
   departments: [],
   wards: [],
   ambulances: [], // CHANGED
+  doctorLinks: [], // CHANGED
+  reject: { id: null, reason: "" }, // CHANGED
+  busyId: "", // CHANGED
   form: {
     isOpen: false,
     editId: null,
@@ -314,6 +323,44 @@ export const deleteAdminAmbulanceThunk = createAsyncThunk<ApiResponse, AdminHosp
 )
 
 // ================= SLICE =================
+// ----- Doctors (CHANGED: new) -----
+export const getAdminHospitalDoctorsThunk = createAsyncThunk<ApiResponse, string, { rejectValue: ApiResponse }>(
+  "adminHospitalDetails/doctors",
+  async (userId, { rejectWithValue }) => {
+    const response = await adminGetHospitalDoctorsFns(userId)
+    if (response.success) {
+      return response
+    } else {
+      return rejectWithValue(response)
+    }
+  },
+)
+
+export const approveAdminHospitalDoctorThunk = createAsyncThunk<ApiResponse, AdminHospitalItemRequest, { rejectValue: ApiResponse }>(
+  "adminHospitalDetails/approveDoctor",
+  async ({ userId, id }, { rejectWithValue }) => {
+    const response = await adminApproveHospitalDoctorFns(userId, id)
+    if (response.success) {
+      return response
+    } else {
+      return rejectWithValue(response)
+    }
+  },
+)
+
+export const rejectAdminHospitalDoctorThunk = createAsyncThunk<
+  ApiResponse,
+  AdminHospitalDoctorRejectRequest,
+  { rejectValue: ApiResponse }
+>("adminHospitalDetails/rejectDoctor", async ({ userId, id, reason }, { rejectWithValue }) => {
+  const response = await adminRejectHospitalDoctorFns(userId, id, reason)
+  if (response.success) {
+    return response
+  } else {
+    return rejectWithValue(response)
+  }
+})
+
 const adminHospitalDetailsSlice = createSlice({
   name: "adminHospitalDetails",
   initialState,
@@ -333,6 +380,18 @@ const adminHospitalDetailsSlice = createSlice({
     },
     // leaving the page -> forget this hospital
     clearAdminHospitalDetails: () => initialState,
+    // CHANGED: reject reason box (no useState)
+    openRejectBox: (state, action) => {
+      state.reject.id = action.payload
+      state.reject.reason = ""
+    },
+    closeRejectBox: (state) => {
+      state.reject.id = null
+      state.reject.reason = ""
+    },
+    setRejectReason: (state, action) => {
+      state.reject.reason = action.payload
+    },
   },
   extraReducers: (builder) => {
     builder
@@ -433,9 +492,49 @@ const adminHospitalDetailsSlice = createSlice({
       .addCase(deleteAdminAmbulanceThunk.fulfilled, (state, action) => {
         state.ambulances = state.ambulances.filter((item) => item.id !== action.meta.arg.id)
       })
+
+      // ----- Doctors (CHANGED) -----
+      .addCase(getAdminHospitalDoctorsThunk.fulfilled, (state, action) => {
+        state.doctorLinks = (action.payload.data as { doctors: HospitalDoctorRequest[] }).doctors
+      })
+      .addCase(approveAdminHospitalDoctorThunk.pending, (state, action) => {
+        state.busyId = action.meta.arg.id
+      })
+      .addCase(approveAdminHospitalDoctorThunk.fulfilled, (state, action) => {
+        const reviewed = action.payload.data as AdminHospitalDoctorReviewed
+        state.doctorLinks = state.doctorLinks.map((item) =>
+          item.linkId === reviewed.linkId ? { ...item, ...reviewed } : item,
+        )
+        state.busyId = ""
+      })
+      .addCase(approveAdminHospitalDoctorThunk.rejected, (state) => {
+        state.busyId = ""
+      })
+      .addCase(rejectAdminHospitalDoctorThunk.pending, (state, action) => {
+        state.busyId = action.meta.arg.id
+      })
+      .addCase(rejectAdminHospitalDoctorThunk.fulfilled, (state, action) => {
+        const reviewed = action.payload.data as AdminHospitalDoctorReviewed
+        state.doctorLinks = state.doctorLinks.map((item) =>
+          item.linkId === reviewed.linkId ? { ...item, ...reviewed } : item,
+        )
+        state.busyId = ""
+        state.reject = { id: null, reason: "" }
+      })
+      .addCase(rejectAdminHospitalDoctorThunk.rejected, (state) => {
+        state.busyId = ""
+      })
   },
 })
 
-export const { openAddForm, openEditForm, closeForm, clearAdminHospitalDetails } = adminHospitalDetailsSlice.actions
+export const {
+  openAddForm,
+  openEditForm,
+  closeForm,
+  clearAdminHospitalDetails,
+  openRejectBox, // CHANGED
+  closeRejectBox, // CHANGED
+  setRejectReason, // CHANGED
+} = adminHospitalDetailsSlice.actions
 
 export default adminHospitalDetailsSlice.reducer

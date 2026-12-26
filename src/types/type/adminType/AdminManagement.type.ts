@@ -1,3 +1,4 @@
+import type { HospitalDoctorLinkStatus } from "../hospitalType/HospitalDoctor.type" // CHANGED
 // CHANGED: hospital types reused by the admin hospital details page
 import type { BranchSaveRequest, BranchStatusRequest } from "../hospitalType/HospitalBranch.type"
 import type { DepartmentSaveRequest, DepartmentStatusRequest } from "../hospitalType/HospitalDepartment.type"
@@ -178,7 +179,7 @@ export type AdminDonorEligibility = {
 }
 
 // ---------- Activity ----------
-export type AdminAppointmentStatus = "pending" | "confirmed" | "completed" | "cancelled"
+export type AdminAppointmentStatus = "pending" | "confirmed" | "completed" | "cancelled" | "no-show" // CHANGED
 
 export type AdminAppointment = {
   id: string
@@ -188,7 +189,7 @@ export type AdminAppointment = {
   date: string
   time: string // "10:30 AM"
   status: AdminAppointmentStatus
-  cancelledBy: "patient" | "doctor" | "" // CHANGED: from the API
+  cancelledBy: "patient" | "doctor" | "system" | "" // CHANGED: + system
 }
 
 // CHANGED: counts for the 4 cards
@@ -291,7 +292,7 @@ export type AdminBedAmbulanceSummary = {
 
 // ---------- Feedback ----------
 // New reviews wait for the admin; only approved ones are published
-export type AdminReviewTarget = "doctor" | "hospital" | "bloodBank" | "camp"
+export type AdminReviewTarget = "doctor" | "hospital" | "bloodBank" | "camp" | "donor"
 
 export type AdminFeedbackStatus = "pending" | "approved" | "rejected"
 
@@ -420,4 +421,19 @@ export type AdminUserListParams = {
   search: string
   role: string
   status: string
+}
+
+// CHANGED: reject a hospital's doctor request
+export type AdminHospitalDoctorRejectRequest = {
+  userId: string
+  id: string // linkId
+  reason: string
+}
+
+// CHANGED: what the API sends back after approve / reject
+export type AdminHospitalDoctorReviewed = {
+  linkId: string
+  status: HospitalDoctorLinkStatus
+  rejectReason: string
+  reviewedOn: string
 }

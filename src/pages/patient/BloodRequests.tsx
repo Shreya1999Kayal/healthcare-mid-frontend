@@ -12,7 +12,7 @@ import {
 import {
   PATIENT_ALL,
   PATIENT_BLOOD_POLL_MS,
-  patientBloodRequestStatusStyles,
+  patientBloodRequestTabs,
 } from "../../constants/patientConstants/patientCare.constants"
 import { useAppDispatch, useAppSelector } from "../../hooks/useRedux"
 import {
@@ -61,7 +61,9 @@ const BloodRequests = () => {
   }
 
   // API already sends newest first
-  const shownRequests = requests.filter((request) => statusFilter === PATIENT_ALL || request.status === statusFilter)
+  const shownRequests = requests.filter((request) =>
+    statusFilter === PATIENT_ALL || request.status === statusFilter || request.targets.some((target) => target.status === statusFilter),
+  )
 
   return (
     <div className="flex flex-col gap-6">
@@ -89,22 +91,19 @@ const BloodRequests = () => {
       {formOpen && step === 1 && <PatientBloodRequestForm filesRef={filesRef} />}
       {formOpen && step === 2 && <PatientBloodProviderPicker filesRef={filesRef} />}
 
-      <div className={`${patientCardClass} flex flex-wrap items-center gap-3`}>
-        <select
-          value={statusFilter}
-          onChange={(e) => dispatch(setBloodStatusFilter(e.target.value))}
-          aria-label="Filter by status"
-          className={patientFieldClass}
-        >
-          <option value={PATIENT_ALL}>All statuses</option>
-          {Object.entries(patientBloodRequestStatusStyles)
-            .filter(([value]) => value !== "awaitingPayment") // unpaid ones never come from the API
-            .map(([value, style]) => (
-              <option key={value} value={value}>
-                {style.label}
-              </option>
-            ))}
-        </select>
+      <div className={`${patientCardClass} flex flex-wrap items-center gap-2`} role="tablist" aria-label="Filter blood requests">
+        {patientBloodRequestTabs.map((tab) => (
+          <button
+            key={tab.value}
+            type="button"
+            role="tab"
+            aria-selected={statusFilter === tab.value}
+            onClick={() => dispatch(setBloodStatusFilter(tab.value))}
+            className={`${patientFieldClass} ${statusFilter === tab.value ? "border-patient-primary bg-patient-primary text-white" : ""}`}
+          >
+            {tab.label}
+          </button>
+        ))}
       </div>
 
       {isLoading ? (

@@ -13,24 +13,29 @@ const BloodBankRecentNotifications = ({ notifications, bankId }: BloodBankRecent
           View all
         </Link>
       </div>
-      <ul className="flex flex-col gap-3">
-        {notifications.slice(0, 3).map((notification) => {
-          const type = notificationTypeStyles[notification.type]
-          const Icon = type.icon
+      {/* CHANGED: empty message when there are no notifications */}
+      {notifications.length === 0 ? (
+        <p className="text-sm text-blood-muted">No notifications yet.</p>
+      ) : (
+        <ul className="flex flex-col gap-3">
+          {notifications.slice(0, 3).map((notification) => {
+            const type = notificationTypeStyles[notification.type]
+            const Icon = type.icon
 
-          return (
-            <li key={notification.id} className="flex items-start gap-3">
-              <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${type.className}`}>
-                <Icon size={16} />
-              </span>
-              <div>
-                <p className={`text-sm text-blood-navy ${notification.unread ? "font-semibold" : ""}`}>{notification.message}</p>
-                <p className="text-xs text-blood-muted">{notification.time}</p>
-              </div>
-            </li>
-          )
-        })}
-      </ul>
+            return (
+              <li key={notification.id} className="flex items-start gap-3">
+                <span className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full ${type.className}`}>
+                  <Icon size={16} />
+                </span>
+                <div>
+                  <p className={`text-sm text-blood-navy ${notification.unread ? "font-semibold" : ""}`}>{notification.message}</p>
+                  <p className="text-xs text-blood-muted">{notification.time}</p>
+                </div>
+              </li>
+            )
+          })}
+        </ul>
+      )}
     </section>
   )
 }

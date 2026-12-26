@@ -47,6 +47,9 @@ const DoctorAppointments = () => {
 
   const changeStatus = (appointmentId: string, next: DoctorApiStatus) => {
     if (next === "pending") return
+    // CHANGED: cancel refunds a paid booking and can't be undone, so ask first
+    if (next === "cancelled" && !window.confirm("Cancel this appointment? A paid booking will be refunded and it can't be undone.")) return
+    if (next === "no-show" && !window.confirm("Mark this patient as no-show? There is no refund and it can't be undone.")) return
     const data: DoctorAppointmentStatusPayload = { status: next }
     dispatch(updateDoctorAppointmentStatusThunk({ id: appointmentId, data }))
   }

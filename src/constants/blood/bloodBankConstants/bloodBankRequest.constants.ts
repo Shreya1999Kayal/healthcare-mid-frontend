@@ -65,3 +65,9 @@ export const patientRequestFilters: { value: BloodBankPatientRequestFilter; labe
   { value: "rejected", label: "Rejected" },
   { value: "closed", label: "Closed" },
 ]
+
+// CHANGED: small badge that says where the request came from
+export const requestSourceStyles: Record<"hospital" | "patient", BloodBankStatusStyle> = {
+  hospital: { label: "Hospital", className: "bg-sky-50 text-sky-700" },
+  patient: { label: "Patient", className: "bg-violet-50 text-violet-700" },
+}

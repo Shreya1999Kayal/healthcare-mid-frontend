@@ -114,7 +114,7 @@ const DoctorFollowUps = () => {
       ) : (
         <DoctorEmptyState
           title="Nothing here"
-          message="Follow-ups show up after you set a follow-up date in a prescription."
+          message="Follow-ups show up after you set a follow-up date in a consultation or prescription." // CHANGED
         />
       )}
     </div>

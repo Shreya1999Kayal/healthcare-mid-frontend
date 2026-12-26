@@ -1,10 +1,18 @@
 import type { BloodBankPasswordValues } from "../../../../types/type/blood/bloodBankType/BloodBankSettings.type"
 
-export const validateBloodBankPassword = ({ current, next, confirm }: BloodBankPasswordValues) => {
-  if (!current || !next || !confirm) return "Fill in all three fields"
-  if (next.length < 8 || !/[a-zA-Z]/.test(next) || !/\d/.test(next)) return "New password needs at least 8 characters, with letters and numbers"
-  if (next === current) return "New password must be different from the current one"
-  if (next !== confirm) return "New passwords don't match"
+// CHANGED: same rules as the backend changePasswordSchema (was only "letters and numbers")
+// Returns the first problem, or "" when the form is fine
+export const validateBloodBankPassword = ({ currentPassword, newPassword, confirmPassword }: BloodBankPasswordValues) => {
+  if (!currentPassword) return "Current password is required."
+  if (!newPassword) return "New password is required."
+  if (newPassword.length < 8 || newPassword.length > 32) return "Password must be 8 to 32 characters."
+  if (!/[0-9]/.test(newPassword)) return "Password must contain at least one digit."
+  if (!/[A-Z]/.test(newPassword)) return "Password must contain at least one capital letter."
+  if (!/[a-z]/.test(newPassword)) return "Password must contain at least one small letter."
+  if (!/[^A-Za-z0-9\s]/.test(newPassword)) return "Password must contain at least one special character."
+  if (/\s/.test(newPassword)) return "Password cannot contain spaces."
+  if (newPassword === currentPassword) return "New password must be different from the current password."
+  if (newPassword !== confirmPassword) return "Passwords do not match."
   return ""
 }
 

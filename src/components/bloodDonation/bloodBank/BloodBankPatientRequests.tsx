@@ -48,7 +48,7 @@ const reducer = (state: State, action: Action): State => {
 }
 
 const BloodBankPatientRequests = () => {
-  const { patientRequests, onAcceptPatientRequest, onRejectPatientRequest, onDispatchPatientRequest, onDeliverPatientRequest } =
+  const { patientRequests, onAcceptPatientRequest, onRejectPatientRequest, onCancelPatientRequest, onDispatchPatientRequest, onDeliverPatientRequest } =
     useOutletContext<BloodBankOutletContext>()
 
   const [state, dispatch] = useReducer(reducer, initialState)
@@ -73,9 +73,16 @@ const BloodBankPatientRequests = () => {
 
   const confirmReject = async (reason: string) => {
     if (!state.rejecting) return
-    const ok = await onRejectPatientRequest(state.rejecting.id, reason)
+    const { id, status } = state.rejecting
+    const isAccepted = status === "accepted" // CHANGED: accepted -> cancel, new -> reject
+    const ok = isAccepted ? await onCancelPatientRequest(id, reason) : await onRejectPatientRequest(id, reason) // CHANGED
     if (!ok) return
-    dispatch({ type: "SET_MESSAGE", message: "Request rejected. The patient gets ₹25 back and can see your reason." })
+    dispatch({
+      type: "SET_MESSAGE",
+      message: isAccepted
+        ? "Cancelled. Units are available again and the patient will be refunded." // CHANGED
+        : "Request rejected. The patient gets ₹20 back and can see your reason.", // CHANGED: was ₹25, backend refunds ₹20
+    })
     dispatch({ type: "CLOSE_REJECT" })
   }
 

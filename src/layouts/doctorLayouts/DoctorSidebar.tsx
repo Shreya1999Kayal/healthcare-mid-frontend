@@ -9,7 +9,7 @@ import { isApproved, isSectionLocked } from "../../services/helper/doctorHelper/
 import type { DoctorSidebarProps } from "../../types/interface/doctorInterface/DoctorDashboard.interface"
 import { useLogout } from "../../hooks/useLogout"
 
-const DoctorSidebar = ({ doctor }: DoctorSidebarProps) => {
+const DoctorSidebar = ({ doctor, unread }: DoctorSidebarProps) => { // CHANGED: unread
   const logout = useLogout()
   const status = doctor.application.status
   const statusStyle = applicationStatusStyles[status]
@@ -23,7 +23,8 @@ const DoctorSidebar = ({ doctor }: DoctorSidebarProps) => {
       </Link>
 
       <div className="mx-4 mb-4 flex items-center gap-3 rounded-xl bg-white/10 p-3">
-        <DoctorAvatar name={doctor.name} image={doctor.image} className="h-11 w-11" />
+        {/* CHANGED: key -> avatar resets when the photo changes */}
+        <DoctorAvatar key={doctor.image} name={doctor.name} image={doctor.image} className="h-11 w-11" />
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold">{doctor.name}</p>
           <p className="truncate text-xs text-white/70">{doctor.speciality}</p>
@@ -41,6 +42,7 @@ const DoctorSidebar = ({ doctor }: DoctorSidebarProps) => {
             icon={icon}
             to={doctorPath(section, doctor.id)}
             locked={isSectionLocked(section, status)}
+            badge={section === "notifications" ? unread : 0} // CHANGED
           />
         ))}
       </nav>

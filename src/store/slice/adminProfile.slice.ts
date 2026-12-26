@@ -6,7 +6,7 @@ import {
   getAdminProfileFns,
   updateAdminPhotoFns,
   updateAdminProfileFns,
-} from "../../services/api/api-function/adminProfileapi.function"
+} from "../../api/api-function/adminProfileapi.function"
 import type { ApiResponse } from "../../types/interface/auth.interface"
 import type { AdminProfileState } from "../../types/interface/adminInterface/AdminDashboard.interface"
 import type {

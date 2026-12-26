@@ -8,7 +8,7 @@ export type ReportKpi = {
   key: KpiKey
   label: string
   value: number
-  previous: number // same number for the period before
+  previous: number | null // CHANGED: null = nothing to compare
   format: KpiFormat
 }
 

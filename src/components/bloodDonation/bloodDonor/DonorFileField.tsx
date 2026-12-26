@@ -4,7 +4,6 @@ import type { DonorFileFieldProps } from "../../../types/interface/blood/donorIn
 
 
 const DonorFileField = ({ config, file, error, onPick }: DonorFileFieldProps) => {
-  // UI only: keeps the file name, nothing is uploaded
   const handleFile = (e: ChangeEvent<HTMLInputElement>) => {
     const picked = e.target.files?.[0]
     if (picked) onPick(config.key, picked)
@@ -35,7 +34,7 @@ const DonorFileField = ({ config, file, error, onPick }: DonorFileFieldProps) =>
 
       <label className="flex w-fit cursor-pointer items-center gap-2 rounded-md border border-blood-primary px-4 py-2 text-sm font-semibold text-blood-primary-dark hover:bg-blood-bg-soft">
         <Upload size={16} /> {file.fileName ? "Replace file" : "Upload file"}
-        <input type="file" accept=".pdf,image/*" onChange={handleFile} className="sr-only" />
+        <input type="file" accept=".pdf,image/jpeg,image/png,image/webp" onChange={handleFile} className="sr-only" />
       </label>
     </div>
   )

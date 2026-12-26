@@ -10,7 +10,7 @@ import {
   markBloodReceivedFns,
   reportBloodPaymentFailedFns,
   verifyBloodPaymentFns,
-} from "../../services/api/api-function/patient.function"
+} from "../../api/api-function/patient.function"
 import {
   getBloodProvidersFromResponse,
   getBloodRequestFromResponse,

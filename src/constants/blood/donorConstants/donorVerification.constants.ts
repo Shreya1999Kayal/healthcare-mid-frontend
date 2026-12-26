@@ -1,4 +1,4 @@
-import type { DonorAccount, DonorDocumentConfig, DonorDocuments, DonorField, DonorFieldName, DonorVerificationStatus, DonorVerificationStatusStyle, DonorVerificationValues } from "../../../types/type/blood/donorType/DonorVerification.type"
+import type { DonorDocumentConfig, DonorDocuments, DonorField, DonorFieldName, DonorVerificationStatus, DonorVerificationStatusStyle, DonorVerificationValues } from "../../../types/type/blood/donorType/DonorVerification.type"
 import { bloodGroups } from "../../public/bloods.constants"
 
 
@@ -41,7 +41,7 @@ export const donorPersonalFields: DonorField<DonorFieldName>[] = [
 ]
 
 export const donorContactFields: DonorField<DonorFieldName>[] = [
-  { name: "phone", label: "Phone", required: true, type: "tel", placeholder: "+91 98300 00000" },
+  { name: "phone", label: "Phone", required: true, type: "tel", placeholder: "9830000000" },
   { name: "email", label: "Email", required: true, type: "email", placeholder: "you@email.com" },
   { name: "city", label: "City / area", required: true },
   { name: "pincode", label: "Pincode", required: true, placeholder: "700091" },
@@ -61,101 +61,3 @@ export const emptyDonorDocuments: DonorDocuments = {
   identityProof: { fileName: "", uploadedOn: "" },
   bloodGroupReport: { fileName: "", uploadedOn: "" },
 }
-
-// Placeholder donors (replace with the logged-in donor from the API later). Ids match donorsList.
-export const donorAccounts: DonorAccount[] = [
-  {
-    id: "d1",
-    name: "Rahul Sen",
-    city: "Salt Lake",
-    bloodGroup: "O+",
-    verification: {
-      status: "approved",
-      submittedOn: "02 Jan 2025",
-      reviewedOn: "03 Jan 2025",
-      adminRemarks: "",
-      details: {
-        fullName: "Rahul Sen", dateOfBirth: "1994-06-18", gender: "Male", bloodGroup: "O+", weight: "72",
-        phone: "+91 98300 12345", email: "rahul.sen@email.com", city: "Salt Lake", pincode: "700091", address: "BE Block, Salt Lake, Kolkata",
-      },
-      documents: {
-        identityProof: { fileName: "aadhaar.pdf", uploadedOn: "02 Jan 2025" },
-        bloodGroupReport: { fileName: "blood-group.pdf", uploadedOn: "02 Jan 2025" },
-      },
-    },
-  },
-  {
-    id: "d8",
-    name: "Meera Thakur",
-    city: "Park Circus",
-    bloodGroup: "O+",
-    verification: {
-      status: "approved",
-      submittedOn: "10 Jan 2026",
-      reviewedOn: "11 Jan 2026",
-      adminRemarks: "",
-      details: {
-        fullName: "Meera Thakur", dateOfBirth: "1998-02-03", gender: "Female", bloodGroup: "O+", weight: "56",
-        phone: "+91 98311 22334", email: "meera.t@email.com", city: "Park Circus", pincode: "700017", address: "Park Circus, Kolkata",
-      },
-      documents: {
-        identityProof: { fileName: "voter-id.pdf", uploadedOn: "10 Jan 2026" },
-        bloodGroupReport: { fileName: "report.pdf", uploadedOn: "10 Jan 2026" },
-      },
-    },
-  },
-  {
-    id: "d2",
-    name: "Ananya Mukherjee",
-    city: "Park Street",
-    bloodGroup: "A+",
-    verification: {
-      status: "pending",
-      submittedOn: "22 Nov 2026",
-      reviewedOn: "",
-      adminRemarks: "",
-      details: {
-        fullName: "Ananya Mukherjee", dateOfBirth: "2000-09-12", gender: "Female", bloodGroup: "A+", weight: "54",
-        phone: "+91 98100 55667", email: "ananya.m@email.com", city: "Park Street", pincode: "700016", address: "Park Street, Kolkata",
-      },
-      documents: {
-        identityProof: { fileName: "aadhaar.pdf", uploadedOn: "22 Nov 2026" },
-        bloodGroupReport: { fileName: "lab-report.pdf", uploadedOn: "22 Nov 2026" },
-      },
-    },
-  },
-  {
-    id: "d6",
-    name: "Neha Roy",
-    city: "Salt Lake",
-    bloodGroup: "A-",
-    verification: {
-      status: "rejected",
-      submittedOn: "15 Nov 2026",
-      reviewedOn: "17 Nov 2026",
-      adminRemarks: "The blood group report is not readable. Upload a clear copy of the lab report.",
-      details: {
-        fullName: "Neha Roy", dateOfBirth: "1996-12-01", gender: "Female", bloodGroup: "A-", weight: "58",
-        phone: "+91 98741 88990", email: "neha.roy@email.com", city: "Salt Lake", pincode: "700064", address: "CK Block, Salt Lake, Kolkata",
-      },
-      documents: {
-        identityProof: { fileName: "pan.pdf", uploadedOn: "15 Nov 2026" },
-        bloodGroupReport: { fileName: "blurry-report.jpg", uploadedOn: "15 Nov 2026" },
-      },
-    },
-  },
-  {
-    id: "d3",
-    name: "Imran Khan",
-    city: "Howrah",
-    bloodGroup: "B+",
-    verification: {
-      status: "not-submitted",
-      submittedOn: "",
-      reviewedOn: "",
-      adminRemarks: "",
-      details: emptyDonorVerification,
-      documents: emptyDonorDocuments,
-    },
-  },
-]

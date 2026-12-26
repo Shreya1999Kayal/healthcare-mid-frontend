@@ -1,11 +1,12 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit"
 import {
   acceptBloodBankPatientRequestFns,
+  cancelBloodBankPatientRequestFns, // CHANGED
   deliverBloodBankPatientRequestFns,
   dispatchBloodBankPatientRequestFns,
   getBloodBankPatientRequestsFns,
   rejectBloodBankPatientRequestFns,
-} from "../../services/api/api-function/bloodBankPatientBloodRequestapi.function"
+} from "../../api/api-function/bloodBankPatientBloodRequestapi.function"
 import type { ApiResponse } from "../../types/interface/auth.interface"
 import type { BloodBankPatientRequestState } from "../../types/interface/blood/bloodBankInterface/BloodBankRequest.interface"
 import type { BloodBankPatientRequest } from "../../types/type/blood/bloodBankType/BloodBankRequest.type"
@@ -48,6 +49,20 @@ export const rejectBloodBankPatientRequestThunk = createAsyncThunk<
   { rejectValue: ApiResponse }
 >("bloodBankPatientRequest/reject", async (data, { rejectWithValue }) => {
   const response = await rejectBloodBankPatientRequestFns(data.id, data.reason)
+  if (response.success) {
+    return response
+  } else {
+    return rejectWithValue(response)
+  }
+})
+
+// CHANGED: new - cancel after accepting
+export const cancelBloodBankPatientRequestThunk = createAsyncThunk<
+  ApiResponse,
+  { id: string; reason: string },
+  { rejectValue: ApiResponse }
+>("bloodBankPatientRequest/cancelAccepted", async (data, { rejectWithValue }) => {
+  const response = await cancelBloodBankPatientRequestFns(data.id, data.reason)
   if (response.success) {
     return response
   } else {
@@ -107,6 +122,8 @@ const bloodBankPatientRequestSlice = createSlice({
 
       .addCase(acceptBloodBankPatientRequestThunk.fulfilled, (state, action) => replaceRow(state, action.payload))
       .addCase(rejectBloodBankPatientRequestThunk.fulfilled, (state, action) => replaceRow(state, action.payload))
+      // CHANGED: show the cancelled row without a refresh
+      .addCase(cancelBloodBankPatientRequestThunk.fulfilled, (state, action) => replaceRow(state, action.payload))
       .addCase(dispatchBloodBankPatientRequestThunk.fulfilled, (state, action) => replaceRow(state, action.payload))
       .addCase(deliverBloodBankPatientRequestThunk.fulfilled, (state, action) => replaceRow(state, action.payload))
   },

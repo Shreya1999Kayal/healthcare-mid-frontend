@@ -1,9 +1,8 @@
-import { Link } from "react-router-dom"
 import { formatCampDate } from "../../../services/helper/public/blood.helper"
 import type { DonorCardProps } from "../../../types/interface/public/Donor.interface"
 
 
-const DonorCard = ({ donor }: DonorCardProps) => {
+const DonorCard = ({ donor, buttonLabel, onContact }: DonorCardProps) => {
   return (
     <article className="flex flex-col rounded-2xl border border-medical-border bg-white p-5 shadow-sm shadow-medical-navy/5">
       <div className="flex items-center gap-4">
@@ -18,7 +17,6 @@ const DonorCard = ({ donor }: DonorCardProps) => {
 
       <p className="mt-4 text-sm text-medical-muted">
         {donor.lastDonated ? `Last donated: ${formatCampDate(donor.lastDonated)}` : "First-time donor"}
-        {donor.donations > 0 && ` · ${donor.donations} donations`}
       </p>
 
       <span className="mt-3 w-fit rounded-full bg-medical-bg-soft px-3 py-1 text-xs font-semibold text-medical-primary-dark">
@@ -26,12 +24,16 @@ const DonorCard = ({ donor }: DonorCardProps) => {
       </span>
 
       {/* No phone or email shown, so donor details stay private */}
-      <Link
-        to="/login"
-        className="mt-5 block rounded-md bg-medical-bg-soft px-4 py-3 text-center text-sm font-semibold text-medical-navy no-underline transition-colors hover:bg-medical-border"
-      >
-        Login to contact
-      </Link>
+      {/* CHANGED: button instead of the /login link */}
+      {onContact && (
+        <button
+          type="button"
+          onClick={onContact}
+          className="mt-5 rounded-md bg-medical-bg-soft px-4 py-3 text-center text-sm font-semibold text-medical-navy transition-colors hover:bg-medical-border"
+        >
+          {buttonLabel}
+        </button>
+      )}
     </article>
   )
 }

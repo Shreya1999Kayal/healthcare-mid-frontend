@@ -1,7 +1,7 @@
 import DonorFormField from "./DonorFormField"
 
 import type { DonorFieldInputProps } from "../../../types/interface/blood/donorInterface/DonorDashboard.interface"
-import { DONOR_TODAY, donorFieldClass } from "../../../constants/blood/donorConstants/donorDashboard.constants"
+import { getDonorTodayIso, donorFieldClass } from "../../../constants/blood/donorConstants/donorDashboard.constants"
 
 // Shows a select, textarea or input from the field config
 const DonorFieldInput = <T extends string>({ field, value, error, onChange }: DonorFieldInputProps<T>) => {
@@ -25,7 +25,7 @@ const DonorFieldInput = <T extends string>({ field, value, error, onChange }: Do
           {...common}
           type={field.type ?? "text"}
           placeholder={field.placeholder}
-          max={field.type === "date" ? DONOR_TODAY : undefined}
+          max={field.type === "date" ? getDonorTodayIso() : undefined}
         />
       )}
       {error && <span className="mt-1 block text-xs font-semibold text-red-600">{error}</span>}

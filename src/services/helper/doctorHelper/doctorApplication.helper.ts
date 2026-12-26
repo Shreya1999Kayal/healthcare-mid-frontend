@@ -1,5 +1,5 @@
-import { DOCTOR_TODAY } from "../../../constants/doctorConstants/doctorDashboard.constants"
 import {
+  APPLICATION_FILES_MAX_SIZE, // CHANGED
   APPLICATION_SECTION,
   applicationDocuments,
   emptyApplicationForm, // CHANGED: empty form when nothing is sent yet
@@ -18,7 +18,7 @@ import type {
   DoctorApplication, // CHANGED
 } from "../../../types/type/doctorType/DoctorApplication.type"
 
-const currentYear = Number(DOCTOR_TODAY.slice(0, 4))
+const currentYear = new Date().getFullYear() // CHANGED: real year, so 2027 works from January
 
 export const isApproved = (status: ApplicationStatus) => status === "approved"
 
@@ -38,6 +38,15 @@ export const validateApplication = (form: ApplicationFormValues, documents: Appl
 
   for (const document of applicationDocuments) {
     if (document.required && !documents[document.key].fileName) errors[document.key] = `Upload your ${document.title.toLowerCase()}`
+  }
+
+  // CHANGED: total of the newly picked files (already saved files are not sent again)
+  const pickedDocuments = applicationDocuments.filter(({ key }) => documents[key].file)
+  const totalSize = pickedDocuments.reduce((sum, { key }) => sum + (documents[key].file?.size ?? 0), 0)
+  if (totalSize > APPLICATION_FILES_MAX_SIZE) {
+    pickedDocuments.forEach(({ key }) => {
+      errors[key] = "All files together must be 4 MB or less"
+    })
   }
 
   const passoutYear = Number(form.passoutYear)

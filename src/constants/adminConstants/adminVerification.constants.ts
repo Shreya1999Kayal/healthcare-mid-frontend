@@ -99,6 +99,23 @@ export const adminBloodBankDocumentTitles: Record<string, string> = {
   nbtcCertificate: "NBTC / SBTC certificate",
 }
 
+export const adminDonorDetailLabels: Record<string, string> = {
+  fullName: "Full name",
+  dateOfBirth: "Date of birth",
+  gender: "Gender",
+  bloodGroup: "Blood group",
+  weight: "Weight (kg)",
+  phone: "Phone",
+  email: "Email",
+  pincode: "Pincode",
+  address: "Address",
+}
+
+export const adminDonorDocumentTitles: Record<string, string> = {
+  identityProof: "Identity proof",
+  bloodGroupReport: "Blood group report",
+}
+
 // CHANGED: page heading per role (was in the 4 separate page files)
 export const adminVerificationPages: Record<AdminApplicantRole, { title: string; subtitle: string }> = {
   doctor: {

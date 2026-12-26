@@ -27,6 +27,7 @@ export const buildReportCsv = (report: HospitalReport, periodLabel: string, hosp
     [],
     ["Metric", "This period", "Previous period", "Change %"],
     ...report.kpis.map((kpi) => {
+      if (kpi.previous === null) return [kpi.label, kpi.value, "", ""] // CHANGED: no comparison in the CSV
       const change = getChange(kpi.value, kpi.previous)
       return [kpi.label, kpi.value, kpi.previous, `${change.up ? "" : "-"}${change.percent}`]
     }),

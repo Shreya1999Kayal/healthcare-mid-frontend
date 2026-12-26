@@ -29,9 +29,15 @@ const BloodBankPatientRequestsTable = ({ requests, onAccept, onReject, onDispatc
     }
     if (request.status === "accepted") {
       return (
-        <button type="button" onClick={() => onDispatch(request)} className={`${smallButton} bg-indigo-600 text-white hover:bg-indigo-700`}>
-          Dispatch
-        </button>
+        <div className="flex gap-2"> {/* CHANGED: two buttons now */}
+          <button type="button" onClick={() => onDispatch(request)} className={`${smallButton} bg-indigo-600 text-white hover:bg-indigo-700`}>
+            Dispatch
+          </button>
+          {/* CHANGED: opens the same popup as Reject */}
+          <button type="button" onClick={() => onReject(request)} className={`${smallButton} border border-red-300 text-red-600 hover:bg-red-50`}>
+            Can't deliver
+          </button>
+        </div>
       )
     }
     if (request.status === "dispatched") {

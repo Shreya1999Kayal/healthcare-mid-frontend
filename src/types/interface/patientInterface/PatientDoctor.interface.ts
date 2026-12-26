@@ -1,6 +1,7 @@
 import type {
   ApiPatientDoctorCard,
   ApiPatientDoctorDetails,
+  ApiPatientDoctorReview, // CHANGED
   PatientDoctorFilterOptions,
   PatientDoctorFilters,
   PatientDoctorSlotPreview,
@@ -27,6 +28,9 @@ export interface PatientDoctorState {
   slotPreview: PatientDoctorSlotPreview | null
   isSlotsLoading: boolean
   slotsError: string | null
+  reviews: ApiPatientDoctorReview[] // CHANGED
+  isReviewsLoading: boolean // CHANGED
+  reviewsError: string | null // CHANGED
 }
 
 export interface PatientDoctorCardProps {

@@ -79,13 +79,24 @@ const DoctorScheduleSlots = () => {
     dispatch(saveDoctorScheduleThunk({ chamberId: activeChamberId, data: scheduleForm }))
   }
 
-  const addLeave = () => {
+  // CHANGED: patients already booked -> ask first, then send again with cancelBookings
+  const addLeave = async () => {
     const error = getLeaveFormError(leaveForm)
     if (error) {
       dispatch(setScheduleError(error))
       return
     }
-    dispatch(addDoctorLeaveThunk(leaveForm))
+
+    const response = await dispatch(addDoctorLeaveThunk(leaveForm))
+    if (!addDoctorLeaveThunk.rejected.match(response)) return
+
+    const data = response.payload?.data as { bookedCount?: number } | undefined
+    if (!data?.bookedCount) return // other error, already shown on the page
+
+    const isSure = window.confirm(
+      `Patients booked on these dates: ${data.bookedCount}. Cancel their bookings and refund paid ones?`,
+    )
+    if (isSure) dispatch(addDoctorLeaveThunk({ ...leaveForm, cancelBookings: true }))
   }
 
   const removeLeave = (id: string) => {

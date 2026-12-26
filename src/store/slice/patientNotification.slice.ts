@@ -5,14 +5,14 @@ import {
   getUnreadCountFns,
   markAllNotificationsReadFns,
   markNotificationReadFns,
-} from "../../services/api/api-function/patient.function"
+} from "../../api/api-function/patient.function"
 import {
   getNotificationsFromResponse,
   getUnreadCountFromResponse,
 } from "../../services/helper/patientHelper/patientDashboard.helper"
 import type { ApiResponse } from "../../types/interface/auth.interface"
 import type { PatientNotificationState } from "../../types/interface/patientInterface/PatientNotification.interface"
-import type { PatientNotificationFilter } from "../../types/type/patientType/PatientDashboard.type"
+import type { PatientNotification, PatientNotificationFilter } from "../../types/type/patientType/PatientDashboard.type" // CHANGED: + PatientNotification
 
 // CHANGED: new file, patient Notifications (same pattern as patientFollowUp.slice)
 
@@ -81,12 +81,21 @@ const patientNotificationSlice = createSlice({
     setNotificationFilter: (state, action: PayloadAction<PatientNotificationFilter>) => {
       state.filter = action.payload
     },
+    // CHANGED: Socket.IO "notification" event -> new item on top + bell/sidebar +1 (same as addLiveDoctorNotification)
+    addLivePatientNotification: (state, action: PayloadAction<PatientNotification>) => {
+      // already in the list (can happen after a reconnect) -> do nothing
+      const already = state.notifications.find((notification) => notification.id === action.payload.id)
+      if (already) return
+
+      state.notifications = [action.payload, ...state.notifications].slice(0, 50) // backend also keeps newest 50
+      state.unreadCount = state.unreadCount + 1
+    },
   },
   extraReducers: (builder) => {
     builder
       // ---------- list ----------
       .addCase(getMyNotificationsThunk.pending, (state) => {
-        state.isLoading = true
+        if (state.notifications.length === 0) state.isLoading = true // CHANGED: no "Loading..." flash every minute
         state.error = null
       })
       .addCase(getMyNotificationsThunk.fulfilled, (state, action) => {
@@ -123,6 +132,7 @@ const patientNotificationSlice = createSlice({
   },
 })
 
-export const { setNotificationFilter } = patientNotificationSlice.actions
+// CHANGED: + addLivePatientNotification
+export const { setNotificationFilter, addLivePatientNotification } = patientNotificationSlice.actions
 
 export default patientNotificationSlice.reducer

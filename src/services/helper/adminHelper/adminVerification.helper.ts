@@ -10,6 +10,8 @@ import {
   adminBloodBankDocumentTitles, // CHANGED
   adminDoctorDetailLabels,
   adminDoctorDocumentTitles,
+  adminDonorDetailLabels,
+  adminDonorDocumentTitles,
   adminHospitalDetailLabels,
   adminHospitalDocumentTitles,
 } from "../../../constants/adminConstants/adminVerification.constants"
@@ -69,12 +71,14 @@ export const toIsoDay = (value?: string | null) => (value ? value.slice(0, 10) :
 // CHANGED: labels picked by role (doctor, blood bank / camp, or hospital)
 const getDetailLabels = (role: string) => {
   if (role === "doctor") return adminDoctorDetailLabels
+  if (role === "donor") return adminDonorDetailLabels
   if (role === "bloodBank" || role === "camp") return adminBloodBankDetailLabels
   return adminHospitalDetailLabels
 }
 
 const getDocumentTitles = (role: string) => {
   if (role === "doctor") return adminDoctorDocumentTitles
+  if (role === "donor") return adminDonorDocumentTitles
   if (role === "bloodBank" || role === "camp") return adminBloodBankDocumentTitles
   return adminHospitalDocumentTitles
 }

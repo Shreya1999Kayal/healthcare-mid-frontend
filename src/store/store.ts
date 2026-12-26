@@ -1,5 +1,5 @@
-import { configureStore } from "@reduxjs/toolkit"
-import authReducer from "./slice/auth.slice"
+import { combineReducers, configureStore, type UnknownAction } from "@reduxjs/toolkit" // CHANGED
+import authReducer, { clearAuthState, logoutUseThunk } from "./slice/auth.slice" // CHANGED
 import hospitalReducer from "./slice/hospital.slice"
 import adminReducer from "./slice/admin.slice"
 import adminHospitalReducer from "./slice/adminHospital.slice"
@@ -56,68 +56,124 @@ import hospitalBloodRequestReducer from "./slice/hospitalBloodRequest.slice" // 
 import hospitalPatientBloodRequestReducer from "./slice/hospitalPatientBloodRequest.slice" // CHANGED: patient -> hospital blood requests
 import bloodReportReducer from "./slice/bloodReport.slice" // CHANGED: blood bank reports
 import bloodBankNotificationReducer from "./slice/bloodBankNotification.slice" // CHANGED: blood bank Notifications
+import bloodBankReviewReducer from "./slice/bloodBankReview.slice" // CHANGED: blood bank / camp Reviews (read-only)
+import bloodBankSettingsReducer from "./slice/bloodBankSettings.slice" // CHANGED: blood bank / camp change password
+import campProfileReducer from "./slice/campProfile.slice" // CHANGED: camp Profile
+import campEventReducer from "./slice/campEvent.slice" // CHANGED: camp Donation camps
+import campDonorReducer from "./slice/campDonor.slice" // CHANGED: camp Donors
+import campCollectionReducer from "./slice/campCollection.slice" // CHANGED: camp Collections
+import campReportReducer from "./slice/campReport.slice" // CHANGED: camp Reports
+import campDashboardReducer from "./slice/campDashboard.slice" // CHANGED: camp Dashboard (stats + charts)
+import bloodBankHandoverReducer from "./slice/bloodBankHandover.slice" // CHANGED: blood bank accepts camp handovers
+import donorVerificationReducer from "./slice/donorVerification.slice"
+import donorDashboardReducer from "./slice/donorDashboard.slice"
+import donorProfileReducer from "./slice/donorProfile.slice"
+import donorDonationRecordReducer from "./slice/donorDonationRecord.slice"
+import donorCampInviteReducer from "./slice/donorCampInvite.slice"
+import donorPatientRequestReducer from "./slice/donorPatientRequest.slice"
+import publicCampReducer from "./slice/publicCamp.slice" // CHANGED
+import publicBloodReducer from "./slice/publicBlood.slice" // CHANGED
+import donorReviewReducer from "./slice/donorReview.slice"
+import campReviewReducer from "./slice/campReview.slice" // CHANGED
+import donorNotificationReducer from "./slice/donorNotification.slice"
+import donorSettingsReducer from "./slice/donorSettings.slice"
 
 
-const store = configureStore({
-  reducer: {
-    auth: authReducer,
-    hospital: hospitalReducer,
-    admin: adminReducer,
-    adminHospital: adminHospitalReducer,
-    adminHospitalDetails: adminHospitalDetailsReducer, // CHANGED
-    doctor: doctorReducer, // CHANGED
-    adminDoctor: adminDoctorReducer, // CHANGED
-    adminDoctorDetails: adminDoctorDetailsReducer, // CHANGED
-    adminUser: adminUserReducer, // CHANGED
-    adminAppointment: adminAppointmentReducer, // CHANGED
-    adminEmergency: adminEmergencyReducer, // CHANGED
-    adminFeedback: adminFeedbackReducer, // CHANGED
-    adminBedAmbulance: adminBedAmbulanceReducer, // CHANGED
-    adminProfile: adminProfileReducer, // CHANGED
-    adminDashboard: adminDashboardReducer, // CHANGED
-    hospitalDoctor: hospitalDoctorReducer, // CHANGED
-    patient: patientReducer, // CHANGED
-    patientDoctor: patientDoctorReducer, // CHANGED: Find Doctors list + details
-    patientAppointment: patientAppointmentReducer, // CHANGED: My Appointments list, cancel, reschedule
-    patientDashboard: patientDashboardReducer, // CHANGED: Dashboard counts + next + recent
-    patientPayment: patientPaymentReducer, // CHANGED: Razorpay booking payment
-    patientFollowUp: patientFollowUpReducer, // CHANGED: Follow-ups list
-    patientEmergency: patientEmergencyReducer, // CHANGED: Emergency list + details (read-only)
-    patientHospital: patientHospitalReducer, // CHANGED: Find Hospitals list + details
-    patientMedicalRecord: patientMedicalRecordReducer, // CHANGED: Medical Records list, upload, edit, delete
-    patientReview: patientReviewReducer, // CHANGED: Reviews (eligible appointments + my reviews)
-    patientSettings: patientSettingsReducer, // CHANGED: password + preferences
-    patientPrescription: patientPrescriptionReducer, // CHANGED: Prescriptions list (read-only)
-    patientPaymentHistory: patientPaymentHistoryReducer, // CHANGED: Payments sidebar section
-    patientNotification: patientNotificationReducer, // CHANGED: Notifications list + bell count
-    patientFavorite: patientFavoriteReducer, // CHANGED: Saved list + heart buttons
-    patientBloodRequest: patientBloodRequestReducer, // CHANGED: Blood requests list, send, cancel
-    hospitalSettings: hospitalSettingsReducer, // CHANGED: hospital password + preferences
-    hospitalAppointment: hospitalAppointmentReducer, // CHANGED: hospital Appointments (read-only)
-    hospitalReview: hospitalReviewReducer, // CHANGED: hospital Reviews (read-only)
-    hospitalReport: hospitalReportReducer, // CHANGED: hospital Reports (read-only)
-    hospitalNotification: hospitalNotificationReducer, //  hospital Notifications list + bell count
-    doctorAppointment: doctorAppointmentReducer, //  doctor Appointments list + status
-    doctorQueue: doctorQueueReducer, // CHANGED: doctor Queue (today)
-    doctorPatient: doctorPatientReducer, // CHANGED: doctor Patients list + View
-    doctorConsultation: doctorConsultationReducer, // CHANGED: today's patients + notes
-    doctorPrescription: doctorPrescriptionReducer, // CHANGED: list + write prescription
-    doctorNotification: doctorNotificationReducer, // CHANGED: doctor Notifications list + bell count
-    doctorFollowUp: doctorFollowUpReducer, // CHANGED: doctor Follow-ups
-    doctorReview: doctorReviewReducer, // CHANGED: doctor Reviews (read-only)
-    doctorDashboard: doctorDashboardReducer, // CHANGED
-    patientEmergencyRequest: patientEmergencyRequestReducer, // CHANGED
-    hospitalEmergencyRequest: hospitalEmergencyRequestReducer, // CHANGED
-    track: trackReducer, // CHANGED
-    bloodBank: bloodBankReducer, // CHANGED: blood bank / camp verification
-    bloodInventory: bloodInventoryReducer, // CHANGED: blood bank / camp inventory
-    bloodRequest: bloodRequestReducer, // CHANGED
-    bloodBankPatientRequest: bloodBankPatientRequestReducer, // CHANGED
-    hospitalBloodRequest: hospitalBloodRequestReducer, // CHANGED
-    hospitalPatientBloodRequest: hospitalPatientBloodRequestReducer, // CHANGED
-    bloodReport: bloodReportReducer, // CHANGED
-    bloodBankNotification: bloodBankNotificationReducer, // CHANGED: list + bell count + live socket items
-  },
+// CHANGED: same reducers, now in one combined reducer
+const appReducer = combineReducers({
+  auth: authReducer,
+  hospital: hospitalReducer,
+  admin: adminReducer,
+  adminHospital: adminHospitalReducer,
+  adminHospitalDetails: adminHospitalDetailsReducer, // CHANGED
+  doctor: doctorReducer, // CHANGED
+  adminDoctor: adminDoctorReducer, // CHANGED
+  adminDoctorDetails: adminDoctorDetailsReducer, // CHANGED
+  adminUser: adminUserReducer, // CHANGED
+  adminAppointment: adminAppointmentReducer, // CHANGED
+  adminEmergency: adminEmergencyReducer, // CHANGED
+  adminFeedback: adminFeedbackReducer, // CHANGED
+  adminBedAmbulance: adminBedAmbulanceReducer, // CHANGED
+  adminProfile: adminProfileReducer, // CHANGED
+  adminDashboard: adminDashboardReducer, // CHANGED
+  hospitalDoctor: hospitalDoctorReducer, // CHANGED
+  patient: patientReducer, // CHANGED
+  patientDoctor: patientDoctorReducer, // CHANGED: Find Doctors list + details
+  patientAppointment: patientAppointmentReducer, // CHANGED: My Appointments list, cancel, reschedule
+  patientDashboard: patientDashboardReducer, // CHANGED: Dashboard counts + next + recent
+  patientPayment: patientPaymentReducer, // CHANGED: Razorpay booking payment
+  patientFollowUp: patientFollowUpReducer, // CHANGED: Follow-ups list
+  patientEmergency: patientEmergencyReducer, // CHANGED: Emergency list + details (read-only)
+  patientHospital: patientHospitalReducer, // CHANGED: Find Hospitals list + details
+  patientMedicalRecord: patientMedicalRecordReducer, // CHANGED: Medical Records list, upload, edit, delete
+  patientReview: patientReviewReducer, // CHANGED: Reviews (eligible appointments + my reviews)
+  patientSettings: patientSettingsReducer, // CHANGED: password + preferences
+  patientPrescription: patientPrescriptionReducer, // CHANGED: Prescriptions list (read-only)
+  patientPaymentHistory: patientPaymentHistoryReducer, // CHANGED: Payments sidebar section
+  patientNotification: patientNotificationReducer, // CHANGED: Notifications list + bell count
+  patientFavorite: patientFavoriteReducer, // CHANGED: Saved list + heart buttons
+  patientBloodRequest: patientBloodRequestReducer, // CHANGED: Blood requests list, send, cancel
+  hospitalSettings: hospitalSettingsReducer, // CHANGED: hospital password + preferences
+  hospitalAppointment: hospitalAppointmentReducer, // CHANGED: hospital Appointments (read-only)
+  hospitalReview: hospitalReviewReducer, // CHANGED: hospital Reviews (read-only)
+  hospitalReport: hospitalReportReducer, // CHANGED: hospital Reports (read-only)
+  hospitalNotification: hospitalNotificationReducer, //  hospital Notifications list + bell count
+  doctorAppointment: doctorAppointmentReducer, //  doctor Appointments list + status
+  doctorQueue: doctorQueueReducer, // CHANGED: doctor Queue (today)
+  doctorPatient: doctorPatientReducer, // CHANGED: doctor Patients list + View
+  doctorConsultation: doctorConsultationReducer, // CHANGED: today's patients + notes
+  doctorPrescription: doctorPrescriptionReducer, // CHANGED: list + write prescription
+  doctorNotification: doctorNotificationReducer, // CHANGED: doctor Notifications list + bell count
+  doctorFollowUp: doctorFollowUpReducer, // CHANGED: doctor Follow-ups
+  doctorReview: doctorReviewReducer, // CHANGED: doctor Reviews (read-only)
+  doctorDashboard: doctorDashboardReducer, // CHANGED
+  patientEmergencyRequest: patientEmergencyRequestReducer, // CHANGED
+  hospitalEmergencyRequest: hospitalEmergencyRequestReducer, // CHANGED
+  track: trackReducer, // CHANGED
+  bloodBank: bloodBankReducer, // CHANGED: blood bank / camp verification
+  bloodInventory: bloodInventoryReducer, // CHANGED: blood bank / camp inventory
+  bloodRequest: bloodRequestReducer, // CHANGED
+  bloodBankPatientRequest: bloodBankPatientRequestReducer, // CHANGED
+  hospitalBloodRequest: hospitalBloodRequestReducer, // CHANGED
+  hospitalPatientBloodRequest: hospitalPatientBloodRequestReducer, // CHANGED
+  bloodReport: bloodReportReducer, // CHANGED
+  bloodBankNotification: bloodBankNotificationReducer, // CHANGED: list + bell count + live socket items
+  bloodBankReview: bloodBankReviewReducer, // CHANGED: blood bank / camp Reviews (read-only)
+  bloodBankSettings: bloodBankSettingsReducer, // CHANGED: blood bank / camp change password
+  campProfile: campProfileReducer, // CHANGED: camp Profile
+  campEvent: campEventReducer, // CHANGED: camp Donation camps
+  campDonor: campDonorReducer, // CHANGED: camp Donors
+  campCollection: campCollectionReducer, // CHANGED: camp Collections
+  campReport: campReportReducer, // CHANGED: camp Reports
+  campDashboard: campDashboardReducer, // CHANGED: camp Dashboard (stats + charts)
+  bloodBankHandover: bloodBankHandoverReducer, // CHANGED: blood bank Camp handovers
+  donorVerification: donorVerificationReducer,
+  donorDashboard: donorDashboardReducer,
+  donorProfile: donorProfileReducer,
+  donorCampInvites: donorCampInviteReducer,
+  donorDonationRecords: donorDonationRecordReducer,
+  donorPatientRequests: donorPatientRequestReducer,
+  publicCamp: publicCampReducer, // CHANGED: public Blood page camps
+  publicBlood: publicBloodReducer, // CHANGED: public blood banks, donors, Home counts
+  donorReviews: donorReviewReducer,
+  campReview: campReviewReducer, // CHANGED: donor / blood bank writes camp reviews
+  donorNotifications: donorNotificationReducer,
+  donorSettings: donorSettingsReducer,
 })
 
+type AppState = ReturnType<typeof appReducer>
+
+// CHANGED: logout or password change -> keep only auth, every other slice starts empty again
+const rootReducer = (state: AppState | undefined, action: UnknownAction) => {
+  if (state && (logoutUseThunk.fulfilled.match(action) || clearAuthState.match(action))) {
+    return appReducer({ auth: state.auth } as AppState, action)
+  }
+  return appReducer(state, action)
+}
+
+const store = configureStore({ reducer: rootReducer }) // CHANGED
+
 export default store
+
+
+

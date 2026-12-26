@@ -1,4 +1,4 @@
-import type { DonorDocumentConfig, DonorDocumentKey, DonorDocuments, DonorFile, DonorVerification, DonorVerificationValues } from "../../../type/blood/donorType/DonorVerification.type"
+import type { DonorDocumentConfig, DonorDocumentKey, DonorFile, DonorSelectedFiles, DonorVerification, DonorVerificationValues } from "../../../type/blood/donorType/DonorVerification.type"
 
 
 export interface DonorStatusBannerProps {
@@ -7,7 +7,8 @@ export interface DonorStatusBannerProps {
 
 export interface DonorVerificationFormProps {
   verification: DonorVerification
-  onSubmit: (details: DonorVerificationValues, documents: DonorDocuments) => void
+  onSubmit: (details: DonorVerificationValues, files: DonorSelectedFiles) => void
+  isSubmitting?: boolean
   onCancel?: () => void
 }
 

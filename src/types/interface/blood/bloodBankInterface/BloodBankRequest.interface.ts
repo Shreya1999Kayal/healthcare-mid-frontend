@@ -18,6 +18,7 @@ export interface RejectRequestModalProps {
 
 export interface LatestRequestsProps {
   requests: BloodBankRequest[]
+  patientRequests: BloodBankPatientRequest[] // CHANGED: patient requests too
   bankId: string
 }
 

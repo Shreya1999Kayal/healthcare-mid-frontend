@@ -5,6 +5,7 @@ import { formatNotificationTime, patientPath } from "../../services/helper/patie
 import { useAppDispatch, useAppSelector } from "../../hooks/useRedux"
 import {
   getMyNotificationsThunk,
+  getUnreadCountThunk, // CHANGED
   markAllNotificationsReadThunk,
   markNotificationReadThunk,
   setNotificationFilter,
@@ -23,6 +24,7 @@ const Notifications = () => {
   // fresh list every time the page opens
   useEffect(() => {
     dispatch(getMyNotificationsThunk())
+    dispatch(getUnreadCountThunk()) // CHANGED: so "Mark all as read" is enabled
   }, [dispatch])
 
   const unreadInList = notifications.filter((notification) => !notification.isRead).length

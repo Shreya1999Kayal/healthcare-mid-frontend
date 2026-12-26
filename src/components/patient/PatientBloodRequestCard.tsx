@@ -1,4 +1,6 @@
+import { useState } from "react"
 import { Clock, FileText, Siren } from "lucide-react"
+import { getBloodDonorContactFns } from "../../api/api-function/patient.function"
 import PatientStatusBadge from "./PatientStatusBadge"
 import {
   patientCardClass,
@@ -33,6 +35,16 @@ import type { PatientBloodTarget } from "../../types/type/patientType/PatientCar
 // CHANGED: new file, one request + progress bar + every provider row with its refund
 const PatientBloodRequestCard = ({ request }: PatientBloodRequestCardProps) => {
   const dispatch = useAppDispatch()
+  const [donorPhones, setDonorPhones] = useState<Record<string, string>>({})
+  const [contactError, setContactError] = useState("")
+
+  const revealDonorPhone = async (targetId: string) => {
+    setContactError("")
+    const response = await getBloodDonorContactFns(request.id, targetId)
+    const data = response.data as { phone?: string } | undefined
+    if (response.success && data?.phone) setDonorPhones((current) => ({ ...current, [targetId]: data.phone! }))
+    else setContactError(response.message || "Phone is available after confirmed payment.")
+  }
 
   const progressIndex = getBloodProgressIndex(request.status)
   const timeLeft = getBloodTimeLeft(request.expiresAt) // CHANGED: "5 days" / "3 hours"
@@ -164,6 +176,22 @@ const PatientBloodRequestCard = ({ request }: PatientBloodRequestCardProps) => {
             {target.status === "rejected" && target.rejectReason && (
               <p className="text-xs text-red-600">Reason: {target.rejectReason}</p>
             )}
+            {target.status === "donated" && target.donatedAt && (
+              <p className="text-xs font-semibold text-emerald-700">Donated on {formatPatientDate(target.donatedAt.slice(0, 10))}</p>
+            )}
+
+            {target.targetType === "donor" && target.status === "pending" && (
+              <p className="text-xs text-patient-muted">Donor contact is available after acceptance.</p>
+            )}
+            {target.targetType === "donor" && target.status !== "pending" && target.status !== "rejected" && target.status !== "expired" && target.status !== "cancelled" && target.status !== "autoCancelled" && (
+              donorPhones[target.id] ? (
+                <a className="text-sm font-semibold text-patient-primary" href={`tel:${donorPhones[target.id]}`}>{donorPhones[target.id]}</a>
+              ) : (
+                <button type="button" onClick={() => void revealDonorPhone(target.id)} className="self-start text-xs font-semibold text-patient-primary hover:underline">
+                  View donor phone
+                </button>
+              )
+            )}
 
             {target.refundStatus !== "none" && (
               <p className={`text-xs font-semibold ${target.refundStatus === "failed" ? "text-red-600" : "text-emerald-700"}`}>
@@ -179,6 +207,7 @@ const PatientBloodRequestCard = ({ request }: PatientBloodRequestCardProps) => {
           </div>
         ))}
       </div>
+      {contactError && <p className="text-xs font-semibold text-red-600" role="alert">{contactError}</p>}
 
       {canCancel && pendingCount > 1 && (
         <button type="button" onClick={cancelAll} className={`${patientDangerButtonClass} self-start`}>

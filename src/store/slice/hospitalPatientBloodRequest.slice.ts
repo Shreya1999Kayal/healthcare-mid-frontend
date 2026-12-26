@@ -5,7 +5,7 @@ import {
   dispatchPatientBloodRequestFns,
   getHospitalPatientBloodRequestsFns,
   rejectPatientBloodRequestFns,
-} from "../../services/api/api-function/hospitalPatientBloodRequestapi.function"
+} from "../../api/api-function/hospitalPatientBloodRequestapi.function"
 import type { ApiResponse } from "../../types/interface/auth.interface"
 import type { HospitalPatientBloodRequestState } from "../../types/interface/hospitalInterface/HospitalBlood.interface"
 import type { HospitalPatientBloodRequest } from "../../types/type/hospitalType/HospitalBlood.type"

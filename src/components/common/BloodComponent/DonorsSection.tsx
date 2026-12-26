@@ -1,21 +1,32 @@
-import { useMemo, useState } from "react"
+import { useEffect } from "react"
+import { useNavigate } from "react-router-dom"
 import { ALL_GROUPS, bloodGroups } from "../../../constants/public/bloods.constants"
-import { donorsList } from "../../../constants/public/donors.constants"
-import { isEligibleDonor } from "../../../services/helper/public/blood.helper"
-import type { BloodGroup } from "../../../types/type/public/Blood.type"
+import { useAppDispatch, useAppSelector } from "../../../hooks/useRedux"
+import { patientPath } from "../../../services/helper/patientHelper/patientDashboard.helper"
+import { handleAuthOpenDialog } from "../../../store/slice/auth.slice"
+import { getPublicDonorsThunk, setPublicDonorGroup } from "../../../store/slice/publicBlood.slice"
 import DonorCard from "./DonorCard"
 
+// CHANGED: real donors from the API - useState and mock donorsList removed
 const DonorsSection = () => {
-  const [group, setGroup] = useState<BloodGroup | typeof ALL_GROUPS>(ALL_GROUPS)
+  const dispatch = useAppDispatch()
+  const navigate = useNavigate()
+  const { donors, donorGroup, isDonorsLoading, donorsError } = useAppSelector((state) => state.publicBlood)
+  const { user } = useAppSelector((state) => state.auth)
 
-  // Only eligible donors are shown
-  const donors = useMemo(
-    () =>
-      donorsList.filter(
-        (donor) => isEligibleDonor(donor) && (group === ALL_GROUPS || donor.bloodGroup === group),
-      ),
-    [group],
-  )
+  useEffect(() => {
+    dispatch(getPublicDonorsThunk(donorGroup))
+  }, [dispatch, donorGroup])
+
+  // CHANGED: /login does not exist -> login dialog, or the patient's own Blood requests page
+  const contact = () => {
+    if (user) {
+      navigate(patientPath("bloodRequests", user.id))
+      return
+    }
+    dispatch(handleAuthOpenDialog())
+  }
+  const canContact = !user || user.role === "patient"
 
   return (
     <div className="flex flex-col gap-6">
@@ -25,9 +36,9 @@ const DonorsSection = () => {
             <button
               key={item}
               type="button"
-              onClick={() => setGroup(item as BloodGroup | typeof ALL_GROUPS)}
+              onClick={() => dispatch(setPublicDonorGroup(item))}
               className={`rounded-full border px-4 py-2 text-sm font-semibold transition-colors ${
-                item === group
+                item === donorGroup
                   ? "border-medical-primary bg-medical-bg-soft text-medical-primary-dark"
                   : "border-medical-border bg-white text-medical-navy hover:bg-medical-bg-soft/50"
               }`}
@@ -41,14 +52,21 @@ const DonorsSection = () => {
         </p>
       </div>
 
-      {donors.length === 0 ? (
+      {donorsError ? (
+        <p className="rounded-2xl bg-white p-8 text-center text-red-600">{donorsError}</p>
+      ) : donors.length === 0 ? (
         <p className="rounded-2xl bg-white p-8 text-center text-medical-muted">
-          No eligible donors found for this blood group right now.
+          {isDonorsLoading ? "Loading donors..." : "No eligible donors found for this blood group right now."}
         </p>
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {donors.map((donor) => (
-            <DonorCard key={donor.id} donor={donor} />
+            <DonorCard
+              key={donor.id}
+              donor={donor}
+              buttonLabel={user ? "Request blood" : "Login to contact"}
+              onContact={canContact ? contact : undefined}
+            />
           ))}
         </div>
       )}

@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit"
-import { adminUserBlockFns, adminUserListFns } from "../../services/api/api-function/adminUserapi.function"
+import { adminUserBlockFns, adminUserListFns } from "../../api/api-function/adminUserapi.function"
 import { getUsersFromResponse } from "../../services/helper/adminHelper/adminManagement.helper"
 import { ADMIN_ALL } from "../../constants/adminConstants/adminManagement.constants"
 import type { ApiResponse } from "../../types/interface/auth.interface"

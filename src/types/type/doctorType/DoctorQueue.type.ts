@@ -1,7 +1,7 @@
 // Same values the queue API sends
 export type QueueStatus = "waiting" | "checked-in" | "in-consultation" | "done"
 
-export type QueueAction = "check-in" | "skip" | "done" | "call-next"
+export type QueueAction = "check-in" | "skip" | "call-next" // CHANGED: "done" removed
 
 export type QueueItem = {
   id: string // appointment id

@@ -1,10 +1,11 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit"
 import {
   acceptBloodRequestFns,
+  cancelBloodRequestFns, // CHANGED
   deliverBloodRequestFns,
   getBloodBankRequestsFns,
   rejectBloodRequestFns,
-} from "../../services/api/api-function/bloodBank.function"
+} from "../../api/api-function/bloodBank.function"
 import type { ApiResponse } from "../../types/interface/auth.interface"
 import type { BloodRequestState } from "../../types/interface/blood/bloodBankInterface/BloodBankRequest.interface"
 import type { BloodBankRequest } from "../../types/type/blood/bloodBankType/BloodBankRequest.type"
@@ -54,6 +55,20 @@ export const rejectBloodRequestThunk = createAsyncThunk<
   }
 })
 
+// CHANGED: new - cancel after accepting
+export const cancelAcceptedBloodRequestThunk = createAsyncThunk<
+  ApiResponse,
+  { requestId: string; reason: string },
+  { rejectValue: ApiResponse }
+>("bloodRequest/cancelAccepted", async ({ requestId, reason }, { rejectWithValue }) => {
+  const response = await cancelBloodRequestFns(requestId, reason)
+  if (response.success) {
+    return response
+  } else {
+    return rejectWithValue(response)
+  }
+})
+
 export const deliverBloodRequestThunk = createAsyncThunk<ApiResponse, string, { rejectValue: ApiResponse }>(
   "bloodRequest/deliver",
   async (requestId, { rejectWithValue }) => {
@@ -96,6 +111,10 @@ const bloodRequestSlice = createSlice({
         state.requests = replaceRequest(state.requests, action.payload)
       })
       .addCase(rejectBloodRequestThunk.fulfilled, (state, action) => {
+        state.requests = replaceRequest(state.requests, action.payload)
+      })
+      // CHANGED: show the cancelled row without a refresh
+      .addCase(cancelAcceptedBloodRequestThunk.fulfilled, (state, action) => {
         state.requests = replaceRequest(state.requests, action.payload)
       })
       .addCase(deliverBloodRequestThunk.fulfilled, (state, action) => {

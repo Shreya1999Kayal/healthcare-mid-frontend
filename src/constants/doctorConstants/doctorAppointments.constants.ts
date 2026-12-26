@@ -10,7 +10,7 @@ export const appointmentTabs: AppointmentTab[] = [
 ]
 
 // Statuses a patient booking can have (same as the doctor appointments API)
-export const doctorApiStatuses: DoctorApiStatus[] = ["pending", "confirmed", "completed", "cancelled"]
+export const doctorApiStatuses: DoctorApiStatus[] = ["pending", "confirmed", "completed", "cancelled", "no-show"] // CHANGED
 
 // Buttons the API allows. Complete is hidden for a future visit in the helper.
 export const appointmentActions: Record<DoctorApiStatus, AppointmentAction[]> = {
@@ -20,10 +20,12 @@ export const appointmentActions: Record<DoctorApiStatus, AppointmentAction[]> = 
   ],
   confirmed: [
     { label: "Mark completed", next: "completed", tone: "primary" },
+    { label: "No-show", next: "no-show", tone: "neutral" }, // CHANGED
     { label: "Cancel", next: "cancelled", tone: "danger" },
   ],
   completed: [],
   cancelled: [],
+  "no-show": [], // CHANGED
 }
 
 export const actionToneClass: Record<ActionTone, string> = {

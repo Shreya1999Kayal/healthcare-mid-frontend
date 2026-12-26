@@ -1,7 +1,7 @@
 import type { AppointmentDay } from "./DoctorDashboard.type"
 
 // Same values the patient booking API stores
-export type DoctorApiStatus = "pending" | "confirmed" | "completed" | "cancelled"
+export type DoctorApiStatus = "pending" | "confirmed" | "completed" | "cancelled" | "no-show" // CHANGED
 export type DoctorPaymentStatus = "unpaid" | "paid" | "refunded"
 export type AppointmentStatusFilter = DoctorApiStatus | "all"
 export type ActionTone = "primary" | "danger" | "neutral"
@@ -23,7 +23,7 @@ export type DoctorApiAppointment = {
 }
 
 export type DoctorAppointmentStatusPayload = {
-  status: "confirmed" | "completed" | "cancelled"
+  status: "confirmed" | "completed" | "cancelled" | "no-show" // CHANGED
   cancelReason?: string
 }
 

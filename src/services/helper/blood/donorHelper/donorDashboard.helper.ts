@@ -1,5 +1,4 @@
 import { DONOR_BASE_PATH } from "../../../../constants/blood/donorConstants/donorDashboard.constants"
-import { hospitalsList } from "../../../../constants/public/hospital.constants"
 
 
 // ("records", "d1") -> "/donorDashboard/records/d1"
@@ -26,5 +25,4 @@ export const getDonorInitials = (name: string) =>
     .join("")
     .toUpperCase()
 
-// Hospital name and location come from hospitalsList, so they match the Hospitals page
-export const getDonorHospital = (hospitalId: string) => hospitalsList.find((hospital) => hospital.id === hospitalId)
+// CHANGED: removed getDonorHospital() and the hospitalsList (mock) import - not used anywhere

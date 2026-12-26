@@ -5,11 +5,12 @@ import {
   deleteReviewFns,
   getMyReviewsFns,
   getReviewAppointmentsFns,
-} from "../../services/api/api-function/patient.function"
+} from "../../api/api-function/patient.function"
 import {
   getReviewAppointmentsFromResponse,
   getReviewFromResponse,
   getReviewsFromResponse,
+  getReviewSourceId, // CHANGED
 } from "../../services/helper/patientHelper/patientCare.helper"
 import { emptyReviewFormValues } from "../../constants/patientConstants/patientCare.constants"
 import type { ApiResponse } from "../../types/interface/auth.interface"
@@ -101,11 +102,15 @@ const patientReviewSlice = createSlice({
     setReviewTarget: (state, action: PayloadAction<PatientReviewApiTarget>) => {
       state.target = action.payload
     },
-    // CHANGED: payload = appointmentId + targetType
+    // CHANGED: payload id = appointmentId, or bloodRequestId for blood bank
     openReviewForm: (state, action: PayloadAction<{ appointmentId: string; targetType: PatientReviewApiTarget }>) => {
+      const isBlood = action.payload.targetType === "bloodBank"
+      const isDonor = action.payload.targetType === "donor"
       state.form = {
         ...emptyReviewFormValues,
-        appointmentId: action.payload.appointmentId,
+        appointmentId: isBlood || isDonor ? "" : action.payload.appointmentId,
+        bloodRequestId: isBlood ? action.payload.appointmentId : "",
+        donorBloodTargetId: isDonor ? action.payload.appointmentId : "",
         targetType: action.payload.targetType,
       }
       state.formErrors = {}
@@ -168,9 +173,9 @@ const patientReviewSlice = createSlice({
         state.isSaving = false
         const review = getReviewFromResponse(action.payload)
         state.reviews.unshift(review) // newest on top
-        // CHANGED: remove only that appointment + that type
+        // CHANGED: remove that item by type + its source id (works for blood bank too)
         state.appointments = state.appointments.filter(
-          (item) => !(item.appointmentId === review.appointmentId && item.targetType === review.targetType),
+          (item) => !(item.targetType === review.targetType && getReviewSourceId(item) === getReviewSourceId(review)),
         )
         state.form = emptyReviewFormValues
         state.tab = "my"

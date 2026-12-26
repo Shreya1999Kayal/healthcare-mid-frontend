@@ -2,11 +2,15 @@ import { Clock, HeartHandshake } from "lucide-react"
 import { Link } from "react-router-dom"
 import type { EligibilityCardProps } from "../../../types/interface/blood/donorInterface/DonorRecord.interface"
 import { donorCardClass, donorPrimaryButtonClass } from "../../../constants/blood/donorConstants/donorDashboard.constants"
-import { formatDonorDate } from "../../../services/helper/blood/donorHelper/donorDashboard.helper"
+import { donorPath, formatDonorDate } from "../../../services/helper/blood/donorHelper/donorDashboard.helper" // CHANGED
+import { useAppDispatch, useAppSelector } from "../../../hooks/useRedux" // CHANGED
+import { setDonorCampInviteTab } from "../../../store/slice/donorCampInvite.slice" // CHANGED
 import { DONATION_GAP_DAYS } from "../../../constants/blood/donorConstants/donorRecord.constants"
 
 
 const EligibilityCard = ({ eligibility }: EligibilityCardProps) => {
+  const dispatch = useAppDispatch() // CHANGED
+  const { user } = useAppSelector((state) => state.auth) // CHANGED
   const { eligible, lastDonated, nextEligibleOn, daysLeft } = eligibility
 
   return (
@@ -30,7 +34,12 @@ const EligibilityCard = ({ eligibility }: EligibilityCardProps) => {
       </div>
 
       {eligible ? (
-        <Link to="/blood?tab=camps" className={`${donorPrimaryButtonClass} no-underline`}>
+        // CHANGED: opens the donor's own Camp invites page on the "Find camps" tab
+        <Link
+          to={donorPath("camp-invites", user?.id ?? "")}
+          onClick={() => dispatch(setDonorCampInviteTab("find"))}
+          className={`${donorPrimaryButtonClass} no-underline`}
+        >
           Find a camp
         </Link>
       ) : (

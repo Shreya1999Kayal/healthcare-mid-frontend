@@ -5,7 +5,7 @@ import {
   createEmergencyRequestFns,
   getMyEmergencyRequestsFns,
   updateEmergencyRequestLocationFns,
-} from "../../services/api/api-function/patient.function"
+} from "../../api/api-function/patient.function"
 import {
   getLocationFromResponse,
   getRequestFromResponse,

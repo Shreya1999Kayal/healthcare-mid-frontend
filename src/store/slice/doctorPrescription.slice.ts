@@ -3,13 +3,15 @@ import {
   createDoctorPrescriptionFns,
   getDoctorPrescriptionsFns,
   getPendingPrescriptionVisitsFns,
-} from "../../services/api/api-function/doctor.function"
+  updateDoctorPrescriptionFns, // CHANGED
+} from "../../api/api-function/doctor.function"
 import type { ApiResponse } from "../../types/interface/auth.interface"
 import type { DoctorPrescriptionState } from "../../types/interface/doctorInterface/DoctorPrescriptions.interface"
 import type {
   DoctorPrescription,
   PendingVisit,
   PrescriptionFormValues,
+  PrescriptionUpdateRequest, // CHANGED
 } from "../../types/type/doctorType/DoctorPrescriptions.type"
 
 // CHANGED: new file, doctor Prescriptions
@@ -22,6 +24,7 @@ const initialState: DoctorPrescriptionState = {
   query: "",
   viewId: null,
   showForm: false,
+  editingId: null, // CHANGED
 }
 
 // ================= THUNKS =================
@@ -62,6 +65,20 @@ export const createDoctorPrescriptionThunk = createAsyncThunk<
   }
 })
 
+// CHANGED: edit prescription
+export const updateDoctorPrescriptionThunk = createAsyncThunk<
+  ApiResponse,
+  { id: string; data: PrescriptionUpdateRequest },
+  { rejectValue: ApiResponse }
+>("doctorPrescription/update", async ({ id, data }, { rejectWithValue }) => {
+  const response = await updateDoctorPrescriptionFns(id, data)
+  if (response.success) {
+    return response
+  } else {
+    return rejectWithValue(response)
+  }
+})
+
 // ================= SLICE =================
 const doctorPrescriptionSlice = createSlice({
   name: "doctorPrescription",
@@ -75,9 +92,16 @@ const doctorPrescriptionSlice = createSlice({
     },
     openPrescriptionForm: (state) => {
       state.showForm = true
+      state.editingId = null // CHANGED: new prescription, not edit
+    },
+    // CHANGED: Edit button
+    startPrescriptionEdit: (state, action) => {
+      state.showForm = true
+      state.editingId = action.payload
     },
     closePrescriptionForm: (state) => {
       state.showForm = false
+      state.editingId = null // CHANGED
     },
   },
   extraReducers: (builder) => {
@@ -114,10 +138,29 @@ const doctorPrescriptionSlice = createSlice({
       .addCase(createDoctorPrescriptionThunk.rejected, (state) => {
         state.isSaving = false
       })
+      // CHANGED: update
+      .addCase(updateDoctorPrescriptionThunk.pending, (state) => {
+        state.isSaving = true
+      })
+      .addCase(updateDoctorPrescriptionThunk.fulfilled, (state, action) => {
+        const updated = (action.payload.data as { prescription: DoctorPrescription }).prescription
+        state.isSaving = false
+        state.showForm = false
+        state.editingId = null
+        state.prescriptions = state.prescriptions.map((item) => (item.id === updated.id ? updated : item))
+      })
+      .addCase(updateDoctorPrescriptionThunk.rejected, (state) => {
+        state.isSaving = false
+      })
   },
 })
 
-export const { setPrescriptionQuery, setPrescriptionViewId, openPrescriptionForm, closePrescriptionForm } =
-  doctorPrescriptionSlice.actions
+export const {
+  setPrescriptionQuery,
+  setPrescriptionViewId,
+  openPrescriptionForm,
+  startPrescriptionEdit, // CHANGED
+  closePrescriptionForm,
+} = doctorPrescriptionSlice.actions
 
 export default doctorPrescriptionSlice.reducer

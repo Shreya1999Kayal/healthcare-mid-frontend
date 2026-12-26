@@ -1,9 +1,7 @@
 import { useForm } from "react-hook-form"
-import { Link, useParams } from "react-router-dom"
 import DoctorFormField from "./DoctorFormField"
 import { doctorCardClass, doctorFieldClass } from "../../constants/doctorConstants/doctorDashboard.constants"
 import { initialConsultationForm } from "../../constants/doctorConstants/doctorConsultations.constants"
-import { doctorPath } from "../../services/helper/doctorHelper/doctorDashboard.helper"
 import type { ConsultationFormProps } from "../../types/interface/doctorInterface/DoctorConsultations.interface"
 import type { ConsultationFormValues } from "../../types/type/doctorType/DoctorConsultations.type"
 
@@ -11,7 +9,6 @@ const inputClass = `${doctorFieldClass} w-full disabled:bg-doctor-bg disabled:op
 
 // CHANGED: react-hook-form instead of useState; notes open only after "Start consultation"
 const ConsultationForm = ({ appointment, isSaving, onStart, onComplete }: ConsultationFormProps) => {
-  const { id = "" } = useParams()
   const started = appointment.status === "in-consultation"
 
   const {
@@ -66,20 +63,15 @@ const ConsultationForm = ({ appointment, isSaving, onStart, onComplete }: Consul
       </fieldset>
 
       <div className="flex flex-wrap gap-3">
-        <Link
-          to={`${doctorPath("prescriptions", id)}?patient=${appointment.patientId}`}
-          className="rounded-md border border-doctor-primary px-5 py-2.5 text-sm font-semibold text-doctor-primary-dark no-underline hover:bg-doctor-bg-soft"
-        >
-          Write prescription
-        </Link>
-
+        {/* CHANGED: "Write prescription" link removed - backend allows a prescription only after the visit is completed */}
         {started ? (
           <button
             type="submit"
             disabled={isSaving}
             className="rounded-md bg-doctor-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-doctor-primary-dark disabled:opacity-60"
           >
-            {isSaving ? "Saving..." : "Complete consultation"}
+            {/* CHANGED: text tells the doctor what opens next */}
+            {isSaving ? "Saving..." : "Complete and write prescription"}
           </button>
         ) : (
           <button

@@ -13,6 +13,7 @@ import { unitsLabel } from "../../../services/helper/blood/bloodBankHelper/blood
 import type { RejectRequestModalProps } from "../../../types/interface/blood/bloodBankInterface/BloodBankRequest.interface"
 
 const RejectRequestModal = ({ request, onConfirm, onClose }: RejectRequestModalProps) => {
+  const isAccepted = request.status === "accepted" // CHANGED: the popup is used for reject and for cancel
   const [reason, setReason] = useState("")
   const [error, setError] = useState("")
 
@@ -30,7 +31,7 @@ const RejectRequestModal = ({ request, onConfirm, onClose }: RejectRequestModalP
       <form onSubmit={handleSubmit} className={`${bloodBankCardClass} flex w-full max-w-md flex-col gap-4`}>
         <div>
           <h2 id="reject-title" className="text-lg font-bold text-blood-navy">
-            Reject request
+            {isAccepted ? "Can't deliver this request" : "Reject request"} {/* CHANGED */}
           </h2>
           <p className="text-sm text-blood-muted">
             {unitsLabel(request.units)} of {request.group} for {request.patient}, {request.hospitalName} {/* CHANGED: was getHospitalName(request.hospitalId) */}
@@ -53,10 +54,10 @@ const RejectRequestModal = ({ request, onConfirm, onClose }: RejectRequestModalP
 
         <div className="flex flex-wrap gap-3">
           <button type="submit" className={primaryButtonClass}>
-            Reject request
+            {isAccepted ? "Cancel request" : "Reject request"} {/* CHANGED */}
           </button>
           <button type="button" onClick={onClose} className={outlineButtonClass}>
-            Cancel
+            Go back {/* CHANGED */}
           </button>
         </div>
       </form>

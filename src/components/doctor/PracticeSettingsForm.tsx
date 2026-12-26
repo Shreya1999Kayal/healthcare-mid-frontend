@@ -1,36 +1,22 @@
 import { useState } from "react"
-import type { ChangeEvent, FormEvent } from "react"
+import type { FormEvent } from "react" // CHANGED: ChangeEvent removed
 import AvailabilitySwitch from "./AvailabilitySwitch"
-import DoctorFormField from "./DoctorFormField"
-import { doctorFieldClass } from "../../constants/doctorConstants/doctorDashboard.constants"
-import { languageOptions, practiceSwitches, slotDurationOptions } from "../../constants/doctorConstants/doctorSettings.constants"
+import { practiceSwitches } from "../../constants/doctorConstants/doctorSettings.constants" // CHANGED
 import { getChangedSettings } from "../../services/helper/doctorHelper/doctorSettings.helper"
 import type { PracticeSettingsFormProps } from "../../types/interface/doctorInterface/DoctorSettings.interface"
-import type { AppLanguage, BooleanSettingKey, PracticeSettings, SlotDuration } from "../../types/type/doctorType/DoctorSettings.type"
-
-const inputClass = `${doctorFieldClass} w-full`
+import type { BooleanSettingKey, PracticeSettings } from "../../types/type/doctorType/DoctorSettings.type" // CHANGED
 
 const PracticeSettingsForm = ({ settings, isSaving, onSave }: PracticeSettingsFormProps) => {
   // CHANGED: no fee / consultation type here (they are on Profile)
+  // CHANGED: slotDuration and language removed (slot length is set per chamber in Schedule)
   const [form, setForm] = useState<PracticeSettings>({
     acceptNewPatients: settings.acceptNewPatients,
-    slotDuration: settings.slotDuration,
     showPhone: settings.showPhone,
     showEmail: settings.showEmail,
-    language: settings.language,
   })
 
   const toggle = (key: BooleanSettingKey) => {
     setForm((prev) => ({ ...prev, [key]: !prev[key as keyof PracticeSettings] }))
-  }
-
-  // select gives a string, slot duration must go as a number
-  const handleSlotChange = (e: ChangeEvent<HTMLSelectElement>) => {
-    setForm((prev) => ({ ...prev, slotDuration: Number(e.target.value) as SlotDuration }))
-  }
-
-  const handleLanguageChange = (e: ChangeEvent<HTMLSelectElement>) => {
-    setForm((prev) => ({ ...prev, language: e.target.value as AppLanguage }))
   }
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
@@ -55,28 +41,6 @@ const PracticeSettingsForm = ({ settings, isSaving, onSave }: PracticeSettingsFo
           </li>
         ))}
       </ul>
-
-      <div className="grid gap-4 sm:grid-cols-2">
-        <DoctorFormField label="Slot duration">
-          <select name="slotDuration" value={form.slotDuration} onChange={handleSlotChange} className={inputClass}>
-            {slotDurationOptions.map((minutes) => (
-              <option key={minutes} value={minutes}>
-                {minutes} minutes
-              </option>
-            ))}
-          </select>
-        </DoctorFormField>
-
-        <DoctorFormField label="Language">
-          <select name="language" value={form.language} onChange={handleLanguageChange} className={inputClass}>
-            {languageOptions.map((language) => (
-              <option key={language} value={language}>
-                {language}
-              </option>
-            ))}
-          </select>
-        </DoctorFormField>
-      </div>
 
       <button
         type="submit"

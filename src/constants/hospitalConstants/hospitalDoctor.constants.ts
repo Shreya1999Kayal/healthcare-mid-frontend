@@ -1,4 +1,6 @@
 import { departmentNameOptions } from "./hospitalDepartment.constants"
+import type { HospitalStatusStyle } from "../../types/type/hospitalType/HospitalDashboard.type" // CHANGED
+import type { HospitalDoctorLinkStatus } from "../../types/type/hospitalType/HospitalDoctor.type" // CHANGED
 import type { AppointmentDoctor } from "../../types/type/hospitalType/HospitalAppointment.type" // CHANGED
 
 // CHANGED: mock hospitalDoctors, form fields and availability removed - doctors come from the API
@@ -39,3 +41,10 @@ export const hospitalDoctors: AppointmentDoctor[] = [
     fee: 1000, timings: "Tue, Thu, 4 PM to 8 PM", availability: "available",
   },
 ]
+
+// CHANGED: badge on the Requests card
+export const doctorRequestStatusStyles: Record<HospitalDoctorLinkStatus, HospitalStatusStyle> = {
+  pending: { label: "Waiting for admin", className: "bg-amber-50 text-amber-700" },
+  approved: { label: "Approved", className: "bg-emerald-50 text-emerald-700" },
+  rejected: { label: "Rejected", className: "bg-red-50 text-red-600" },
+}

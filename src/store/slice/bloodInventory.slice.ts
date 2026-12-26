@@ -3,7 +3,7 @@ import {
   getBloodInventoryFns,
   updateBloodUnitsFns,
   updateLowStockLimitFns,
-} from "../../services/api/api-function/bloodBank.function"
+} from "../../api/api-function/bloodBank.function"
 import {
   emptyBloodStock,
   getBloodInventoryFromResponse,

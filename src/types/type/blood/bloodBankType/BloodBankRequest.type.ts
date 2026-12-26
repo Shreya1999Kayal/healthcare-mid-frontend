@@ -59,4 +59,15 @@ export type BloodBankPatientRequest = {
 }
 
 // CHANGED: which list the page shows
-export type BloodBankRequestSource = "hospitals" | "patients"
+export type BloodBankRequestSource = "hospitals" | "patients" | "camps" // CHANGED: + camps (camp handovers)
+
+// CHANGED: one row in the dashboard "New requests" list (hospital or patient)
+export type LatestRequestRow = {
+  id: string
+  source: "hospital" | "patient"
+  name: string // hospital name or patient name
+  group: BloodGroup
+  units: number
+  urgency: RequestUrgency
+  requestedOn: string // yyyy-mm-dd, used for sorting
+}

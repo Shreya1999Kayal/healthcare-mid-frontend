@@ -7,7 +7,7 @@ import { patientPath } from "../../services/helper/patientHelper/patientDashboar
 import type { PatientSidebarProps } from "../../types/interface/patientInterface/PatientDashboard.interface"
 import { useLogout } from "../../hooks/useLogout"
 
-const PatientSidebar = ({ patient }: PatientSidebarProps) => {
+const PatientSidebar = ({ patient, unread }: PatientSidebarProps) => { // CHANGED: + unread
   const logout = useLogout()
   return (
     <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col bg-linear-to-b from-patient-primary to-patient-primary-dark text-white lg:flex">
@@ -27,7 +27,13 @@ const PatientSidebar = ({ patient }: PatientSidebarProps) => {
 
       <nav className="flex flex-1 flex-col gap-1 overflow-y-auto px-3">
         {patientNavLinks.map(({ label, section, icon }) => (
-          <PatientNavItem key={section} label={label} icon={icon} to={patientPath(section, patient.id)} />
+          <PatientNavItem
+            key={section}
+            label={label}
+            icon={icon}
+            to={patientPath(section, patient.id)}
+            badge={section === "notifications" ? unread : 0} // CHANGED: live unread count
+          />
         ))}
       </nav>
 

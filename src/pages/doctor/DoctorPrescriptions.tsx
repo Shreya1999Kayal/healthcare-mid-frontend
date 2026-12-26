@@ -17,6 +17,8 @@ import {
   openPrescriptionForm,
   setPrescriptionQuery,
   setPrescriptionViewId,
+  startPrescriptionEdit, // CHANGED
+  updateDoctorPrescriptionThunk, // CHANGED
 } from "../../store/slice/doctorPrescription.slice"
 import type { DoctorOutletContext } from "../../types/interface/doctorInterface/DoctorDashboard.interface"
 import type { PrescriptionFormValues } from "../../types/type/doctorType/DoctorPrescriptions.type"
@@ -29,12 +31,13 @@ const DoctorPrescriptions = () => {
   const presetId = searchParams.get("appointment") ?? ""
 
   const dispatch = useAppDispatch()
-  const { prescriptions, pendingVisits, isLoading, isSaving, error, query, viewId, showForm } = useAppSelector(
+  const { prescriptions, pendingVisits, isLoading, isSaving, error, query, viewId, showForm, editingId } = useAppSelector( // CHANGED: + editingId
     (state) => state.doctorPrescription,
   )
 
   const visible = searchPrescriptions(filterPrescriptionsByChamber(prescriptions, chamberId), query)
   const viewing = prescriptions.find((prescription) => prescription.id === viewId)
+  const editing = prescriptions.find((prescription) => prescription.id === editingId) // CHANGED
 
   // CHANGED: load list + visits that still need a prescription
   useEffect(() => {
@@ -52,7 +55,28 @@ const DoctorPrescriptions = () => {
     if (presetId) setSearchParams({}, { replace: true })
   }
 
+  // CHANGED: PUT, without appointmentId
+  const updatePrescription = async (id: string, values: PrescriptionFormValues) => {
+    const data = {
+      diagnosis: values.diagnosis,
+      medicines: values.medicines,
+      advice: values.advice,
+      followUpDate: values.followUpDate,
+    }
+    const response = await dispatch(updateDoctorPrescriptionThunk({ id, data }))
+    if (updateDoctorPrescriptionThunk.fulfilled.match(response)) {
+      toast.success(response.payload.message)
+    } else {
+      toast.error(response.payload?.message ?? "Could not update the prescription.")
+    }
+  }
+
   const savePrescription = async (values: PrescriptionFormValues) => {
+    // CHANGED: editing -> update, otherwise create
+    if (editing) {
+      await updatePrescription(editing.id, values)
+      return
+    }
     const response = await dispatch(createDoctorPrescriptionThunk(values))
     if (createDoctorPrescriptionThunk.fulfilled.match(response)) {
       toast.success(response.payload.message)
@@ -86,9 +110,10 @@ const DoctorPrescriptions = () => {
 
       {showForm && (
         <PrescriptionForm
-          key={`${presetId}-${pendingVisits.length}`} // reset when the visits arrive
+          key={editingId ?? `${presetId}-${pendingVisits.length}`} // CHANGED: form resets when another one is edited
           visits={pendingVisits}
           initialAppointmentId={presetId}
+          prescription={editing} // CHANGED
           isSaving={isSaving}
           onSave={savePrescription}
           onCancel={closeForm}
@@ -110,7 +135,11 @@ const DoctorPrescriptions = () => {
       {isLoading ? (
         <p className="text-sm text-doctor-muted">Loading prescriptions...</p>
       ) : visible.length > 0 ? (
-        <PrescriptionsTable prescriptions={visible} onView={(id) => dispatch(setPrescriptionViewId(id))} />
+        <PrescriptionsTable
+          prescriptions={visible}
+          onView={(id) => dispatch(setPrescriptionViewId(id))}
+          onEdit={(id) => dispatch(startPrescriptionEdit(id))} // CHANGED
+        />
       ) : (
         <DoctorEmptyState
           title="No prescriptions yet"

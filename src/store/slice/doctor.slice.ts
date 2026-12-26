@@ -24,7 +24,7 @@ import {
   removeDoctorLeaveFns, // CHANGED
   removeDoctorSpecialFns, // CHANGED
   saveDoctorScheduleFns, // CHANGED
-} from "../../services/api/api-function/doctor.function"
+} from "../../api/api-function/doctor.function"
 import { getApplicationFromResponse, toApplicationFormData } from "../../services/helper/doctorHelper/doctorApplication.helper"
 import { getProfileFromResponse, toProfilePhotoFormData } from "../../services/helper/doctorHelper/doctorProfile.helper" // CHANGED
 import { getSettingsFromResponse } from "../../services/helper/doctorHelper/doctorSettings.helper" // CHANGED
@@ -63,7 +63,7 @@ import {
 } from "../../services/helper/doctorHelper/doctorSchedule.helper" // CHANGED
 import type {
   LeaveFieldPayload,
-  LeaveFormValues,
+  LeaveRequest, // CHANGED
   ScheduleFieldPayload,
   ScheduleSavePayload,
   SlotQuery,
@@ -353,7 +353,7 @@ export const getDoctorSlotsThunk = createAsyncThunk<ApiResponse, SlotQuery, { re
   },
 )
 
-export const addDoctorLeaveThunk = createAsyncThunk<ApiResponse, LeaveFormValues, { rejectValue: ApiResponse }>(
+export const addDoctorLeaveThunk = createAsyncThunk<ApiResponse, LeaveRequest, { rejectValue: ApiResponse }>( // CHANGED: type only
   "doctor/addLeave",
   async (data, { rejectWithValue }) => {
     const response = await addDoctorLeaveFns(data)

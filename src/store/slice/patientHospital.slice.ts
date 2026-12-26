@@ -4,7 +4,7 @@ import {
   getPatientHospitalByIdFns,
   getPatientHospitalFilterOptionsFns,
   getPatientHospitalsFns,
-} from "../../services/api/api-function/patient.function"
+} from "../../api/api-function/patient.function"
 import {
   getHospitalFilterOptionsFromResponse,
   getHospitalFromResponse,

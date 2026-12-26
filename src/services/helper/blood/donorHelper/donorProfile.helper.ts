@@ -1,8 +1,7 @@
-import { DONOR_TODAY } from "../../../../constants/blood/donorConstants/donorDashboard.constants"
 import { donorProfileFields } from "../../../../constants/blood/donorConstants/donorProfile.constants"
 import type { DonorProfileDetails, DonorProfileErrors } from "../../../../types/type/blood/donorType/DonorProfile.type"
 import type { DonorAccount } from "../../../../types/type/blood/donorType/DonorVerification.type"
-import { getAge, isValidDonorEmail, isValidDonorPhone } from "./donorVerification.helper"
+import { isValidDonorPhone } from "./donorVerification.helper"
 
 
 // The profile starts from the details sent for verification
@@ -12,10 +11,10 @@ export const buildDonorProfile = (donor: DonorAccount): DonorProfileDetails => {
   return {
     fullName: details.fullName || donor.name,
     bloodGroup: details.bloodGroup || donor.bloodGroup,
-    dateOfBirth: details.dateOfBirth,
     phone: details.phone,
-    email: details.email,
     city: details.city || donor.city,
+    bio: "",
+    available: true,
   }
 }
 
@@ -26,12 +25,6 @@ export const validateDonorProfile = (form: DonorProfileDetails): DonorProfileErr
     if (field.required && !form[field.name].trim()) errors[field.name] = `${field.label} is required`
   }
 
-  if (form.dateOfBirth) {
-    const age = getAge(form.dateOfBirth, DONOR_TODAY)
-    if (age < 18 || age > 65) errors.dateOfBirth = "Donors must be 18 to 65 years old"
-  }
-
-  if (form.email && !isValidDonorEmail(form.email)) errors.email = "Enter a valid email"
   if (form.phone && !isValidDonorPhone(form.phone)) errors.phone = "Enter a valid phone number"
 
   return errors

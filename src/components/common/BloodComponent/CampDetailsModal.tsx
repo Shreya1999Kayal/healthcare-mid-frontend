@@ -1,11 +1,10 @@
 import { Building2, CalendarDays, Droplets, Star, X } from "lucide-react"
-import { useEffect, useState } from "react"
-import { formatCampDate, getAverageRating } from "../../../services/helper/public/blood.helper"
+import { useEffect } from "react" // CHANGED
+import { formatCampDate } from "../../../services/helper/public/blood.helper"
 import type { CampDetailsModalProps } from "../../../types/interface/public/Blood.interface"
 
-const CampDetailsModal = ({ camp, organiser, onClose }: CampDetailsModalProps) => {
-  const [imageFailed, setImageFailed] = useState(false)
-  const rating = getAverageRating(organiser.reviews.map((review) => review.rating))
+const CampDetailsModal = ({ details, onClose }: CampDetailsModalProps) => {
+  const { camp, organiser } = details // CHANGED
 
   // Close on Escape
   useEffect(() => {
@@ -17,9 +16,10 @@ const CampDetailsModal = ({ camp, organiser, onClose }: CampDetailsModalProps) =
   }, [onClose])
 
   const stats = [
-    { label: "Blood received", value: `${organiser.totalKg} kg` },
-    { label: "Hospitals helped", value: String(organiser.donatedTo.length) },
-    { label: "Camps listed", value: String(organiser.pastEvents.length) },
+    // CHANGED: real numbers
+    { label: "Units collected", value: String(organiser.totalUnits) },
+    { label: "Partner blood banks", value: String(organiser.partnerBanks.length) },
+    { label: "Camps held", value: String(organiser.campsHeld) },
   ]
 
   return (
@@ -37,24 +37,19 @@ const CampDetailsModal = ({ camp, organiser, onClose }: CampDetailsModalProps) =
         <div className="flex items-start justify-between gap-4">
           <div className="flex items-center gap-4">
             <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-medical-bg-soft text-2xl font-extrabold text-medical-primary-dark">
-              {!imageFailed ? (
-                <img
-                  src={organiser.image}
-                  alt={organiser.name}
-                  className="h-full w-full object-cover"
-                  onError={() => setImageFailed(true)}
-                />
+              {organiser.photoUrl ? (
+                <img src={organiser.photoUrl} alt={organiser.name} className="h-full w-full object-cover" />
               ) : (
                 organiser.name.charAt(0)
               )}
             </div>
             <div>
               <h3 className="text-xl font-bold text-medical-navy">{organiser.name}</h3>
-              <p className="text-sm text-medical-muted">Organising camps since {organiser.since}</p>
+              <p className="text-sm text-medical-muted">{organiser.city} · Since {organiser.since}</p>
               <p className="mt-1 flex items-center gap-1 text-sm font-semibold text-medical-navy">
                 <Star size={15} className="fill-amber-400 text-amber-400" />
-                {rating.toFixed(1)}
-                <span className="font-normal text-medical-muted">({organiser.reviews.length} reviews)</span>
+                {organiser.averageRating.toFixed(1)}
+                <span className="font-normal text-medical-muted">({organiser.totalReviews} reviews)</span>
               </p>
             </div>
           </div>
@@ -82,16 +77,17 @@ const CampDetailsModal = ({ camp, organiser, onClose }: CampDetailsModalProps) =
           ))}
         </div>
 
-        <h4 className="mt-6 mb-2 text-base font-bold text-medical-navy">Blood donated to hospitals</h4>
+        <h4 className="mt-6 mb-2 text-base font-bold text-medical-navy">Blood given to these blood banks</h4>
         <ul className="flex flex-wrap gap-2">
-          {organiser.donatedTo.map((hospital) => (
+          {organiser.partnerBanks.map((bank) => (
             <li
-              key={hospital}
+              key={bank}
               className="flex items-center gap-1 rounded-full border border-medical-border px-3 py-1 text-xs text-medical-navy"
             >
-              <Building2 size={13} /> {hospital}
+              <Building2 size={13} /> {bank}
             </li>
           ))}
+          {organiser.partnerBanks.length === 0 && <li className="text-sm text-medical-muted">None yet</li>}
         </ul>
 
         <h4 className="mt-6 mb-2 text-base font-bold text-medical-navy">Previous events</h4>
@@ -112,6 +108,7 @@ const CampDetailsModal = ({ camp, organiser, onClose }: CampDetailsModalProps) =
               </span>
             </li>
           ))}
+          {organiser.pastEvents.length === 0 && <li className="text-sm text-medical-muted">No past camps yet</li>}
         </ul>
 
         <h4 className="mt-6 mb-2 text-base font-bold text-medical-navy">Reviews</h4>
@@ -127,10 +124,11 @@ const CampDetailsModal = ({ camp, organiser, onClose }: CampDetailsModalProps) =
               <p className="mt-1 text-sm text-medical-muted">{review.comment}</p>
             </li>
           ))}
+          {organiser.reviews.length === 0 && <li className="text-sm text-medical-muted">No reviews yet</li>}
         </ul>
       </div>
     </div>
   )
 }
 
-export default CampDetailsModal
+export default CampDetailsModal

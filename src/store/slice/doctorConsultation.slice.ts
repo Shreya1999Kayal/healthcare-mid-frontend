@@ -5,7 +5,7 @@ import {
   getPastConsultationsFns,
   getTodayConsultationsFns,
   startConsultationFns,
-} from "../../services/api/api-function/doctor.function"
+} from "../../api/api-function/doctor.function"
 import type { ApiResponse } from "../../types/interface/auth.interface"
 import type { DoctorConsultationState } from "../../types/interface/doctorInterface/DoctorConsultations.interface"
 import type {

@@ -32,6 +32,16 @@ const DonorProfileForm = ({ profile, onSave, onCancel }: DonorProfileFormProps) 
         <DonorFieldInput key={field.name} field={field} value={form[field.name]} error={errors[field.name]} onChange={handleChange} />
       ))}
 
+      {/* CHANGED: blood group is read-only */}
+      <p className="text-sm text-blood-muted md:col-span-2">
+        Blood group: <span className="font-bold text-blood-primary-dark">{profile.bloodGroup}</span> (verified by admin, can't be changed here)
+      </p>
+
+      <label className="flex items-center gap-2 text-sm font-semibold text-blood-navy md:col-span-2">
+        <input type="checkbox" checked={form.available} onChange={(event) => setForm((prev) => ({ ...prev, available: event.target.checked }))} />
+        Available to receive blood requests in my city
+      </label>
+
       <div className="flex flex-wrap gap-3 md:col-span-2">
         <button type="submit" className={donorPrimaryButtonClass}>
           Save profile

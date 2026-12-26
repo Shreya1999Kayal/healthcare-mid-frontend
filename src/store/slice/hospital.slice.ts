@@ -40,7 +40,7 @@ import {
   updateHospitalProfileFns, // CHANGED: profile
   addHospitalPhotosFns, // CHANGED: profile
   deleteHospitalPhotoFns, // CHANGED: profile
-} from "../../services/api/api-function/hospital.function" // CHANGED (add to the existing import)
+} from "../../api/api-function/hospital.function" // CHANGED (add to the existing import)
 import { getVerificationFromResponse, toVerificationFormData } from "../../services/helper/hospitalHelper/hospitalVerification.helper" // CHANGED
 import type { ApiResponse } from "../../types/interface/auth.interface"
 import type { HospitalState } from "../../types/interface/hospitalInterface/HospitalVerification.interface"

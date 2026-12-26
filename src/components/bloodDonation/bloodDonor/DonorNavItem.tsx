@@ -5,7 +5,7 @@ import type { DonorNavItemProps } from "../../../types/interface/blood/donorInte
 
 
 // One sidebar link; compact = the small menu on mobile
-const DonorNavItem = ({ label, to, icon: Icon, locked, compact = false }: DonorNavItemProps) => {
+const DonorNavItem = ({ label, to, icon: Icon, locked, compact = false, badge = 0 }: DonorNavItemProps) => {
   const sizeClass = compact ? "shrink-0 gap-1.5 rounded-md px-3 py-1.5 text-xs" : "gap-3 rounded-lg px-3 py-2.5 text-sm"
 
   if (locked) {
@@ -33,6 +33,12 @@ const DonorNavItem = ({ label, to, icon: Icon, locked, compact = false }: DonorN
     >
       {!compact && <Icon size={18} />}
       {label}
+      {/* CHANGED: unread count, same as BloodBankNavItem */}
+      {badge > 0 && (
+        <span className="ml-auto rounded-full bg-red-500 px-2 py-0.5 text-[11px] font-bold text-white">
+          {badge > 99 ? "99+" : badge}
+        </span>
+      )}
     </NavLink>
   )
 }

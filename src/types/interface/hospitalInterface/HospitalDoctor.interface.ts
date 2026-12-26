@@ -1,21 +1,29 @@
-import type { HospitalDoctor } from "../../type/hospitalType/HospitalDoctor.type"
+import type { HospitalDoctor, HospitalDoctorRequest } from "../../type/hospitalType/HospitalDoctor.type" // CHANGED: + HospitalDoctorRequest
 
-// CHANGED: whole file replaced
 export interface HospitalDoctorState {
   isLoading: boolean
   isError: string | null
   hospitalDoctors: HospitalDoctor[]
+  doctorRequests: HospitalDoctorRequest[] // CHANGED: pending + rejected requests
   verifiedDoctors: HospitalDoctor[]
-  isPickerOpen: boolean // "Add doctor" card (kept in Redux, no useState)
+  isPickerOpen: boolean
   isPickerLoading: boolean
-  search: string // search on my doctors
-  pickerSearch: string // search inside "Add doctor"
+  search: string
+  pickerSearch: string
   message: string
-  busyId: string // doctor being added / removed (its button is disabled)
+  busyId: string
 }
 
 export interface HospitalDoctorsTableProps {
   doctors: HospitalDoctor[]
   busyId: string
   onRemove: (doctor: HospitalDoctor) => void
+}
+
+// CHANGED: new - Requests card on the Doctors page
+export interface HospitalDoctorRequestsProps {
+  requests: HospitalDoctorRequest[]
+  busyId: string
+  onCancel: (request: HospitalDoctorRequest) => void
+  onResend: (request: HospitalDoctorRequest) => void
 }

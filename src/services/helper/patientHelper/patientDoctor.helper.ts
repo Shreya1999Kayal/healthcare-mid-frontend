@@ -2,6 +2,7 @@ import type { ApiResponse } from "../../../types/interface/auth.interface"
 import type {
   ApiPatientDoctorDetails,
   ApiPatientDoctorList,
+  ApiPatientDoctorReview, // CHANGED
   PatientDoctorFilterOptions,
   PatientDoctorSlotPreview,
 } from "../../../types/type/patientType/PatientDoctor.type"
@@ -19,6 +20,16 @@ export const getDoctorFromResponse = (response: ApiResponse) => {
 }
 
 export const getSlotPreviewFromResponse = (response: ApiResponse) => response.data as PatientDoctorSlotPreview
+
+// CHANGED: new
+export const getDoctorReviewsFromResponse = (response: ApiResponse) => {
+  const data = response.data as { reviews: ApiPatientDoctorReview[] }
+  return data.reviews
+}
+
+// CHANGED: new, "4.5 (12 reviews)"
+export const getRatingText = (averageRating: number, totalReviews: number) =>
+  totalReviews > 0 ? `${averageRating} (${totalReviews} review${totalReviews > 1 ? "s" : ""})` : "No reviews yet"
 
 // Today as "yyyy-mm-dd" in the browser's own time (date input needs this format)
 export const getPatientTodayIso = () => {

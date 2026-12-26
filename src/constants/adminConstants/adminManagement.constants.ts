@@ -1,4 +1,5 @@
 import type { AdminStatusStyle } from "../../types/type/adminType/AdminDashboard.type"
+import type { HospitalDoctorLinkStatus } from "../../types/type/hospitalType/HospitalDoctor.type" // CHANGED
 import type {
   AdminAmbulanceStatus,
   AdminAppointment,
@@ -64,6 +65,7 @@ export const adminReviewTargetLabels: Record<AdminReviewTarget, string> = {
   hospital: "Hospital",
   bloodBank: "Blood bank",
   camp: "Camp",
+  donor: "Donor",
 }
 
 export const adminUserStatusStyles: Record<AdminUserStatus, AdminStatusStyle> = {
@@ -96,6 +98,7 @@ export const adminAppointmentStatusStyles: Record<AdminAppointmentStatus, AdminS
   confirmed: { label: "Confirmed", className: "bg-admin-primary/15 text-admin-primary" }, // CHANGED: soft/primary-dark was unreadable on dark
   completed: { label: "Completed", className: "bg-emerald-50 text-emerald-700" },
   cancelled: { label: "Cancelled", className: "bg-red-50 text-red-600" },
+  "no-show": { label: "No-show", className: "bg-slate-100 text-slate-600" }, // CHANGED
 }
 
 export const adminBloodRequestStatusStyles: Record<AdminBloodRequestStatus, AdminStatusStyle> = {
@@ -203,9 +206,13 @@ export const adminBloodRequests: AdminBloodRequest[] = [
 // CHANGED: adminFeedback mock removed (Feedback and reviews page uses the API now)
 
 // CHANGED: only doctor + hospital reviews exist in the backend (blood bank / camp later)
+// CHANGED: blood bank reviews now exist in the backend (camp reviews come under blood bank)
 export const adminReviewTargetOptions: AdminFilterOption[] = [
   { value: "doctor", label: "Doctor" },
   { value: "hospital", label: "Hospital" },
+  { value: "bloodBank", label: "Blood bank" }, // CHANGED
+  { value: "camp", label: "Camp" },
+  { value: "donor", label: "Donor" },
 ]
 
 // CHANGED: tab pills on the admin hospital details page (like the ward filters)
@@ -239,4 +246,11 @@ export const adminDoctorEmptyText: Partial<Record<AdminDoctorTab, string>> = {
   patients: "No patients yet.",
   prescriptions: "No prescriptions yet.",
   followUps: "No follow-ups yet.",
+}
+
+// CHANGED: badge on the hospital Doctors tab
+export const adminHospitalDoctorStatusStyles: Record<HospitalDoctorLinkStatus, AdminStatusStyle> = {
+  pending: { label: "Pending", className: "bg-amber-50 text-amber-700" },
+  approved: { label: "Approved", className: "bg-emerald-50 text-emerald-700" },
+  rejected: { label: "Rejected", className: "bg-red-50 text-red-600" },
 }

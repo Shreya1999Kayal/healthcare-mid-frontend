@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit"
-import { getDoctorDashboardFns } from "../../services/api/api-function/doctor.function"
+import { getDoctorDashboardFns } from "../../api/api-function/doctor.function"
 import { emptyDoctorDashboardStats } from "../../constants/doctorConstants/doctorDashboard.constants"
 import type { ApiResponse } from "../../types/interface/auth.interface"
 import type { DoctorDashboardState } from "../../types/interface/doctorInterface/DoctorDashboard.interface"

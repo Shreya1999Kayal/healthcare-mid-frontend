@@ -3,28 +3,33 @@ import { Layers, Plus, Search, Stethoscope } from "lucide-react"
 import { toast } from "sonner" // CHANGED: show API errors
 import HospitalDoctorsTable from "../../components/hospital/HospitalDoctorsTable"
 import HospitalSummaryCard from "../../components/hospital/HospitalSummaryCard"
+import HospitalDoctorRequests from "../../components/hospital/HospitalDoctorRequests" // CHANGED
 import VerifiedDoctorPicker from "../../components/hospital/VerifiedDoctorPicker" // CHANGED: replaces HospitalDoctorForm
 import { hospitalCardClass, hospitalFieldClass } from "../../constants/hospitalConstants/hospitalDashboard.constants"
 import { filterHospitalDoctors } from "../../services/helper/hospitalHelper/hospitalDoctor.helper"
 import { useAppDispatch, useAppSelector } from "../../hooks/useRedux"
 import {
+  addHospitalDoctorThunk, // CHANGED: Resend
+  getHospitalDoctorRequestsThunk, // CHANGED
   getHospitalDoctorsThunk,
   getVerifiedDoctorsThunk,
   openPicker,
   removeHospitalDoctorThunk,
   setDoctorSearch,
 } from "../../store/slice/hospitalDoctor.slice" // CHANGED
-import type { HospitalDoctor } from "../../types/type/hospitalType/HospitalDoctor.type"
+import type { HospitalDoctor, HospitalDoctorRequest } from "../../types/type/hospitalType/HospitalDoctor.type" // CHANGED
 
 const DoctorsSection = () => {
   const dispatch = useAppDispatch()
-  const { hospitalDoctors, isLoading, isError, search, message, isPickerOpen, busyId } = useAppSelector(
+  // CHANGED: + doctorRequests
+  const { hospitalDoctors, doctorRequests, isLoading, isError, search, message, isPickerOpen, busyId } = useAppSelector(
     (state) => state.hospitalDoctor,
   ) // CHANGED: real doctors from the API (mock removed)
 
   // CHANGED: load when the page opens (new hospital gets an empty list)
   useEffect(() => {
     dispatch(getHospitalDoctorsThunk())
+    dispatch(getHospitalDoctorRequestsThunk()) // CHANGED: pending + rejected
   }, [dispatch])
 
   const shownDoctors = filterHospitalDoctors(hospitalDoctors, search)
@@ -47,12 +52,31 @@ const DoctorsSection = () => {
     }
   }
 
+  // CHANGED: pending -> cancel, rejected -> clear (same DELETE route)
+  const cancelRequest = async (request: HospitalDoctorRequest) => {
+    const text = request.status === "pending" ? `Cancel the request for ${request.name}?` : `Remove ${request.name} from requests?`
+    if (!window.confirm(text)) return
+
+    const response = await dispatch(removeHospitalDoctorThunk(request.id))
+    if (removeHospitalDoctorThunk.rejected.match(response)) {
+      toast.error(response.payload?.message ?? "Could not cancel the request.")
+    }
+  }
+
+  // CHANGED: rejected -> send again
+  const resendRequest = async (request: HospitalDoctorRequest) => {
+    const response = await dispatch(addHospitalDoctorThunk(request.id))
+    if (addHospitalDoctorThunk.rejected.match(response)) {
+      toast.error(response.payload?.message ?? "Could not resend the request.")
+    }
+  }
+
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold text-hospital-navy md:text-3xl">Doctors</h1>
-          <p className="text-sm text-hospital-muted">Admin-verified doctors linked to your hospital.</p>
+          <p className="text-sm text-hospital-muted">Admin-approved doctors of your hospital.</p> {/* CHANGED */}
         </div>
         {!isPickerOpen && (
           <button
@@ -78,6 +102,11 @@ const DoctorsSection = () => {
       </div>
 
       {isPickerOpen && <VerifiedDoctorPicker />}
+
+      {/* CHANGED: requests waiting for admin / rejected */}
+      {doctorRequests.length > 0 && (
+        <HospitalDoctorRequests requests={doctorRequests} busyId={busyId} onCancel={cancelRequest} onResend={resendRequest} />
+      )}
 
       <div className={`${hospitalCardClass} flex flex-wrap items-center gap-3`}>
         <div className="relative w-full sm:w-72">

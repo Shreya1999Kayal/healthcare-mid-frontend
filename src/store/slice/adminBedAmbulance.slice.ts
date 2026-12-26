@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit"
-import { adminBedAmbulanceFns } from "../../services/api/api-function/adminBedAmbulanceapi.function"
+import { adminBedAmbulanceFns } from "../../api/api-function/adminBedAmbulanceapi.function"
 import { getBedsAmbulancesFromResponse } from "../../services/helper/adminHelper/adminManagement.helper"
 import { ADMIN_ALL } from "../../constants/adminConstants/adminManagement.constants"
 import type { ApiResponse } from "../../types/interface/auth.interface"

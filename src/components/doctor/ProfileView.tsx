@@ -3,7 +3,6 @@ import DoctorAvatar from "./DoctorAvatar"
 import ProfileListSection from "./ProfileListSection"
 import { doctorCardClass } from "../../constants/doctorConstants/doctorDashboard.constants"
 import { formatFee } from "../../services/helper/public/doctor.helper"
-import { getConsultationTypeLabel } from "../../services/helper/doctorHelper/doctorProfile.helper"
 import type { ProfileViewProps } from "../../types/interface/doctorInterface/DoctorProfile.interface"
 
 const ProfileView = ({ profile, onEdit }: ProfileViewProps) => {
@@ -11,14 +10,11 @@ const ProfileView = ({ profile, onEdit }: ProfileViewProps) => {
     { label: "Experience", value: `${profile.experience} years` },
     { label: "Rating", value: `${profile.rating.toFixed(1)} (${profile.reviewsCount} reviews)` },
     { label: "Registration no.", value: profile.registrationNo },
-    { label: "Consultation", value: getConsultationTypeLabel(profile.consultationType) },
+    { label: "Consultation", value: "In-person" }, // CHANGED (last item in facts)
   ]
 
-  // show only the fees that match the consultation type
-  const fees = [
-    ...(profile.consultationType !== "online" ? [{ label: "In-person visit", value: profile.inPersonFee }] : []),
-    ...(profile.consultationType !== "in-person" ? [{ label: "Online consultation", value: profile.onlineFee }] : []),
-  ]
+  // CHANGED: online fee hidden
+  const fees = [{ label: "In-person visit", value: profile.inPersonFee }]
 
   const lists = [
     { title: "Qualifications", items: profile.qualifications, icon: GraduationCap },

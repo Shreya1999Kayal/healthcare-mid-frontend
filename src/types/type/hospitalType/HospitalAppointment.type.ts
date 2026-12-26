@@ -58,7 +58,7 @@ export type AppointmentDoctor = {
 }
 
 // CHANGED: API booking (same shape as toAppointmentData in the backend)
-export type HospitalApiStatus = "pending" | "confirmed" | "completed" | "cancelled"
+export type HospitalApiStatus = "pending" | "confirmed" | "completed" | "cancelled" | "no-show" // CHANGED
 
 export type HospitalPaymentStatus = "unpaid" | "paid" | "refunded"
 

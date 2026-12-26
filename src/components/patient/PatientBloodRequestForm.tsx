@@ -73,6 +73,10 @@ const PatientBloodRequestForm = ({ filesRef }: PatientBloodFilesProps) => {
           />
         </PatientFormField>
 
+        <PatientFormField label="Hospital city" required error={formErrors.hospitalCity}>
+          <input value={form.hospitalCity} onChange={(e) => change("hospitalCity", e.target.value)} placeholder="City where blood is needed" className={patientFieldClass} />
+        </PatientFormField>
+
         <PatientFormField label="Blood group" required error={formErrors.group}>
           <select value={form.group} onChange={(e) => change("group", e.target.value)} className={patientFieldClass}>
             <option value="">Choose a group</option>
@@ -113,6 +117,10 @@ const PatientBloodRequestForm = ({ filesRef }: PatientBloodFilesProps) => {
             onChange={(e) => change("requiredBy", e.target.value)}
             className={patientFieldClass}
           />
+          {/* CHANGED: explain the reply deadline */}
+          <span className="text-xs text-patient-muted">
+            Providers must reply by this date (21 days at most), or you get a refund.
+          </span>
         </PatientFormField>
 
         {/* CHANGED: new - prescription */}

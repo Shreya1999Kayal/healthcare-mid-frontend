@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useEffect, useState } from "react" // CHANGED: + useEffect (load camp handovers count)
 import { useOutletContext, useSearchParams } from "react-router-dom" // CHANGED: + useSearchParams
 
 import { requestFilters } from "../../../constants/blood/bloodBankConstants/bloodBankRequest.constants"
@@ -18,25 +18,43 @@ import RejectRequestModal from "../../../components/bloodDonation/bloodBank/Reje
 import BloodRequestsTable from "../../../components/bloodDonation/bloodBank/BloodRequestsTable"
 import BloodBankPatientRequests from "../../../components/bloodDonation/bloodBank/BloodBankPatientRequests" // CHANGED
 import type { BloodBankRequestSource } from "../../../types/type/blood/bloodBankType/BloodBankRequest.type" // CHANGED
+import BloodBankCampHandovers from "../../../components/bloodDonation/bloodBank/BloodBankCampHandovers" // CHANGED: camp handovers
+import { useAppDispatch, useAppSelector } from "../../../hooks/useRedux" // CHANGED
+import { getBloodBankHandoversThunk } from "../../../store/slice/bloodBankHandover.slice" // CHANGED
+import { getBloodBankRequestsThunk } from "../../../store/slice/bloodRequest.slice" // CHANGED
+import { getBloodBankPatientRequestsThunk } from "../../../store/slice/bloodBankPatientRequest.slice" // CHANGED
 
 const BloodRequests = () => {
-  const { stock, requests, patientRequests, lowStockLimit, onAcceptRequest, onRejectRequest, onDeliverRequest } =
+  const { stock, requests, patientRequests, lowStockLimit, onAcceptRequest, onRejectRequest, onCancelRequest, onDeliverRequest } =
     useOutletContext<BloodBankOutletContext>() // CHANGED: + patientRequests (for the count)
 
   // CHANGED: hospitals / patients switch kept in the URL (?from=patients)
   const [searchParams, setSearchParams] = useSearchParams()
-  const source: BloodBankRequestSource = searchParams.get("from") === "patients" ? "patients" : "hospitals"
+  // CHANGED: + ?from=camps (camp handovers)
+  const fromParam = searchParams.get("from")
+  const source: BloodBankRequestSource = fromParam === "patients" || fromParam === "camps" ? fromParam : "hospitals"
+
+  // CHANGED: camp handovers are loaded here so the tab count is right before the tab is opened
+  const dispatch = useAppDispatch()
+  const { handovers } = useAppSelector((state) => state.bloodBankHandover)
+  useEffect(() => {
+    dispatch(getBloodBankHandoversThunk())
+    dispatch(getBloodBankRequestsThunk()) // CHANGED: fresh list each time the page opens
+    dispatch(getBloodBankPatientRequestsThunk()) // CHANGED
+  }, [dispatch])
+
   const sourceTabs = [
     { value: "hospitals" as BloodBankRequestSource, label: "From hospitals", count: requests.length },
     { value: "patients" as BloodBankRequestSource, label: "From patients", count: patientRequests.length },
+    { value: "camps" as BloodBankRequestSource, label: "From camps", count: handovers.length }, // CHANGED
   ]
-  const changeSource = (value: BloodBankRequestSource) => setSearchParams(value === "patients" ? { from: "patients" } : {})
+  const changeSource = (value: BloodBankRequestSource) => setSearchParams(value === "hospitals" ? {} : { from: value }) // CHANGED
 
   const [filter, setFilter] = useState<BloodBankRequestFilter>("all") // CHANGED: open on the All tab
   const [rejecting, setRejecting] = useState<BloodBankRequest | null>(null)
   const [message, setMessage] = useState("")
 
-  const rows = buildInventoryRows(stock, requests, lowStockLimit)
+  const rows = buildInventoryRows(stock, requests, patientRequests, lowStockLimit) // CHANGED: + patientRequests
   const shownRequests = filterBloodBankRequests(requests, filter)
   const tabs = requestFilters.map((option) => ({ ...option, count: countBloodBankRequests(requests, option.value) }))
 
@@ -53,9 +71,14 @@ const BloodRequests = () => {
 
   const confirmReject = async (reason: string) => {
     if (!rejecting) return
-    const ok = await onRejectRequest(rejecting.id, reason)
+    const isAccepted = rejecting.status === "accepted" // CHANGED: accepted -> cancel, new -> reject
+    const ok = isAccepted ? await onCancelRequest(rejecting.id, reason) : await onRejectRequest(rejecting.id, reason) // CHANGED
     if (!ok) return
-    setMessage("Request rejected. The hospital can see your reason.")
+    setMessage(
+      isAccepted
+        ? "Cancelled. Units are available again. The hospital can see your reason." // CHANGED
+        : "Request rejected. The hospital can see your reason.",
+    )
     setRejecting(null)
   }
 
@@ -74,6 +97,9 @@ const BloodRequests = () => {
 
       {/* CHANGED: patient requests */}
       {source === "patients" && <BloodBankPatientRequests />}
+
+      {/* CHANGED: camp collections handed over to this bank */}
+      {source === "camps" && <BloodBankCampHandovers />}
 
       {/* hospital requests (same as before) */}
       {source === "hospitals" && (

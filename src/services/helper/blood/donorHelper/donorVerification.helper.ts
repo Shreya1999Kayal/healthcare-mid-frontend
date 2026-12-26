@@ -1,4 +1,4 @@
-import { DONOR_TODAY } from "../../../../constants/blood/donorConstants/donorDashboard.constants"
+import { getDonorTodayIso } from "../../../../constants/blood/donorConstants/donorDashboard.constants"
 import { DONOR_VERIFICATION_SECTION, donorContactFields, donorDocuments, donorPersonalFields } from "../../../../constants/blood/donorConstants/donorVerification.constants"
 import type { DonorDocuments, DonorVerificationErrors, DonorVerificationStatus, DonorVerificationValues } from "../../../../types/type/blood/donorType/DonorVerification.type"
 
@@ -22,7 +22,7 @@ export const getAge = (dateOfBirth: string, todayIso: string) => {
 }
 
 export const isValidDonorEmail = (value: string) => /^\S+@\S+\.\S+$/.test(value.trim())
-export const isValidDonorPhone = (value: string) => /^\+?[\d\s-]{10,15}$/.test(value.trim())
+export const isValidDonorPhone = (value: string) => /^[0-9]{10}$/.test(value.trim())
 
 export const validateDonorVerification = (form: DonorVerificationValues, documents: DonorDocuments): DonorVerificationErrors => {
   const errors: DonorVerificationErrors = {}
@@ -36,7 +36,7 @@ export const validateDonorVerification = (form: DonorVerificationValues, documen
   }
 
   if (form.dateOfBirth) {
-    const age = getAge(form.dateOfBirth, DONOR_TODAY)
+    const age = getAge(form.dateOfBirth, getDonorTodayIso())
     if (age < 18 || age > 65) errors.dateOfBirth = "Donors must be 18 to 65 years old"
   }
 

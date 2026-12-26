@@ -14,7 +14,7 @@ export type AppointmentStatus =
 
 export type AppointmentDay = "today" | "upcoming" | "past"
 export type ConsultationMode = "In-person" | "Online"
-export type DoctorNotificationType = "appointment" | "cancellation" | "reschedule" | "system"
+export type DoctorNotificationType = "appointment" | "cancellation" | "reschedule" | "review" | "system" // CHANGED: + review
 
 
 

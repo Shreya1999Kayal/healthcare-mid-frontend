@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit"
 import type { PayloadAction } from "@reduxjs/toolkit"
-import { getTrackTripFns, markTrackPickedUpFns, sendTrackLocationFns } from "../../services/api/api-function/track.function"
+import { getTrackTripFns, markTrackPickedUpFns, sendTrackLocationFns } from "../../api/api-function/track.function"
 import type { ApiResponse } from "../../types/interface/auth.interface"
 import type { TrackState } from "../../types/interface/TrackTrip.interface"
 import type { ApiTrackTrip, TrackLocationBody } from "../../types/type/TrackTrip.type"

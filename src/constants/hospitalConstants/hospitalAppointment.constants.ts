@@ -30,6 +30,7 @@ export const bookingActions: Record<HospitalAppointmentStatus, BookingAction[]> 
   "checked-in": [{ label: "Complete", next: "completed" }],
   completed: [],
   cancelled: [],
+  "no-show": [], // CHANGED
 }
 
 export const bookedViaLabels: Record<BookedVia, string> = {
@@ -68,7 +69,7 @@ export const hospitalBookings: HospitalBooking[] = [
 ]
 
 // CHANGED: statuses the API sends (no "checked-in")
-export const hospitalApiStatusOptions: HospitalApiStatus[] = ["pending", "confirmed", "completed", "cancelled"]
+export const hospitalApiStatusOptions: HospitalApiStatus[] = ["pending", "confirmed", "completed", "cancelled", "no-show"] // CHANGED
 
 // CHANGED: payment badge
 export const hospitalPaymentStyles: Record<HospitalPaymentStatus, { label: string; className: string }> = {

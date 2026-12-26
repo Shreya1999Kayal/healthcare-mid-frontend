@@ -15,7 +15,7 @@ export interface AvailabilitySwitchProps {
 // CHANGED: card gets the API chamber; mock "hospital" prop removed (address/phone are inside chamber now)
 export interface ChamberCardProps {
   chamber: DoctorChamber
-  schedule?: ChamberSchedule
+  schedule: ChamberSchedule | null // CHANGED: API sends null when not set
   counts: ChamberCounts
   isSaving: boolean // CHANGED: disables buttons while an API call runs
   onToggle: () => void

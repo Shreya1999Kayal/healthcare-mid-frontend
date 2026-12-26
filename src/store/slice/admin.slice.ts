@@ -3,7 +3,7 @@ import {
   approveApplicationFns,
   getApplicationsFns,
   rejectApplicationFns,
-} from "../../services/api/api-function/admin.function"
+} from "../../api/api-function/admin.function"
 import { getApplicationsFromResponse, toIsoDay } from "../../services/helper/adminHelper/adminVerification.helper"
 import type { ApiResponse } from "../../types/interface/auth.interface"
 import type { AdminState } from "../../types/interface/adminInterface/AdminDashboard.interface"

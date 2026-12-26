@@ -5,7 +5,7 @@ import {
   getMyRecordsFns,
   updateRecordFns,
   uploadRecordFns,
-} from "../../services/api/api-function/patient.function"
+} from "../../api/api-function/patient.function"
 import {
   getDeletedRecordId,
   getRecordFromResponse,

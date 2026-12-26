@@ -1,18 +1,22 @@
 import type { ChangeEvent, ReactNode } from "react"
 import type { LucideIcon } from "lucide-react"
-import type { DonorAccount, DonorDocuments, DonorField, DonorVerificationStatus, DonorVerificationValues } from "../../../type/blood/donorType/DonorVerification.type"
+import type { DonorAccount, DonorField, DonorVerificationStatus } from "../../../type/blood/donorType/DonorVerification.type"
 import type { DonationRecord } from "../../../type/blood/donorType/DonorRecord.type"
 
 
 
 export interface DonorOutletContext {
   donor: DonorAccount // current donor (from :id) with the live verification
-  records: DonationRecord[] // this donor's donations
-  onSubmitVerification: (details: DonorVerificationValues, documents: DonorDocuments) => void
+  records: DonationRecord[]
+  lastDonationDate: string | null
+  onSubmitVerification: (formData: FormData, resubmit: boolean) => Promise<void>
+  isSubmitting: boolean
+  submitError: string | null
 }
 
 export interface DonorAvatarProps {
   name: string
+  photo?: string
   className?: string
 }
 
@@ -30,6 +34,7 @@ export interface DonorNavItemProps {
   icon: LucideIcon
   locked: boolean
   compact?: boolean
+  badge?: number // CHANGED: unread count
 }
 
 export interface DonorSummaryCardProps {

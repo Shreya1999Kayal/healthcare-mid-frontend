@@ -5,6 +5,7 @@ import AdminHospitalAmbulancesTab from "../../components/admin/AdminHospitalAmbu
 import AdminHospitalBedsTab from "../../components/admin/AdminHospitalBedsTab"
 import AdminHospitalBranchesTab from "../../components/admin/AdminHospitalBranchesTab"
 import AdminHospitalDepartmentsTab from "../../components/admin/AdminHospitalDepartmentsTab"
+import AdminHospitalDoctorsTab from "../../components/admin/AdminHospitalDoctorsTab" // CHANGED
 import AdminHospitalOverview from "../../components/admin/AdminHospitalOverview"
 import AdminPageHeader from "../../components/admin/AdminPageHeader"
 import AdminStatusBadge from "../../components/admin/AdminStatusBadge"
@@ -20,10 +21,12 @@ import { useAppDispatch, useAppSelector } from "../../hooks/useRedux"
 import {
   clearAdminHospitalDetails,
   closeForm,
+  closeRejectBox, // CHANGED
   getAdminAmbulancesThunk, // CHANGED
   getAdminBranchesThunk,
   getAdminDepartmentsThunk,
   getAdminHospitalDetailsThunk,
+  getAdminHospitalDoctorsThunk, // CHANGED
   getAdminWardsThunk,
 } from "../../store/slice/adminHospitalDetails.slice"
 
@@ -33,7 +36,8 @@ const AdminHospitalDetails = () => {
   const { userId = "", tab = "overview" } = useParams()
   const navigate = useNavigate()
   const dispatch = useAppDispatch()
-  const { isLoading, isError, details, branches, departments, wards } = useAppSelector(
+  // CHANGED: + doctorLinks
+  const { isLoading, isError, details, branches, departments, wards, doctorLinks } = useAppSelector(
     (state) => state.adminHospitalDetails,
   )
 
@@ -44,6 +48,7 @@ const AdminHospitalDetails = () => {
     dispatch(getAdminDepartmentsThunk(userId))
     dispatch(getAdminWardsThunk(userId))
     dispatch(getAdminAmbulancesThunk(userId)) // CHANGED: load ambulances too
+    dispatch(getAdminHospitalDoctorsThunk(userId)) // CHANGED: doctors + requests
 
     // leaving the page -> clear, so another hospital doesn't show old data
     return () => {
@@ -54,6 +59,7 @@ const AdminHospitalDetails = () => {
   // new tab -> close any open Add / Edit form
   useEffect(() => {
     dispatch(closeForm())
+    dispatch(closeRejectBox()) // CHANGED: new tab -> close any open reason box
   }, [dispatch, tab])
 
   // unknown tab in the URL -> Overview
@@ -62,6 +68,10 @@ const AdminHospitalDetails = () => {
   }
 
   const totalBeds = wards.reduce((sum, ward) => sum + ward.total, 0)
+
+  // CHANGED: counts for the summary card + tab pill
+  const approvedDoctors = doctorLinks.filter((item) => item.status === "approved").length
+  const pendingDoctors = doctorLinks.filter((item) => item.status === "pending").length
 
   return (
     <div className="flex flex-col gap-6">
@@ -88,7 +98,13 @@ const AdminHospitalDetails = () => {
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
               <AdminSummaryCard label="Branches" value={branches.length} hint="Including main" icon={GitBranch} />
               <AdminSummaryCard label="Departments" value={departments.length} hint="In this hospital" icon={Layers} />
-              <AdminSummaryCard label="Doctors" value={0} hint="After doctor linking" icon={Stethoscope} />
+              {/* CHANGED: real count (was 0) */}
+              <AdminSummaryCard
+                label="Doctors"
+                value={approvedDoctors}
+                hint={pendingDoctors > 0 ? `${pendingDoctors} waiting for approval` : "Approved doctors"}
+                icon={Stethoscope}
+              />
               <AdminSummaryCard label="Beds" value={totalBeds} hint={`In ${wards.length} wards`} icon={BedDouble} />
             </div>
 
@@ -106,6 +122,7 @@ const AdminHospitalDetails = () => {
                   }`}
                 >
                   {item.label}
+                  {item.value === "doctors" && pendingDoctors > 0 ? ` (${pendingDoctors})` : ""} {/* CHANGED: pending count */}
                 </button>
               ))}
             </div>
@@ -115,11 +132,7 @@ const AdminHospitalDetails = () => {
             {tab === "departments" && <AdminHospitalDepartmentsTab userId={userId} />}
             {tab === "beds" && <AdminHospitalBedsTab userId={userId} />}
             {tab === "ambulances" && <AdminHospitalAmbulancesTab userId={userId} />} {/* CHANGED */}
-            {tab === "doctors" && (
-              <p className={`${adminCardClass} text-center text-sm text-admin-muted`}>
-                This section comes once the doctors API is built.
-              </p>
-            )}
+            {tab === "doctors" && <AdminHospitalDoctorsTab userId={userId} />} {/* CHANGED: real Doctors tab */}
           </>
         )
       )}

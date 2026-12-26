@@ -66,7 +66,7 @@ const FeedbackReviewManagement = () => {
     <div className="flex flex-col gap-6">
       <AdminPageHeader
         title="Feedback and reviews"
-        subtitle="New reviews wait here. Only approved reviews are published to doctors, hospitals, blood banks and camps."
+        subtitle="New reviews wait here. Only approved reviews are published to doctors, hospitals, blood banks, camps and donors."
       />
       <AdminMessage message={message} />
 

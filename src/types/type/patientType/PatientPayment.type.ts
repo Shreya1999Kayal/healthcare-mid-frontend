@@ -64,6 +64,18 @@ export type PatientPaymentHistoryStatus = "created" | "paid" | "failed" | "refun
 
 export type PatientPaymentTab = "all" | "paid" | "refunded" | "failed"
 
+// CHANGED: new
+export type PatientPaymentBloodRequest = {
+  patient: string
+  group: string
+  units: number
+  hospitalName: string
+  hospitalCity: string
+  unitAmount: number
+  providerAmount: number
+  providerCount: number
+}
+
 // same shape as backend toPaymentData
 export type PatientPaymentHistoryItem = {
   id: string
@@ -78,6 +90,9 @@ export type PatientPaymentHistoryItem = {
   chamber: { name: string; address: string } | null
   doctor: { name: string; specialisation: string } | null
   patient: { name: string; email: string } | null
+  type: "appointment" | "bloodRequest" // CHANGED
+  refundedAmount: number // CHANGED: ₹ refunded so far
+  bloodRequest: PatientPaymentBloodRequest | null // CHANGED
 }
 
 export type PatientPaymentTotals = {

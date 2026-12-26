@@ -5,7 +5,7 @@ import type { BloodBankNavItemProps } from "../../../types/interface/blood/blood
 
 
 // One sidebar link; compact = the small menu on mobile
-const BloodBankNavItem = ({ label, to, icon: Icon, locked, compact = false }: BloodBankNavItemProps) => {
+const BloodBankNavItem = ({ label, to, icon: Icon, locked, compact = false, badge = 0 }: BloodBankNavItemProps) => { // CHANGED: badge
   const sizeClass = compact ? "shrink-0 gap-1.5 rounded-md px-3 py-1.5 text-xs" : "gap-3 rounded-lg px-3 py-2.5 text-sm"
 
   if (locked) {
@@ -33,6 +33,12 @@ const BloodBankNavItem = ({ label, to, icon: Icon, locked, compact = false }: Bl
     >
       {!compact && <Icon size={18} />}
       {label}
+      {/* CHANGED: red count, 99+ when big (same as DoctorNavItem) */}
+      {badge > 0 && (
+        <span className="ml-auto rounded-full bg-red-500 px-2 py-0.5 text-[11px] font-bold text-white">
+          {badge > 99 ? "99+" : badge}
+        </span>
+      )}
     </NavLink>
   )
 }

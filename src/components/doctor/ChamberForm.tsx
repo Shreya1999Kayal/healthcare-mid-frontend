@@ -44,7 +44,7 @@ const ChamberForm = ({ form, hospitalOptions, isEditing, isSaving, error, onChan
           </select>
         </DoctorFormField>
 
-        {/* CHANGED: hospital type -> pick from approved hospitals */}
+        {/* CHANGED: hospital type -> only hospitals that added this doctor (admin approved) */}
         {form.chamberType === "hospital" && (
           <DoctorFormField label="Hospital" required>
             <select name="hospitalId" value={form.hospitalId} onChange={handleChange} className={inputClass}>
@@ -55,6 +55,12 @@ const ChamberForm = ({ form, hospitalOptions, isEditing, isSaving, error, onChan
                 </option>
               ))}
             </select>
+            {/* CHANGED: explain the empty list */}
+            {hospitalOptions.length === 0 && (
+              <p className="mt-1 text-xs text-doctor-muted">
+                No hospital has added you yet. Use "Clinic / other place", or ask the hospital to add you.
+              </p>
+            )}
           </DoctorFormField>
         )}
 

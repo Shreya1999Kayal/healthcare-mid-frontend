@@ -1,59 +1,92 @@
-import { useState } from "react"
+import { useEffect } from "react"
 import { Plus } from "lucide-react"
-import { useOutletContext } from "react-router-dom"
-import type { BloodBankOutletContext } from "../../../types/interface/blood/bloodBankInterface/BloodBankDashboard.interface"
-import { getCampOrganiser } from "../../../services/helper/public/blood.helper"
-import { campEvents, campViewOptions } from "../../../constants/blood/campConstants/campEvent.constants"
-import type { CampEvent, CampEventFormValues } from "../../../types/type/blood/campType/CampEvent.type"
-import { BLOOD_BANK_TODAY, primaryButtonClass } from "../../../constants/blood/bloodBankConstants/bloodBankDashboard.constants"
-import { buildCampEvent, filterCampEvents, getCampView } from "../../../services/helper/blood/campHelper/campEvent.helper"
-import type { CampView } from "../../../types/type/public/Blood.type"
-import CampOrganiserInfo from "../../../components/bloodDonation/bloodCamp/CampOrganiserInfo"
+import { toast } from "sonner"
+
+import { useAppDispatch, useAppSelector } from "../../../hooks/useRedux"
+import {
+  cancelCampEventThunk,
+  closeCampEventForm,
+  closeCampModals,
+  createCampEventThunk,
+  getCampEventsThunk,
+  openCancelCampEvent,
+  openEditCampEvent,
+  openNewCampEvent,
+  setCampCancelReason,
+  setCampEventErrors,
+  setCampEventField,
+  setCampEventView,
+  setCampModalError,
+  updateCampEventThunk,
+} from "../../../store/slice/campEvent.slice"
+import { getCampPartnerBanksThunk } from "../../../store/slice/campProfile.slice"
+import { CAMP_CANCEL_REASON_MIN, campEmptyMessages, campViewOptions } from "../../../constants/blood/campConstants/campEvent.constants"
+import { primaryButtonClass } from "../../../constants/blood/bloodBankConstants/bloodBankDashboard.constants"
+import { buildCampPayload, getCampsForView, validateCampEvent } from "../../../services/helper/blood/campHelper/campEvent.helper"
+import type { CampEventFormValues } from "../../../types/type/blood/campType/CampEvent.type"
 import BloodBankFilterTabs from "../../../components/bloodDonation/bloodBank/BloodBankFilterTabs"
 import BloodBankEmptyState from "../../../components/bloodDonation/bloodBank/BloodBankEmptyState"
+import CampPartnerBankCard from "../../../components/bloodDonation/bloodCamp/CampPartnerBankCard"
 import CampEventCard from "../../../components/bloodDonation/bloodCamp/CampEventCard"
 import CampEventForm from "../../../components/bloodDonation/bloodCamp/CampEventForm"
+import CampCancelModal from "../../../components/bloodDonation/bloodCamp/CampCancelModal"
 
-
+// CHANGED: real camps from the API - useState, mock campEvents, getCampOrganiser and BLOOD_BANK_TODAY removed
 const CampDonationCamps = () => {
-  const { bank } = useOutletContext<BloodBankOutletContext>()
-  const organiserId = bank.organiserId ?? ""
-  const organiser = getCampOrganiser(organiserId)
+  const dispatch = useAppDispatch()
+  const {
+    camps, counts, today, view, formOpen, editingId, form, formErrors,
+    cancelTarget, cancelReason, modalError, isLoading, isError,
+  } = useAppSelector((state) => state.campEvent)
+  const { profile, partnerBanks } = useAppSelector((state) => state.campProfile) // profile is loaded by the layout
 
-  // Local copy (UI only, nothing is saved)
-  const [camps, setCamps] = useState<CampEvent[]>(() => campEvents[organiserId] ?? [])
-  const [view, setView] = useState<CampView>("upcoming")
-  const [formOpen, setFormOpen] = useState(false)
-  const [editing, setEditing] = useState<CampEvent | null>(null)
-  const [message, setMessage] = useState("")
+  // load camps + verified banks for the form dropdown
+  useEffect(() => {
+    dispatch(getCampEventsThunk())
+    dispatch(getCampPartnerBanksThunk())
+  }, [dispatch])
 
-  const shownCamps = filterCampEvents(camps, view, BLOOD_BANK_TODAY)
-  const tabs = campViewOptions.map((option) => ({ ...option, count: filterCampEvents(camps, option.value, BLOOD_BANK_TODAY).length }))
+  const shownCamps = getCampsForView(camps, view)
+  const tabs = campViewOptions.map((option) => ({ ...option, count: counts[option.value] }))
+  const emptyText = campEmptyMessages[view]
 
-  const openNew = () => {
-    setEditing(null)
-    setFormOpen(true)
+  // success -> toast + reload list (counts and tabs stay correct)
+  const showResult = (ok: boolean, message: string | undefined, fallback: string) => {
+    if (ok) {
+      toast.success(message)
+      dispatch(getCampEventsThunk())
+      return
+    }
+    toast.error(message ?? fallback)
   }
 
-  const openEdit = (camp: CampEvent) => {
-    setEditing(camp)
-    setFormOpen(true)
+  const changeField = (name: keyof CampEventFormValues, value: string) => {
+    dispatch(setCampEventField({ name, value }))
   }
 
-  const closeForm = () => {
-    setFormOpen(false)
-    setEditing(null)
+  const saveCamp = async () => {
+    const found = validateCampEvent(form, today)
+    dispatch(setCampEventErrors(found))
+    if (Object.keys(found).length > 0) return
+
+    const data = buildCampPayload(form)
+    if (editingId) {
+      const response = await dispatch(updateCampEventThunk({ id: editingId, data }))
+      showResult(updateCampEventThunk.fulfilled.match(response), response.payload?.message, "Could not save the camp.")
+      return
+    }
+    const response = await dispatch(createCampEventThunk(data))
+    showResult(createCampEventThunk.fulfilled.match(response), response.payload?.message, "Could not create the camp.")
   }
 
-  const saveCamp = (values: CampEventFormValues) => {
-    const saved = editing
-      ? buildCampEvent(values, editing.id, editing.registrations)
-      : buildCampEvent(values, `ce${Date.now()}`, 0)
-
-    setCamps((prev) => (editing ? prev.map((camp) => (camp.id === editing.id ? saved : camp)) : [saved, ...prev]))
-    setMessage(editing ? "Camp updated." : "Camp created.")
-    setView(getCampView(saved, BLOOD_BANK_TODAY)) // show the tab the camp is in
-    closeForm()
+  const saveCancel = async () => {
+    if (!cancelTarget) return
+    if (cancelReason.trim().length < CAMP_CANCEL_REASON_MIN) {
+      dispatch(setCampModalError(`Reason must be at least ${CAMP_CANCEL_REASON_MIN} characters`))
+      return
+    }
+    const response = await dispatch(cancelCampEventThunk({ id: cancelTarget.id, reason: cancelReason.trim() }))
+    if (cancelCampEventThunk.fulfilled.match(response)) showResult(true, response.payload.message, "")
   }
 
   return (
@@ -61,37 +94,63 @@ const CampDonationCamps = () => {
       <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
           <h1 className="text-2xl font-extrabold text-blood-navy md:text-3xl">Donation camps</h1>
-          <p className="text-sm text-blood-muted">Plan new camps and record how many units each camp collected.</p>
+          <p className="text-sm text-blood-muted">Plan new camps. Units are counted from the donors you mark as donated.</p>
         </div>
-        <button type="button" onClick={openNew} className={`${primaryButtonClass} flex items-center gap-2`}>
+        <button
+          type="button"
+          onClick={() => dispatch(openNewCampEvent(profile?.partnerBankId ?? ""))} // default partner from Profile
+          className={`${primaryButtonClass} flex items-center gap-2`}
+        >
           <Plus size={16} /> New camp
         </button>
       </div>
 
-      {message && (
-        <p className="rounded-md bg-emerald-50 px-4 py-3 text-sm font-semibold text-emerald-700" role="status">
-          {message}
-        </p>
-      )}
+      {/* CHANGED: real partner bank from camp Profile (was mock CampOrganiserInfo) */}
+      <CampPartnerBankCard partnerBank={profile?.partnerBank ?? null} />
 
-      {organiser && <CampOrganiserInfo organiser={organiser} />}
+      <BloodBankFilterTabs options={tabs} value={view} onChange={(value) => dispatch(setCampEventView(value))} />
 
-      <BloodBankFilterTabs options={tabs} value={view} onChange={setView} />
+      {isError && <p className="text-sm font-semibold text-red-600">{isError}</p>}
 
       {shownCamps.length === 0 ? (
-        <BloodBankEmptyState
-          title={view === "upcoming" ? "No upcoming camps" : "No past camps"}
-          message={view === "upcoming" ? "Create a camp to get started." : "Camps show here after they are held."}
-        />
+        <BloodBankEmptyState title={emptyText.title} message={isLoading ? "Loading camps..." : emptyText.message} />
       ) : (
         <div className="grid gap-4 md:grid-cols-2">
           {shownCamps.map((camp) => (
-            <CampEventCard key={camp.id} camp={camp} today={BLOOD_BANK_TODAY} onEdit={openEdit} />
+            <CampEventCard
+              key={camp.id}
+              camp={camp}
+              onEdit={(item) => dispatch(openEditCampEvent(item))}
+              onCancel={(item) => dispatch(openCancelCampEvent(item))}
+            />
           ))}
         </div>
       )}
 
-      {formOpen && <CampEventForm camp={editing} today={BLOOD_BANK_TODAY} onSave={saveCamp} onClose={closeForm} />}
+      {formOpen && (
+        <CampEventForm
+          form={form}
+          errors={formErrors}
+          isEditing={editingId !== null}
+          partnerBanks={partnerBanks}
+          isLoading={isLoading}
+          onChange={changeField}
+          onSave={saveCamp}
+          onClose={() => dispatch(closeCampEventForm())}
+        />
+      )}
+
+      {cancelTarget && (
+        <CampCancelModal
+          camp={cancelTarget}
+          reason={cancelReason}
+          error={modalError}
+          isLoading={isLoading}
+          onChange={(value) => dispatch(setCampCancelReason(value))}
+          onSave={saveCancel}
+          onClose={() => dispatch(closeCampModals())}
+        />
+      )}
     </div>
   )
 }

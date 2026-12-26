@@ -1,12 +1,15 @@
-import { Bell } from "lucide-react"
+import { Bell, LogOut } from "lucide-react" // CHANGED: + LogOut
 import { Link } from "react-router-dom"
 import DoctorAvatar from "../../components/doctor/DoctorAvatar"
 import type { DoctorTopbarProps } from "../../types/interface/doctorInterface/DoctorDashboard.interface"
 import { ALL_CHAMBERS } from "../../constants/doctorConstants/doctorDashboard.constants"
 import { doctorPath } from "../../services/helper/doctorHelper/doctorDashboard.helper"
+import { useLogout } from "../../hooks/useLogout" // CHANGED
 
 
 const DoctorTopbar = ({ doctor, chambers, chamberId, unread, onChamberChange }: DoctorTopbarProps) => {
+  const logout = useLogout() // CHANGED: same logout as the sidebar
+
   return (
     <header className="sticky top-0 z-20 flex items-center justify-between gap-4 border-b border-doctor-border bg-white px-4 py-3 md:px-8">
       <select
@@ -38,9 +41,20 @@ const DoctorTopbar = ({ doctor, chambers, chamberId, unread, onChamberChange }: 
         </Link>
 
         <div className="flex items-center gap-3">
-          <DoctorAvatar name={doctor.name} image={doctor.image} />
+          {/* CHANGED: key -> avatar resets when the photo changes */}
+          <DoctorAvatar key={doctor.image} name={doctor.name} image={doctor.image} />
           <p className="hidden text-sm font-semibold text-doctor-navy sm:block">{doctor.name}</p>
         </div>
+
+        {/* CHANGED: the sidebar is hidden on small screens, so logout is needed here */}
+        <button
+          type="button"
+          onClick={logout}
+          aria-label="Log out"
+          className="rounded-full border border-doctor-border bg-white p-2 text-doctor-navy hover:bg-doctor-bg lg:hidden"
+        >
+          <LogOut size={18} />
+        </button>
       </div>
     </header>
   )

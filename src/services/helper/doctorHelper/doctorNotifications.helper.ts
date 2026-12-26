@@ -1,6 +1,6 @@
 import { ALL_TYPES } from "../../../constants/doctorConstants/doctorNotifications.constants"
 import type { ApiResponse } from "../../../types/interface/auth.interface" // CHANGED
-import type { DoctorNotification } from "../../../types/type/doctorType/DoctorDashboard.type"
+import type { DoctorNotification, DoctorNotificationType } from "../../../types/type/doctorType/DoctorDashboard.type" // CHANGED: + DoctorNotificationType
 import type { NotificationReadFilter, NotificationTypeFilter } from "../../../types/type/doctorType/DoctorNotifications.type"
 
 export const filterNotifications = (
@@ -36,4 +36,13 @@ export const formatDoctorNotificationTime = (createdAt: string) => {
   if (hours < 24) return `${hours} hour${hours > 1 ? "s" : ""} ago`
   const [year, month, day] = createdAt.slice(0, 10).split("-")
   return `${day} ${months[Number(month) - 1]} ${year}`
+}
+
+// CHANGED: socket can send any Seva type -> keep only the doctor types (anything else shows as "system")
+export const toDoctorNotificationType = (type: string): DoctorNotificationType => {
+  // CHANGED: + review, otherwise it shows as "Account"
+  if (type === "appointment" || type === "cancellation" || type === "reschedule" || type === "review") {
+    return type
+  }
+  return "system"
 }

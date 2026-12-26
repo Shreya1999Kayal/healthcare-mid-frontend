@@ -5,7 +5,7 @@ import {
   getDoctorFollowUpsFns,
   remindFollowUpFns,
   rescheduleFollowUpFns,
-} from "../../services/api/api-function/doctor.function"
+} from "../../api/api-function/doctor.function"
 import type { ApiResponse } from "../../types/interface/auth.interface"
 import type { DoctorFollowUpState } from "../../types/interface/doctorInterface/DoctorFollowUps.interface"
 import type { DoctorFollowUp, FollowUpFilter } from "../../types/type/doctorType/DoctorFollowUps.type"

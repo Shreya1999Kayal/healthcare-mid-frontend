@@ -6,7 +6,7 @@ import PatientReviewCard from "../../components/patient/PatientReviewCard"
 import { patientCardClass } from "../../constants/patientConstants/patientDashboard.constants"
 import { patientReviewTabs, patientReviewTargetTabs } from "../../constants/patientConstants/patientCare.constants" // CHANGED
 import { hasErrors } from "../../services/helper/patientHelper/patientDashboard.helper"
-import { validateReviewForm } from "../../services/helper/patientHelper/patientCare.helper"
+import { validateReviewForm, getReviewSourceId } from "../../services/helper/patientHelper/patientCare.helper" // CHANGED
 import { useAppDispatch, useAppSelector } from "../../hooks/useRedux"
 import {
   closeReviewForm,
@@ -23,7 +23,7 @@ import {
 import type { PatientReviewTab } from "../../types/type/patientType/PatientCare.type"
 
 // CHANGED: API instead of mock data, no useState (all in patientReview.slice)
-// Only doctors for now (backend reviews = completed appointments)
+// doctors + hospitals (completed appointments) and blood banks (delivered blood requests)
 const FeedbackReviews = () => {
   const dispatch = useAppDispatch()
   const { reviews, appointments, isLoading, isSaving, deletingId, error, message, tab, target, form, formErrors } =
@@ -36,9 +36,9 @@ const FeedbackReviews = () => {
     dispatch(closeReviewForm())
   }, [dispatch])
 
-  // CHANGED: find by appointment + type
+  // CHANGED: find by type + source id (appointment or blood request)
   const formAppointment = appointments.find(
-    (item) => item.appointmentId === form.appointmentId && item.targetType === form.targetType,
+    (item) => item.targetType === form.targetType && getReviewSourceId(item) === getReviewSourceId(form),
   )
 
   // CHANGED: Write tab shows only the picked type
@@ -65,7 +65,9 @@ const FeedbackReviews = () => {
     <div className="flex flex-col gap-6">
       <div>
         <h1 className="text-2xl font-extrabold text-patient-navy md:text-3xl">Feedback and reviews</h1>
-        <p className="text-sm text-patient-muted">Review doctors and hospitals after a completed appointment.</p> {/* CHANGED */}
+        <p className="text-sm text-patient-muted">
+          Review doctors and hospitals after completed appointments, blood banks after delivery, and donors after donation.
+        </p>
       </div>
 
       {/* CHANGED: text matches the backend rules */}
@@ -73,8 +75,9 @@ const FeedbackReviews = () => {
         <Info size={18} className="mt-0.5 shrink-0 text-patient-primary-dark" />
         <p>
           {/* CHANGED */}
-          You can review a doctor, and the hospital if the visit was at one, only after a completed appointment, once each.
-          The admin checks each review before it is published. You can delete it only while it is waiting for the admin.
+          You can review a doctor (and the hospital if the visit was at one) after a completed appointment, a blood bank
+          after it delivers your blood request, and a donor after donating to your request, once each. The admin checks each review before it is published. You can
+          delete it only while it is waiting for the admin.
         </p>
       </div>
 
@@ -141,13 +144,20 @@ const FeedbackReviews = () => {
       ) : tab === "write" ? (
         targetAppointments.length === 0 ? ( // CHANGED
           <p className={`${patientCardClass} text-center text-sm text-patient-muted`}>
-            {target === "hospital" ? "No completed hospital visits to review." : "No completed appointments to review."} {/* CHANGED */}
+            {/* CHANGED */}
+            {target === "hospital"
+              ? "No completed hospital visits to review."
+              : target === "bloodBank"
+                ? "No delivered blood requests to review."
+                : target === "donor"
+                  ? "No donor donations to review yet."
+                  : "No completed appointments to review."}
           </p>
         ) : (
           <div className="grid gap-4 md:grid-cols-2">
             {targetAppointments.map((appointment) => (
               <PatientReviewAppointmentCard
-                key={`${appointment.appointmentId}-${appointment.targetType}`} // CHANGED: same appointment can show twice
+                key={`${getReviewSourceId(appointment)}-${appointment.targetType}`} // CHANGED: blood items have no appointmentId
                 appointment={appointment}
                 onWrite={(id, targetType) => dispatch(openReviewForm({ appointmentId: id, targetType: targetType }))} // CHANGED
               />

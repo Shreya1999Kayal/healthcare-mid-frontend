@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit"
-import { getBloodBankReportsFns } from "../../services/api/api-function/bloodBank.function"
+import { getBloodBankReportsFns } from "../../api/api-function/bloodBank.function"
 import type { ApiResponse } from "../../types/interface/auth.interface"
 import type { BloodReportState } from "../../types/interface/blood/bloodBankInterface/BloodBankReport.interface"
 import type {

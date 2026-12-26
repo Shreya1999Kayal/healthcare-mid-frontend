@@ -34,7 +34,15 @@ export type PatientAccount = {
 }
 
 // CHANGED: same values as backend NOTIFICATION_TYPES
-export type PatientNotificationType = "appointment" | "payment" | "prescription" | "followUp" | "review"
+// CHANGED: + "emergency" (ambulance / bed / I'm coming) and "blood" (blood request) - backend already sends these to the patient
+export type PatientNotificationType =
+  | "appointment"
+  | "payment"
+  | "prescription"
+  | "followUp"
+  | "review"
+  | "emergency"
+  | "blood"
 
 // CHANGED: API shape (time / unread replaced by createdAt / isRead)
 export type PatientNotification = {

@@ -57,6 +57,8 @@ export type ApiDoctorProfile = {
   expertise: string[]
   awards: string[]
   certifications: string[]
+  rating: number // CHANGED: backend sends it now
+  reviewsCount: number // CHANGED
 }
 
 // CHANGED: body of PUT /doctor/profile (only the fields the doctor can edit)

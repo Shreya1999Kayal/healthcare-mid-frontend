@@ -3,17 +3,21 @@ import type { ChangeEvent, FormEvent } from "react"
 import DonorFieldInput from "./DonorFieldInput"
 import DonorFileField from "./DonorFileField"
 import type { DonorVerificationFormProps } from "../../../types/interface/blood/donorInterface/DonorVerification.interface"
-import type { DonorDocumentKey, DonorDocuments, DonorField, DonorFieldName, DonorVerificationErrors, DonorVerificationValues } from "../../../types/type/blood/donorType/DonorVerification.type"
-import { DONOR_TODAY, donorCardClass, donorOutlineButtonClass, donorPrimaryButtonClass } from "../../../constants/blood/donorConstants/donorDashboard.constants"
+import type { DonorDocumentKey, DonorDocuments, DonorField, DonorFieldName, DonorSelectedFiles, DonorVerificationErrors, DonorVerificationValues } from "../../../types/type/blood/donorType/DonorVerification.type"
+import { donorCardClass, donorOutlineButtonClass, donorPrimaryButtonClass } from "../../../constants/blood/donorConstants/donorDashboard.constants"
 import { formatDonorDate } from "../../../services/helper/blood/donorHelper/donorDashboard.helper"
 import { validateDonorVerification } from "../../../services/helper/blood/donorHelper/donorVerification.helper"
 import { donorContactFields, donorDocuments, donorPersonalFields } from "../../../constants/blood/donorConstants/donorVerification.constants"
 
 
-const DonorVerificationForm = ({ verification, onSubmit, onCancel }: DonorVerificationFormProps) => {
+const DonorVerificationForm = ({ verification, onSubmit, onCancel, isSubmitting = false }: DonorVerificationFormProps) => {
   // Starts from the saved data, so a rejected donor sees the old answers
-  const [form, setForm] = useState<DonorVerificationValues>(verification.details)
+  const [form, setForm] = useState<DonorVerificationValues>({
+    ...verification.details,
+    weight: String(verification.details.weight), // CHANGED: API sends a number, the form needs text for .trim()
+  })
   const [documents, setDocuments] = useState<DonorDocuments>(verification.documents)
+  const [selectedFiles, setSelectedFiles] = useState<DonorSelectedFiles>({})
   const [errors, setErrors] = useState<DonorVerificationErrors>({})
 
   const hasErrors = Object.values(errors).some(Boolean)
@@ -24,9 +28,12 @@ const DonorVerificationForm = ({ verification, onSubmit, onCancel }: DonorVerifi
     setErrors((prev) => ({ ...prev, [name]: undefined }))
   }
 
-  // UI only: keeps the file name, nothing is uploaded
   const pickFile = (key: DonorDocumentKey, file: File) => {
-    setDocuments((prev) => ({ ...prev, [key]: { fileName: file.name, uploadedOn: formatDonorDate(DONOR_TODAY) } }))
+    setSelectedFiles((prev) => ({ ...prev, [key]: file }))
+    setDocuments((prev) => ({
+      ...prev,
+      [key]: { ...prev[key], fileName: file.name, uploadedOn: formatDonorDate(new Date().toISOString().slice(0, 10)) },
+    }))
     setErrors((prev) => ({ ...prev, [key]: undefined }))
   }
 
@@ -35,7 +42,7 @@ const DonorVerificationForm = ({ verification, onSubmit, onCancel }: DonorVerifi
     const found = validateDonorVerification(form, documents)
     setErrors(found)
     if (Object.keys(found).length > 0) return
-    onSubmit(form, documents)
+    onSubmit(form, selectedFiles)
   }
 
   const renderField = (field: DonorField<DonorFieldName>) => (
@@ -76,8 +83,8 @@ const DonorVerificationForm = ({ verification, onSubmit, onCancel }: DonorVerifi
       )}
 
       <div className="flex flex-wrap gap-3">
-        <button type="submit" className={donorPrimaryButtonClass}>
-          {verification.status === "rejected" ? "Resubmit for verification" : "Submit for verification"}
+        <button type="submit" disabled={isSubmitting} className={`${donorPrimaryButtonClass} disabled:cursor-wait disabled:opacity-60`}>
+          {isSubmitting ? "Submitting…" : verification.status === "rejected" ? "Resubmit for verification" : "Submit for verification"}
         </button>
         {onCancel && (
           <button type="button" onClick={onCancel} className={donorOutlineButtonClass}>

@@ -2,22 +2,37 @@ import { HeartPulse, Printer, X } from "lucide-react"
 import { patientOutlineButtonClass, patientPrimaryButtonClass } from "../../constants/patientConstants/patientDashboard.constants"
 import { patientPaymentHistoryStatusStyles } from "../../constants/patientConstants/patientCare.constants"
 import { formatPatientDate } from "../../services/helper/patientHelper/patientDashboard.helper"
-import { toDateOnly } from "../../services/helper/patientHelper/patientCare.helper"
+import { getRefundedAmount, toDateOnly } from "../../services/helper/patientHelper/patientCare.helper" // CHANGED
 import PatientStatusBadge from "./PatientStatusBadge"
 import type { PatientReceiptModalProps } from "../../types/interface/patientInterface/PatientPayment.interface"
 
 // CHANGED: new file, payment receipt. Only .print-area is printed (rule already in index.css)
 const PatientReceiptModal = ({ receipt, onClose }: PatientReceiptModalProps) => {
-  const rows = [
-    { label: "Receipt no", value: receipt.receiptNo },
-    { label: "Payment date", value: formatPatientDate(toDateOnly(receipt.createdAt)) },
-    { label: "Patient", value: receipt.patient ? `${receipt.patient.name} (${receipt.patient.email})` : "—" },
+  const isBlood = receipt.type === "bloodRequest" // CHANGED
+  const blood = receipt.bloodRequest
+  const refunded = getRefundedAmount(receipt)
+
+  // CHANGED: middle rows depend on the type
+  const bloodRows = [
+    { label: "Blood needed for", value: blood ? blood.patient : "—" },
+    { label: "Blood", value: blood ? `${blood.group} · ${blood.units} unit(s)` : "—" },
+    { label: "Hospital", value: blood ? `${blood.hospitalName}, ${blood.hospitalCity}` : "—" },
+    { label: "Unit charge", value: blood ? `₹${blood.unitAmount}` : "—" },
+    { label: "Provider fee", value: blood ? `₹${blood.providerAmount} (${blood.providerCount} provider(s))` : "—" },
+  ]
+  const appointmentRows = [
     { label: "Doctor", value: receipt.doctor ? `${receipt.doctor.name} · ${receipt.doctor.specialisation}` : "—" },
     { label: "Place", value: receipt.chamber ? `${receipt.chamber.name}, ${receipt.chamber.address}` : "—" },
     {
       label: "Appointment",
       value: receipt.appointment ? `${formatPatientDate(receipt.appointment.date)}, ${receipt.appointment.time}` : "—",
     },
+  ]
+  const rows = [
+    { label: "Receipt no", value: receipt.receiptNo },
+    { label: "Payment date", value: formatPatientDate(toDateOnly(receipt.createdAt)) },
+    { label: "Patient", value: receipt.patient ? `${receipt.patient.name} (${receipt.patient.email})` : "—" },
+    ...(isBlood ? bloodRows : appointmentRows),
     { label: "Razorpay payment id", value: receipt.paymentId || "—" },
     { label: "Order id", value: receipt.orderId },
   ]
@@ -55,7 +70,7 @@ const PatientReceiptModal = ({ receipt, onClose }: PatientReceiptModalProps) => 
           </table>
 
           <div className="flex items-center justify-between rounded-md bg-patient-bg px-4 py-3">
-            <span className="font-semibold text-patient-navy">Consultation fee</span>
+            <span className="font-semibold text-patient-navy">{isBlood ? "Blood request payment" : "Consultation fee"}</span>
             <span className="text-xl font-extrabold text-patient-navy">₹{receipt.amount}</span>
           </div>
 
@@ -63,6 +78,13 @@ const PatientReceiptModal = ({ receipt, onClose }: PatientReceiptModalProps) => 
           {receipt.status === "refunded" && (
             <p className="rounded-md bg-sky-50 px-3 py-2 text-sm text-sky-700">
               This amount was refunded to your original payment method.
+            </p>
+          )}
+
+          {/* CHANGED: part refund of a blood payment */}
+          {receipt.status === "paid" && refunded > 0 && (
+            <p className="rounded-md bg-sky-50 px-3 py-2 text-sm text-sky-700">
+              Refunded: ₹{refunded} · Net paid: ₹{receipt.amount - refunded}
             </p>
           )}
         </div>

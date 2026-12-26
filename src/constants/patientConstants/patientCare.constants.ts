@@ -37,7 +37,7 @@ export const PATIENT_REVIEW_MAX = 500 // CHANGED: same as backend REVIEW_COMMENT
 
 // CHANGED: same rules as backend medicalRecordUpload
 export const PATIENT_RECORD_FILE_TYPES = ["application/pdf", "image/jpeg", "image/png", "image/webp"]
-export const PATIENT_RECORD_MAX_SIZE = 5 * 1024 * 1024 // 5 MB
+export const PATIENT_RECORD_MAX_SIZE = 4 * 1024 * 1024 // CHANGED: 4 MB, same as backend
 
 export const patientAppointmentTabs: { value: PatientAppointmentTab; label: string }[] = [
   { value: "upcoming", label: "Upcoming" },
@@ -50,6 +50,7 @@ export const patientAppointmentStatusStyles: Record<PatientAppointmentStatus, Pa
   confirmed: { label: "Confirmed", className: "bg-patient-bg-soft text-patient-primary-dark" },
   completed: { label: "Completed", className: "bg-emerald-50 text-emerald-700" },
   cancelled: { label: "Cancelled", className: "bg-red-50 text-red-600" },
+  "no-show": { label: "Missed", className: "bg-slate-100 text-slate-600" }, // CHANGED
 }
 
 // CHANGED: same as --color-patient-primary (Razorpay needs a plain hex)
@@ -67,12 +68,14 @@ export const patientFollowUpTabs: { value: PatientFollowUpTab; label: string }[]
   { value: "upcoming", label: "Upcoming" },
   { value: "overdue", label: "Overdue" },
   { value: "booked", label: "Booked" },
+  { value: "done", label: "Done" }, // CHANGED
 ]
 
 export const patientFollowUpStatusStyles: Record<PatientFollowUpTab, PatientStatusStyle> = {
   upcoming: { label: "Due soon", className: "bg-patient-bg-soft text-patient-primary-dark" },
   overdue: { label: "Overdue", className: "bg-red-50 text-red-600" },
   booked: { label: "Booked", className: "bg-emerald-50 text-emerald-700" },
+  done: { label: "Done", className: "bg-slate-100 text-slate-600" }, // CHANGED
 }
 
 // CHANGED: Payments tabs + badge
@@ -97,19 +100,28 @@ export const patientReviewTabs: { value: PatientReviewTab; label: string }[] = [
 ]
 
 // CHANGED: targetType added
-export const emptyReviewFormValues: PatientReviewFormValues = { appointmentId: "", targetType: "doctor", rating: 0, comment: "" }
+export const emptyReviewFormValues: PatientReviewFormValues = {
+  appointmentId: "",
+  bloodRequestId: "", // CHANGED
+  donorBloodTargetId: "",
+  targetType: "doctor",
+  rating: 0,
+  comment: "",
+}
 
 // CHANGED: Doctor / Hospital pills in the Write a Review tab
 export const patientReviewTargetTabs: { value: PatientReviewApiTarget; label: string }[] = [
   { value: "doctor", label: "Doctors" },
   { value: "hospital", label: "Hospitals" },
+  { value: "bloodBank", label: "Blood banks" }, // CHANGED
+  { value: "donor", label: "Donors" },
 ]
 
 // CHANGED: patient blood request money + timing (same as backend)
-export const PATIENT_BLOOD_FEE = 30 // ₹ per provider
-export const PATIENT_BLOOD_REFUND = 25 // ₹ back when a provider doesn't accept
+export const PATIENT_BLOOD_FEE = 20 // ₹ per provider
+export const PATIENT_BLOOD_REFUND = 20 // Full provider fee returned when the provider rejects or expires
 export const PATIENT_BLOOD_UNIT_PRICE = 20 // CHANGED: ₹ per unit, once per request (same as backend)
-export const PATIENT_BLOOD_REPLY_DAYS = 7 // CHANGED: providers must reply within this
+export const PATIENT_BLOOD_REPLY_DAYS = 21 // providers must reply within this
 export const PATIENT_BLOOD_POLL_MS = 30 * 1000 // list refresh (no Socket.io)
 export const PATIENT_BLOOD_FILE_MAX_MB = 2 // same as backend (Vercel body limit)
 export const PATIENT_BLOOD_FILE_TYPES = ["application/pdf", "image/jpeg", "image/png", "image/webp"]
@@ -121,8 +133,18 @@ export const patientBloodRequestStatusStyles: Record<PatientBloodRequestStatus, 
   accepted: { label: "Accepted", className: "bg-sky-50 text-sky-700" },
   dispatched: { label: "On the way", className: "bg-indigo-50 text-indigo-700" },
   delivered: { label: "Delivered", className: "bg-emerald-50 text-emerald-700" },
+  donated: { label: "Donated", className: "bg-emerald-50 text-emerald-700" },
   closed: { label: "Closed", className: "bg-slate-100 text-slate-600" },
 }
+
+export const patientBloodRequestTabs = [
+  { value: "all", label: "All" },
+  { value: "pending", label: "Pending" },
+  { value: "accepted", label: "Accepted" },
+  { value: "donated", label: "Donated" },
+  { value: "rejected", label: "Rejected" },
+  { value: "expired", label: "Expired" },
+] as const
 
 // CHANGED: one provider row
 export const patientBloodTargetStatusStyles: Record<PatientBloodTargetStatus, PatientStatusStyle> = {
@@ -130,6 +152,7 @@ export const patientBloodTargetStatusStyles: Record<PatientBloodTargetStatus, Pa
   accepted: { label: "Accepted", className: "bg-sky-50 text-sky-700" },
   dispatched: { label: "On the way", className: "bg-indigo-50 text-indigo-700" },
   delivered: { label: "Delivered", className: "bg-emerald-50 text-emerald-700" },
+  donated: { label: "Donated", className: "bg-emerald-50 text-emerald-700" },
   rejected: { label: "Rejected", className: "bg-red-50 text-red-600" },
   cancelled: { label: "Cancelled by you", className: "bg-slate-100 text-slate-600" },
   autoCancelled: { label: "Another provider accepted", className: "bg-slate-100 text-slate-600" },
@@ -192,6 +215,7 @@ export const patientReviewTargetLabels: Record<PatientReviewTarget, string> = {
   hospital: "Hospital",
   bloodBank: "Blood bank",
   camp: "Camp",
+  donor: "Donor",
 }
 
 // CHANGED: empty reschedule form (booking values + fixed time slots removed, slots come from the API)
@@ -199,7 +223,7 @@ export const emptyRescheduleValues: PatientRescheduleValues = { chamberId: "", d
 
 // CHANGED: bloodBankId removed
 export const emptyBloodRequestValues: PatientBloodRequestValues = {
-  patient: "", hospitalName: "", group: "", component: "whole-blood", units: "1", urgency: "normal", requiredBy: "", note: "",
+  patient: "", hospitalName: "", hospitalCity: "", group: "", component: "whole-blood", units: "1", urgency: "normal", requiredBy: "", note: "",
 }
 
 export const emptyBloodFileNames: Record<PatientBloodFileKey, string> = { prescription: "", testReport: "" }

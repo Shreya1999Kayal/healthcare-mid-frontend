@@ -1,15 +1,22 @@
-// CHANGED: removed BloodBankNotificationPreferences and BloodBankPreferenceOption from the import (types deleted)
 import type {
   BloodBankPasswordField,
   BloodBankPasswordValues,
 } from "../../../types/type/blood/bloodBankType/BloodBankSettings.type"
 
+// CHANGED: new names = backend body names
 export const bloodBankPasswordFields: BloodBankPasswordField[] = [
-  { name: "current", label: "Current password" },
-  { name: "next", label: "New password" },
-  { name: "confirm", label: "Confirm new password" },
+  { name: "currentPassword", label: "Current password" },
+  { name: "newPassword", label: "New password" },
+  { name: "confirmPassword", label: "Confirm new password" },
 ]
 
-export const initialBloodBankPasswordForm: BloodBankPasswordValues = { current: "", next: "", confirm: "" }
+// CHANGED: new names
+export const initialBloodBankPasswordForm: BloodBankPasswordValues = {
+  currentPassword: "",
+  newPassword: "",
+  confirmPassword: "",
+}
 
-// CHANGED: removed bloodBankPreferenceOptions and initialBloodBankPreferences (only the Notifications card used them)
+// CHANGED: same rules as the backend password check
+export const BLOOD_BANK_PASSWORD_HINT =
+  "8 to 32 characters, with a capital letter, a small letter, a number and a special character. No spaces."

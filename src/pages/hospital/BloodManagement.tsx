@@ -118,7 +118,7 @@ const BloodManagement = () => {
     toast.error(response.payload?.message ?? "Could not accept the request.")
   }
 
-  // CHANGED: reject needs a reason (backend refunds ₹25 to the patient)
+  // CHANGED: reject needs a reason (backend refunds ₹20 to the patient)
   const rejectPatientRequest = async (request: HospitalPatientBloodRequest) => {
     const reason = window.prompt(`Why are you rejecting the ${request.group} request for ${request.patient}?`)
     if (!reason || reason.trim().length < 3) {

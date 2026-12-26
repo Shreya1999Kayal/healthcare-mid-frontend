@@ -1,14 +1,16 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit"
 import type { PayloadAction } from "@reduxjs/toolkit"
 import {
+  getDoctorReviewsFns, // CHANGED
   getPatientDoctorByIdFns,
   getPatientDoctorFilterOptionsFns,
   getPatientDoctorSlotsFns,
   getPatientDoctorsFns,
-} from "../../services/api/api-function/patient.function"
+} from "../../api/api-function/patient.function"
 import {
   getDoctorFromResponse,
   getDoctorListFromResponse,
+  getDoctorReviewsFromResponse, // CHANGED
   getFilterOptionsFromResponse,
   getPatientTodayIso,
   getSlotPreviewFromResponse,
@@ -45,6 +47,10 @@ const initialState: PatientDoctorState = {
   slotPreview: null,
   isSlotsLoading: false,
   slotsError: null,
+
+  reviews: [], // CHANGED
+  isReviewsLoading: false,
+  reviewsError: null,
 }
 
 // ================= THUNKS =================
@@ -97,6 +103,19 @@ export const getPatientDoctorSlotsThunk = createAsyncThunk<ApiResponse, PatientD
   },
 )
 
+// CHANGED: new thunk
+export const getPatientDoctorReviewsThunk = createAsyncThunk<ApiResponse, string, { rejectValue: ApiResponse }>(
+  "patientDoctor/getReviews",
+  async (doctorId, { rejectWithValue }) => {
+    const response = await getDoctorReviewsFns(doctorId)
+    if (response.success) {
+      return response
+    } else {
+      return rejectWithValue(response)
+    }
+  },
+)
+
 const patientDoctorSlice = createSlice({
   name: "patientDoctor",
   initialState,
@@ -138,6 +157,8 @@ const patientDoctorSlice = createSlice({
       state.selectedDate = ""
       state.slotPreview = null
       state.slotsError = null
+      state.reviews = [] // CHANGED
+      state.reviewsError = null
     },
   },
   extraReducers: (builder) => {
@@ -196,6 +217,21 @@ const patientDoctorSlice = createSlice({
         state.isSlotsLoading = false
         state.slotPreview = null
         state.slotsError = action.payload?.message ?? "Could not load slots."
+      })
+
+      // CHANGED: approved reviews
+      .addCase(getPatientDoctorReviewsThunk.pending, (state) => {
+        state.isReviewsLoading = true
+        state.reviewsError = null
+        state.reviews = [] // old doctor's reviews must not show
+      })
+      .addCase(getPatientDoctorReviewsThunk.fulfilled, (state, action) => {
+        state.isReviewsLoading = false
+        state.reviews = getDoctorReviewsFromResponse(action.payload)
+      })
+      .addCase(getPatientDoctorReviewsThunk.rejected, (state, action) => {
+        state.isReviewsLoading = false
+        state.reviewsError = action.payload?.message ?? "Could not load reviews."
       })
   },
 })

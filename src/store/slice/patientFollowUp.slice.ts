@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit"
 import type { PayloadAction } from "@reduxjs/toolkit"
-import { getMyFollowUpsFns } from "../../services/api/api-function/patient.function"
+import { getMyFollowUpsFns } from "../../api/api-function/patient.function"
 import { getFollowUpsFromResponse } from "../../services/helper/patientHelper/patientCare.helper"
 import type { ApiResponse } from "../../types/interface/auth.interface"
 import type { PatientFollowUpState } from "../../types/interface/patientInterface/PatientFollowUp.interface"

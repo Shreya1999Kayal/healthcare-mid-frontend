@@ -4,7 +4,7 @@ import {
   changePatientPasswordFns,
   getPatientSettingsFns,
   updatePatientSettingsFns,
-} from "../../services/api/api-function/patient.function"
+} from "../../api/api-function/patient.function"
 import { getPatientSettingsFromResponse } from "../../services/helper/patientHelper/patientSettings.helper"
 import { defaultPatientPreferences, initialPatientPasswordForm } from "../../constants/patientConstants/patientSettings.constants"
 import type { ApiResponse } from "../../types/interface/auth.interface"

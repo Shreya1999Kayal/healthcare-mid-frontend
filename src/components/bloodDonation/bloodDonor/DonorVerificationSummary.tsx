@@ -43,7 +43,9 @@ const DonorVerificationSummary = ({ verification, onEdit }: DonorVerificationSum
                 <FileText size={18} className="shrink-0 text-blood-primary-dark" />
                 <div className="min-w-0">
                   <p className="text-sm font-semibold text-blood-navy">{config.title}</p>
-                  <p className="truncate text-xs text-blood-muted">{file.fileName ? `${file.fileName} · ${file.uploadedOn}` : "Not uploaded"}</p>
+                  <p className="truncate text-xs text-blood-muted">
+                    {file.fileName ? `${file.fileName}${file.uploadedOn ? ` · ${formatDonorDate(file.uploadedOn.slice(0, 10))}` : ""}` : "Not uploaded"}
+                  </p>
                 </div>
               </li>
             )

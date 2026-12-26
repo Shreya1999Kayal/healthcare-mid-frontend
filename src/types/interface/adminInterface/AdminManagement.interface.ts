@@ -28,6 +28,7 @@ import type { HospitalBranch } from "../../type/hospitalType/HospitalBranch.type
 import type { HospitalDepartment } from "../../type/hospitalType/HospitalDepartment.type" // CHANGED
 import type { HospitalWard } from "../../type/hospitalType/HospitalBed.type" // CHANGED
 import type { AmbulanceVehicle } from "../../type/hospitalType/HospitalAmbulance.type" // CHANGED
+import type { HospitalDoctorRequest } from "../../type/hospitalType/HospitalDoctor.type" // CHANGED
 import type { AdminDetail } from "../../type/adminType/AdminVerification.type"
 
 export interface AdminPageHeaderProps {
@@ -98,6 +99,12 @@ export interface AdminHospitalDetailsState {
   departments: HospitalDepartment[]
   wards: HospitalWard[]
   ambulances: AmbulanceVehicle[] // CHANGED: ambulances of this hospital
+  doctorLinks: HospitalDoctorRequest[] // CHANGED: pending + approved + rejected doctors of this hospital
+  reject: {
+    id: string | null // CHANGED: request whose reason box is open (no useState)
+    reason: string
+  }
+  busyId: string // CHANGED: request being approved / rejected
   form: {
     isOpen: boolean // Add / Edit form open in the current tab
     editId: string | null // null = add, id = edit

@@ -20,6 +20,7 @@ export interface HospitalAvatarProps {
 
 export interface HospitalSidebarProps {
   hospital: HospitalAccount
+  unread: number // CHANGED: badge on the Notifications link
 }
 
 export interface HospitalTopbarProps {
@@ -33,6 +34,7 @@ export interface HospitalNavItemProps {
   icon: LucideIcon
   locked: boolean
   compact?: boolean
+  badge?: number // CHANGED: unread count (only for Notifications)
 }
 
 export interface HospitalSummaryCardProps {

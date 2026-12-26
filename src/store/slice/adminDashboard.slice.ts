@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit"
-import { getAdminDashboardFns } from "../../services/api/api-function/adminDashboardapi.function"
+import { getAdminDashboardFns } from "../../api/api-function/adminDashboardapi.function"
 import {
   emptyAdminDashboardCharts,
   emptyAdminDashboardStats,

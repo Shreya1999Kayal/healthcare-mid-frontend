@@ -1,5 +1,6 @@
 import type { ReactNode } from "react"
-import type { BloodBankItem, BloodCamp, BloodService, CampOrganiser, SwitchOption } from "../../type/public/Blood.type"
+import type { Donor } from "../../type/public/Donor.type" // CHANGED
+import type { BankView, BloodBankItem, BloodService, BloodSummary, CampView, PublicCamp, PublicCampDetails, SwitchOption } from "../../type/public/Blood.type"
 
 export interface BloodCardProps {
   service: BloodService
@@ -11,15 +12,38 @@ export interface SwitchTabsProps<T extends string> {
   onChange: (id: T) => void
 }
 
-export interface CampCardProps {
-  camp: BloodCamp
-  organiser?: CampOrganiser
-  onViewDetails: (camp: BloodCamp) => void
+// CHANGED: slice state (no useState in CampsSection)
+export interface PublicCampState {
+  camps: PublicCamp[]
+  view: CampView
+  details: PublicCampDetails | null // open modal
+  isLoading: boolean
+  isError: string | null
 }
 
+// CHANGED: publicBlood slice state
+export interface PublicBloodState {
+  banks: BloodBankItem[]
+  bankView: BankView
+  donors: Donor[]
+  donorGroup: string // "All" or a blood group
+  summary: BloodSummary | null
+  isBanksLoading: boolean
+  isDonorsLoading: boolean
+  banksError: string | null
+  donorsError: string | null
+}
+
+// CHANGED
+export interface CampCardProps {
+  camp: PublicCamp
+  onViewDetails: (id: string) => void
+  onRegister?: () => void // not passed = button hidden
+}
+
+// CHANGED
 export interface CampDetailsModalProps {
-  camp: BloodCamp
-  organiser: CampOrganiser
+  details: PublicCampDetails
   onClose: () => void
 }
 
@@ -32,4 +56,4 @@ export interface BloodSectionProps {
   title: string
   text: string
   children: ReactNode
-}
+}

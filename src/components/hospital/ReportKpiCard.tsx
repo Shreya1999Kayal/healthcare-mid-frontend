@@ -4,8 +4,10 @@ import { formatKpiValue, getChange } from "../../services/helper/hospitalHelper/
 import type { ReportKpiCardProps } from "../../types/interface/hospitalInterface/HospitalReport.interface"
 
 const ReportKpiCard = ({ kpi, icon: Icon }: ReportKpiCardProps) => {
-  const change = getChange(kpi.value, kpi.previous)
-  const ChangeIcon = change.up ? TrendingUp : TrendingDown
+  // CHANGED: no comparison when previous is null
+  const { previous } = kpi
+  const change = previous === null ? null : getChange(kpi.value, previous)
+  const ChangeIcon = change?.up ? TrendingUp : TrendingDown
 
   return (
     <article className={`${hospitalCardClass} flex items-start gap-4`}>
@@ -15,11 +17,16 @@ const ReportKpiCard = ({ kpi, icon: Icon }: ReportKpiCardProps) => {
       <div className="min-w-0">
         <p className="text-sm font-semibold text-hospital-muted">{kpi.label}</p>
         <p className="truncate text-2xl font-extrabold text-hospital-navy">{formatKpiValue(kpi.value, kpi.format)}</p>
-        <p className={`mt-1 flex items-center gap-1 text-xs font-semibold ${change.up ? "text-emerald-600" : "text-red-600"}`}>
-          <ChangeIcon size={14} />
-          {change.percent}% {change.up ? "up" : "down"}
-          <span className="font-normal text-hospital-muted">from {formatKpiValue(kpi.previous, kpi.format)}</span>
-        </p>
+        {/* CHANGED: "Right now" instead of "0% up from 0%" */}
+        {previous === null || change === null ? (
+          <p className="mt-1 text-xs text-hospital-muted">Right now</p>
+        ) : (
+          <p className={`mt-1 flex items-center gap-1 text-xs font-semibold ${change.up ? "text-emerald-600" : "text-red-600"}`}>
+            <ChangeIcon size={14} />
+            {change.percent}% {change.up ? "up" : "down"}
+            <span className="font-normal text-hospital-muted">from {formatKpiValue(previous, kpi.format)}</span>
+          </p>
+        )}
       </div>
     </article>
   )

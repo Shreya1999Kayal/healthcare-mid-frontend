@@ -1,56 +1,58 @@
-import { useState } from "react"
 import type { FormEvent } from "react"
 import BloodBankFormField from "../bloodBank/BloodBankFormField"
+import { campMarkOptions } from "../../../constants/blood/campConstants/campDonor.constants"
 import type { CampDonationModalProps } from "../../../types/interface/blood/campInterface/CampDonor.interface"
-import { validateCampDonationDate } from "../../../services/helper/blood/campHelper/campDonor.helper"
-import { bloodBankCardClass, bloodBankFieldClass, outlineButtonClass, primaryButtonClass } from "../../../constants/blood/bloodBankConstants/bloodBankDashboard.constants"
+import {
+  bloodBankCardClass,
+  bloodBankFieldClass,
+  outlineButtonClass,
+  primaryButtonClass,
+} from "../../../constants/blood/bloodBankConstants/bloodBankDashboard.constants"
 
-
-const CampDonationModal = ({ donor, today, onSave, onClose }: CampDonationModalProps) => {
-  const [date, setDate] = useState(today)
-  const [error, setError] = useState("")
-
+// CHANGED: was "Add donation" with a date; now attended / donated (units) / deferred (reason). No useState
+const CampDonationModal = ({ donor, status, units, reason, error, isLoading, onStatus, onUnits, onReason, onSave, onClose }: CampDonationModalProps) => {
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    const problem = validateCampDonationDate(date, donor, today)
-    setError(problem)
-    if (problem) return
-    onSave(date)
+    onSave()
   }
 
+  // an "attended" donor can only go to donated / deferred
+  const options = donor.status === "attended" ? campMarkOptions.filter((option) => option.value !== "attended") : campMarkOptions
+
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-labelledby="donation-title">
+    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4" role="dialog" aria-modal="true" aria-labelledby="mark-donor-title">
       <form onSubmit={handleSubmit} className={`${bloodBankCardClass} flex w-full max-w-sm flex-col gap-4`}>
         <div>
-          <h2 id="donation-title" className="text-lg font-bold text-blood-navy">
-            Add donation
-          </h2>
-          <p className="text-sm text-blood-muted">
-            {donor.name} · {donor.bloodGroup} · {donor.donations} donations so far
-          </p>
+          <h2 id="mark-donor-title" className="text-lg font-bold text-blood-navy">Mark status</h2>
+          <p className="text-sm text-blood-muted">{donor.name} · {donor.bloodGroup} · {donor.campTitle}</p>
         </div>
 
-        <BloodBankFormField label="Donation date" required>
-          <input
-            type="date"
-            value={date}
-            max={today}
-            onChange={(e) => {
-              setDate(e.target.value)
-              setError("")
-            }}
-            className={`${bloodBankFieldClass} w-full`}
-          />
-        </BloodBankFormField>
+        <div className="flex flex-col gap-2">
+          {options.map((option) => (
+            <label key={option.value} className="flex items-center gap-2 text-sm text-blood-navy">
+              <input type="radio" name="mark-status" checked={status === option.value} onChange={() => onStatus(option.value)} />
+              {option.label}
+            </label>
+          ))}
+        </div>
+
+        {status === "donated" && (
+          <BloodBankFormField label="Units donated" required>
+            <input type="number" min={1} max={2} value={units} onChange={(e) => onUnits(e.target.value)} className={`${bloodBankFieldClass} w-full`} />
+          </BloodBankFormField>
+        )}
+
+        {status === "deferred" && (
+          <BloodBankFormField label="Reason" required>
+            <textarea rows={3} value={reason} onChange={(e) => onReason(e.target.value)} placeholder="e.g. Low haemoglobin" className={`${bloodBankFieldClass} w-full`} />
+          </BloodBankFormField>
+        )}
+
         {error && <p className="text-sm font-semibold text-red-600">{error}</p>}
 
         <div className="flex flex-wrap gap-3">
-          <button type="submit" className={primaryButtonClass}>
-            Save donation
-          </button>
-          <button type="button" onClick={onClose} className={outlineButtonClass}>
-            Cancel
-          </button>
+          <button type="submit" disabled={isLoading} className={primaryButtonClass}>Save</button>
+          <button type="button" onClick={onClose} className={outlineButtonClass}>Close</button>
         </div>
       </form>
     </div>

@@ -1,11 +1,8 @@
-import { BadgeCheck, Bell, Building2, ClipboardList, Droplet, LayoutDashboard, Settings, Star, Tent, TrendingUp, Users } from "lucide-react"
-import type { BloodBankNavLink, BloodBankNotification, BloodBankRole } from "../../../types/type/blood/bloodBankType/BloodBankDashboard.type"
+import { BadgeCheck, Bell, Building2, ClipboardList, Droplet, LayoutDashboard, PackageCheck, Settings, Star, Tent, TrendingUp, Users } from "lucide-react" // CHANGED: + PackageCheck
+import type { BloodBankNavLink, BloodBankRole } from "../../../types/type/blood/bloodBankType/BloodBankDashboard.type"
 
 // Start of every blood donation dashboard URL
 export const BLOOD_BANK_BASE_PATH = "/bloodDonationDashboard"
-
-// Placeholder "today" that matches the sample data. Replace when data comes from the API.
-export const BLOOD_BANK_TODAY = "2026-11-23"
 
 // Card used on every blood bank page
 export const bloodBankCardClass =
@@ -32,23 +29,19 @@ const bothRoles: BloodBankRole[] = ["bloodBank", "bloodCamp"]
 export const bloodBankNavLinks: BloodBankNavLink[] = [
   { label: "Dashboard", section: "dashboard", icon: LayoutDashboard, roles: bothRoles },
   { label: "Verification", section: "verification", icon: BadgeCheck, roles: bothRoles },
-  { label: "Profile", section: "profile", icon: Building2, roles: bothRoles },
-  { label: "Blood inventory", section: "inventory", icon: Droplet, roles: bothRoles },
-  { label: "Blood requests", section: "requests", icon: ClipboardList, roles: bothRoles },
+  { label: "Profile", section: "profile", icon: Building2, roles: ["bloodBank"] }, // CHANGED: blood bank only
+  { label: "Profile", section: "campProfile", icon: Building2, roles: ["bloodCamp"] }, // CHANGED: camp's own profile page
+  { label: "Blood inventory", section: "inventory", icon: Droplet, roles: ["bloodBank"] }, // CHANGED: camp has no inventory
+  { label: "Blood requests", section: "requests", icon: ClipboardList, roles: ["bloodBank"] }, // CHANGED: camp role doesn't see Blood requests
   // Step 2 (camp role only):
   { label: "Donation camps", section: "camps", icon: Tent, roles: ["bloodCamp"] },
   { label: "Donors", section: "donors", icon: Users, roles: ["bloodCamp"] },
+  { label: "Collections", section: "collections", icon: PackageCheck, roles: ["bloodCamp"] }, // CHANGED: units saved per camp, handed over to bank
   { label: "Reviews", section: "reviews", icon: Star, roles: bothRoles },
-  { label: "Reports", section: "reports", icon: TrendingUp, roles: bothRoles },
+  { label: "Reports", section: "reports", icon: TrendingUp, roles: ["bloodBank"] }, // CHANGED: blood bank only
+  { label: "Reports", section: "campReports", icon: TrendingUp, roles: ["bloodCamp"] }, // CHANGED: camp's own reports page
   { label: "Notifications", section: "notifications", icon: Bell, roles: bothRoles },
-  { label: "Settings", section: "settings", icon: Settings, roles: bothRoles },
+  { label: "Settings", section: "settings", icon: Settings, roles: ["bloodBank"] }, // CHANGED: blood bank only (has Low-stock limit)
+  { label: "Settings", section: "campSettings", icon: Settings, roles: ["bloodCamp"] },
 ]
 
-// Placeholder data, replace with real data from the API later
-export const bloodBankNotifications: BloodBankNotification[] = [
-  { id: "bn1", type: "request", message: "Emergency request: 2 units O- from Lifeline Trauma Centre", time: "5 min ago", unread: true, link: "requests" },
-  { id: "bn2", type: "stock", message: "B- is out of stock", time: "1 hour ago", unread: true, link: "inventory" },
-  { id: "bn3", type: "request", message: "New request: 1 unit AB+ from Seva City Hospital", time: "2 hours ago", unread: true, link: "requests" },
-  { id: "bn4", type: "review", message: "New 5-star review from Anita Sen", time: "Yesterday", unread: false, link: "reviews" },
-  { id: "bn5", type: "system", message: "Your report for October is ready", time: "2 days ago", unread: false, link: "reports" },
-]

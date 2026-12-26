@@ -4,7 +4,7 @@ import {
   cancelAppointmentFns,
   getMyAppointmentsFns,
   rescheduleAppointmentFns,
-} from "../../services/api/api-function/patient.function"
+} from "../../api/api-function/patient.function"
 import {
   getAppointmentFromResponse,
   getAppointmentsFromResponse,

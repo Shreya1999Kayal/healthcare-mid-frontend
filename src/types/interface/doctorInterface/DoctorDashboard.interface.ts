@@ -18,6 +18,7 @@ export interface DoctorAvatarProps {
 
 export interface DoctorSidebarProps {
   doctor: DoctorAccount
+  unread: number // CHANGED: badge on the Notifications link
 }
 
 export interface DoctorTopbarProps {
@@ -34,6 +35,7 @@ export interface DoctorNavItemProps {
   icon: LucideIcon
   locked: boolean
   compact?: boolean
+  badge?: number // CHANGED: unread count (only for Notifications)
 }
 
 export interface SummaryCardProps {

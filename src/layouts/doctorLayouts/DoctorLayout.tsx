@@ -7,11 +7,23 @@ import DoctorTopbar from "./DoctorTopbar"
 import DoctorNavItem from "../../components/doctor/DoctorNavItem"
 import LockedSection from "../../components/doctor/LockedSection"
 import { ALL_CHAMBERS, doctorCardClass, doctorNavLinks } from "../../constants/doctorConstants/doctorDashboard.constants" // CHANGED: mock doctorChambers + doctorNotifications removed
+import { NOTIFICATION_REFRESH_MS } from "../../constants/doctorConstants/doctorNotifications.constants" // CHANGED
 import { doctorPath, getDoctorSection } from "../../services/helper/doctorHelper/doctorDashboard.helper"
 import { isSectionLocked } from "../../services/helper/doctorHelper/doctorApplication.helper"
 import { useAppDispatch, useAppSelector } from "../../hooks/useRedux" // CHANGED
-import { getDoctorApplicationThunk, getDoctorChambersThunk, submitDoctorApplicationThunk } from "../../store/slice/doctor.slice" // CHANGED
-import { getDoctorUnreadCountThunk } from "../../store/slice/doctorNotification.slice" // CHANGED: bell count
+// CHANGED: + getDoctorProfileThunk (photo for the sidebar and topbar)
+import { getDoctorApplicationThunk, getDoctorChambersThunk, getDoctorProfileThunk, submitDoctorApplicationThunk } from "../../store/slice/doctor.slice" // CHANGED
+import {
+  addLiveDoctorNotification,
+  getDoctorNotificationsThunk,
+  getDoctorUnreadCountThunk,
+} from "../../store/slice/doctorNotification.slice" // CHANGED: + live notification + list
+import { getDoctorAppointmentsThunk } from "../../store/slice/doctorAppointment.slice" // CHANGED: refresh on appointment types
+import { getDoctorQueueThunk } from "../../store/slice/doctorQueue.slice" // CHANGED
+import { getDoctorDashboardThunk } from "../../store/slice/doctorDashboard.slice" // CHANGED
+import { getDoctorReviewsThunk } from "../../store/slice/doctorReview.slice" // CHANGED: refresh on a new review
+import { socket } from "../../socket" // CHANGED: same Socket.IO client as hospital / blood bank
+import type { DoctorNotification } from "../../types/type/doctorType/DoctorDashboard.type" // CHANGED: socket data type
 import { toDashboardChambers } from "../../services/helper/doctorHelper/doctorChambers.helper" // CHANGED
 import type { DoctorOutletContext } from "../../types/interface/doctorInterface/DoctorDashboard.interface"
 // CHANGED: "import type { DoctorNotification }" line removed (not used any more)
@@ -25,7 +37,7 @@ const DoctorLayout = () => {
 
   const dispatch = useAppDispatch() // CHANGED
   const { user } = useAppSelector((state) => state.auth) // CHANGED: logged in doctor account
-  const { application, isError, chambers } = useAppSelector((state) => state.doctor) // CHANGED: chambers for the topbar
+  const { application, isError, chambers, profile } = useAppSelector((state) => state.doctor) // CHANGED: chambers for the topbar + profile photo
   const { unreadCount } = useAppSelector((state) => state.doctorNotification) // CHANGED: bell badge from Redux
   const applicationStatus = application?.status // CHANGED
 
@@ -36,10 +48,79 @@ const DoctorLayout = () => {
     window.scrollTo({ top: 0 })
   }, [pathname])
 
-  // CHANGED: fresh bell count on every page change (new notifications show without reload)
+  // CHANGED: removed the "unread count on every page change" effect - Socket.IO now pushes new ones live
+
+  // CHANGED: load list + count without waiting for the socket, then refresh the count
   useEffect(() => {
+    dispatch(getDoctorNotificationsThunk())
     dispatch(getDoctorUnreadCountThunk())
-  }, [dispatch, pathname])
+    const timer = setInterval(() => dispatch(getDoctorUnreadCountThunk()), NOTIFICATION_REFRESH_MS)
+    return () => clearInterval(timer)
+  }, [dispatch])
+
+  // CHANGED: Effect 1 (docs "Disconnection") - connect when the layout opens, close when it closes
+  useEffect(() => {
+    socket.connect() // no-op if already connected
+
+    return () => {
+      socket.disconnect()
+    }
+  }, [])
+
+  // CHANGED: Effect 2 (docs) - named listeners, removed one by one in the cleanup
+  // Listener is in the layout (parent) -> works on every doctor page
+  useEffect(() => {
+    // first load + reload after a temporary disconnection
+    function onConnect() {
+      dispatch(getDoctorNotificationsThunk())
+      dispatch(getDoctorUnreadCountThunk())
+    }
+
+    // a new notification arrived from the server
+    function onNotification(value: DoctorNotification) {
+      dispatch(addLiveDoctorNotification(value))
+      toast(value.message) // shows on every page
+
+      switch (value.type as string) {
+        case "appointment":
+        case "cancellation":
+        case "reschedule":
+          dispatch(getDoctorAppointmentsThunk())
+          dispatch(getDoctorQueueThunk(true)) // silent refresh
+          dispatch(getDoctorDashboardThunk(chamberId))
+          break
+        // CHANGED: admin approved a review -> list, dashboard and profile rating update live
+        case "review":
+          dispatch(getDoctorReviewsThunk())
+          dispatch(getDoctorDashboardThunk(chamberId))
+          dispatch(getDoctorProfileThunk())
+          break
+        case "system":
+          dispatch(getDoctorApplicationThunk()) // approved / rejected -> sidebar unlocks live
+          break
+        default:
+          break // bell + list already updated
+      }
+    }
+
+    // token expired -> a normal API call refreshes the cookie, then connect again
+    async function onConnectError(error: Error) {
+      if (error.message === "TOKEN_INVALID") {
+        await dispatch(getDoctorUnreadCountThunk())
+        socket.connect()
+      }
+    }
+
+    socket.on("connect", onConnect)
+    socket.on("notification", onNotification)
+    socket.on("connect_error", onConnectError)
+
+    return () => {
+      socket.off("connect", onConnect)
+      socket.off("notification", onNotification)
+      socket.off("connect_error", onConnectError)
+    }
+  }, [dispatch, chamberId])
 
   // CHANGED: load the real application status once
   useEffect(() => {
@@ -50,6 +131,7 @@ const DoctorLayout = () => {
   useEffect(() => {
     if (applicationStatus === "approved") {
       dispatch(getDoctorChambersThunk())
+      dispatch(getDoctorProfileThunk()) // CHANGED: profile API also needs an approved doctor
     }
   }, [dispatch, applicationStatus])
 
@@ -84,7 +166,7 @@ const DoctorLayout = () => {
     id: user.id,
     name: user.name,
     speciality: application.details.specialisation,
-    image: "", // no photo yet, the avatar shows initials
+    image: profile?.image ?? "", // CHANGED: real photo, no photo -> initials
     registrationNo: application.details.registrationNo,
     rating: 0,
     reviewsCount: 0,
@@ -113,7 +195,7 @@ const DoctorLayout = () => {
 
   return (
     <div className="flex min-h-screen bg-doctor-bg">
-      <DoctorSidebar doctor={doctor} />
+      <DoctorSidebar doctor={doctor} unread={unreadCount} /> {/* CHANGED: badge count */}
 
       <div className="flex min-w-0 flex-1 flex-col">
         <DoctorTopbar
@@ -133,6 +215,7 @@ const DoctorLayout = () => {
               icon={icon}
               to={doctorPath(section, doctor.id)}
               locked={isSectionLocked(section, status)}
+              badge={section === "notifications" ? unreadCount : 0} // CHANGED
               compact
             />
           ))}

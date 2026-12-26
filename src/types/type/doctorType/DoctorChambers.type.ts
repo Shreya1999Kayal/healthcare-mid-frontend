@@ -1,5 +1,7 @@
 // CHANGED: mock DoctorChamberDetail removed, these types match the backend chamber API
 
+import type { ChamberSchedule } from "./DoctorSchedule.type" // CHANGED
+
 export type ChamberType = "hospital" | "clinic"
 
 // One chamber as the API sends it (hospital type: name/address/phone come from the hospital)
@@ -15,6 +17,7 @@ export type DoctorChamber = {
   room: string
   fee: number
   available: boolean // taking new bookings
+  schedule: ChamberSchedule | null // CHANGED: comes with the chamber, null = not set
 }
 
 // "Add chamber" hospital dropdown (approved + active hospitals only)

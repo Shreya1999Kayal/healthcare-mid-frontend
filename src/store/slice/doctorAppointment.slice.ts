@@ -2,7 +2,7 @@ import { createAsyncThunk, createSlice } from "@reduxjs/toolkit"
 import {
   getDoctorAppointmentsFns,
   updateDoctorAppointmentStatusFns,
-} from "../../services/api/api-function/doctor.function"
+} from "../../api/api-function/doctor.function"
 import type { ApiResponse } from "../../types/interface/auth.interface"
 import type { DoctorAppointmentState } from "../../types/interface/doctorInterface/DoctorAppointments.interface"
 import type {

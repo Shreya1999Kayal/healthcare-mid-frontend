@@ -19,6 +19,9 @@ export type DoctorLeave = {
 
 export type LeaveFormValues = Omit<DoctorLeave, "id">
 
+// CHANGED: POST /schedule/leaves body (cancelBookings only after the doctor says yes)
+export type LeaveRequest = LeaveFormValues & { cancelBookings?: boolean }
+
 // One-day change of hours at one chamber
 export type SpecialSchedule = {
   id: string

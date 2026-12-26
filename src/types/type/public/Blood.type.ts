@@ -9,7 +9,7 @@ export type BloodService = {
 }
 
 // export type BloodTab = "camps" | "donors" | "blood-banks"
-export type CampView = "upcoming" | "existing"
+export type CampView = "upcoming" | "past" // CHANGED: was "existing"
 export type BankView = "hospital" | "organisation"
 export type BloodGroup = "A+" | "A-" | "B+" | "B-" | "O+" | "O-" | "AB+" | "AB-"
 
@@ -18,17 +18,20 @@ export type SwitchOption<T extends string> = {
   label: string
 }
 
-export type BloodCamp = {
+// CHANGED: real camp from the API (was the mock BloodCamp)
+export type PublicCamp = {
   id: string
   title: string
-  organiser: string,
-  organiserId: string
   date: string // yyyy-mm-dd
-  time: string
+  startTime: string
+  endTime: string
   venue: string
   city: string
-  status: CampView
   note: string
+  isUpcoming: boolean
+  unitsCollected: number
+  organiserName: string
+  organiserPhoto: string
 }
 
 // Hospital blood banks only store the extra details; name, location and address come from hospitalsList
@@ -41,16 +44,22 @@ export type HospitalBloodBank = {
   stock: BloodStock
 }
 
-// What the card shows (hospital and other-organisation banks both become this)
+// CHANGED: real bank from the API
 export type BloodBankItem = {
   id: string
+  type: BankView
   name: string
-  location: string
   address: string
   phone: string
   timings: string
   availableGroups: BloodGroup[]
-  hospitalId?: string // only for blood banks that belong to a Seva hospital
+}
+
+// CHANGED: counts for the Home blood cards
+export type BloodSummary = {
+  donorCount: number
+  bankCount: number
+  nextCamp: { date: string; city: string } | null
 }
 
 export type CampReview = {
@@ -67,14 +76,24 @@ export type CampPastEvent = {
   units: number
 }
 
-export type CampOrganiser = {
-  id: string
+// CHANGED: real organiser details (totalKg and donatedTo removed - no real data for them)
+export type PublicCampOrganiser = {
   name: string
-  image: string // put the file in public/camps and use "/camps/file.jpg"
-  since: number // year they started organising camps
+  photoUrl: string
   about: string
-  totalKg: number // blood received in total
-  donatedTo: string[] // hospital names
+  city: string
+  since: number
+  campsHeld: number
+  totalUnits: number
+  partnerBanks: string[]
+  averageRating: number
+  totalReviews: number
   pastEvents: CampPastEvent[]
   reviews: CampReview[]
+}
+
+// CHANGED
+export type PublicCampDetails = {
+  camp: PublicCamp
+  organiser: PublicCampOrganiser
 }

@@ -31,6 +31,8 @@ export const PATIENT_TODAY = "2026-11-26"
 
 export const PATIENT_PASSWORD_MIN = 8
 
+export const PATIENT_NOTIFICATION_POLL_MS = 60 * 1000 // CHANGED: used only when the socket is not connected
+
 // Card, input and buttons used on every patient page
 export const patientCardClass = "rounded-2xl border border-patient-border bg-white p-5 shadow-sm shadow-patient-navy/10"
 

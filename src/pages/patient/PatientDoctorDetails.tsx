@@ -1,6 +1,6 @@
 import { useEffect } from "react"
 import { Link, useOutletContext, useParams } from "react-router-dom"
-import { ArrowLeft, Building2, Mail, MapPin, Phone, Stethoscope } from "lucide-react"
+import { ArrowLeft, Building2, Mail, MapPin, Phone, Star, Stethoscope } from "lucide-react"
 import PatientAvatar from "../../components/patient/PatientAvatar"
 import PatientSaveButton from "../../components/patient/PatientSaveButton" // CHANGED
 import PatientPayConfirm from "../../components/patient/PatientPayConfirm" // CHANGED
@@ -10,12 +10,14 @@ import {
   patientPrimaryButtonClass, // CHANGED
 } from "../../constants/patientConstants/patientDashboard.constants"
 import { patientSlotStatusClass } from "../../constants/patientConstants/patientDoctor.constants"
-import { patientPath } from "../../services/helper/patientHelper/patientDashboard.helper"
-import { formatPatientFee, getPatientTodayIso, joinOrDash } from "../../services/helper/patientHelper/patientDoctor.helper"
+import { toDateOnly } from "../../services/helper/patientHelper/patientCare.helper" // CHANGED
+import { formatPatientDate, patientPath } from "../../services/helper/patientHelper/patientDashboard.helper" // CHANGED
+import { formatPatientFee, getPatientTodayIso, getRatingText, joinOrDash } from "../../services/helper/patientHelper/patientDoctor.helper"
 import { useAppDispatch, useAppSelector } from "../../hooks/useRedux"
 import {
   clearPatientSelectedDoctor,
   getPatientDoctorByIdThunk,
+  getPatientDoctorReviewsThunk, // CHANGED
   getPatientDoctorSlotsThunk,
   setPatientDoctorChamber,
   setPatientDoctorDate,
@@ -37,6 +39,9 @@ const PatientDoctorDetails = () => {
     slotPreview,
     isSlotsLoading,
     slotsError,
+    reviews, // CHANGED
+    isReviewsLoading,
+    reviewsError,
   } = useAppSelector((state) => state.patientDoctor)
 
   // CHANGED: booking step, slot and reason from Redux
@@ -45,6 +50,7 @@ const PatientDoctorDetails = () => {
   // load the doctor; clear it when leaving the page
   useEffect(() => {
     dispatch(getPatientDoctorByIdThunk(doctorId))
+    dispatch(getPatientDoctorReviewsThunk(doctorId)) // CHANGED
     return () => {
       dispatch(clearPatientSelectedDoctor())
     }
@@ -101,9 +107,13 @@ const PatientDoctorDetails = () => {
             {doctor.qualification} · {doctor.medicalCollege} · {doctor.experience} years experience
           </p>
           <p className="text-sm text-patient-navy">Languages: {joinOrDash(doctor.languages)}</p>
-          <p className="text-sm text-patient-navy">
-            Fee: in-person {formatPatientFee(doctor.inPersonFee)} · online {formatPatientFee(doctor.onlineFee)}
+          {/* CHANGED: rating */}
+          <p className="flex items-center gap-2 text-sm text-patient-navy">
+            <Star size={14} className="fill-amber-400 text-amber-400" />
+            {getRatingText(doctor.averageRating, doctor.totalReviews)}
           </p>
+          {/* CHANGED: online fee hidden */}
+          <p className="text-sm text-patient-navy">Fee: in-person {formatPatientFee(doctor.inPersonFee)}</p>
 
           {/* shown only when the doctor allows it in Settings */}
           {doctor.phone && (
@@ -143,6 +153,30 @@ const PatientDoctorDetails = () => {
           )}
         </div>
       )}
+
+      {/* CHANGED: after the About card, before the booking card */}
+      <div className={`${patientCardClass} flex flex-col gap-3`}>
+        <h2 className="text-lg font-bold text-patient-navy">Patient reviews</h2>
+        {isReviewsLoading && <p className="text-sm text-patient-muted">Loading reviews...</p>}
+        {reviewsError && <p className="text-sm text-red-600">{reviewsError}</p>}
+        {!isReviewsLoading && !reviewsError && reviews.length === 0 && (
+          <p className="text-sm text-patient-muted">No reviews yet.</p>
+        )}
+        {reviews.length > 0 && (
+          <div className="flex max-h-80 flex-col gap-3 overflow-y-auto">
+            {reviews.map((review) => (
+              <div key={review._id} className="border-b border-patient-border/60 pb-3 last:border-0">
+                <p className="flex items-center gap-2 text-sm font-semibold text-patient-navy">
+                  {review.patientName || "Patient"}
+                  <Star size={14} className="fill-amber-400 text-amber-400" /> {review.rating}
+                  <span className="text-xs font-normal text-patient-muted">{formatPatientDate(toDateOnly(review.createdAt))}</span>
+                </p>
+                <p className="text-sm text-patient-muted">{review.comment}</p>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
 
       {/* CHANGED: step 3 replaces the chamber card */}
       {bookingStep === 3 && pickedChamber ? (

@@ -1,21 +1,20 @@
-import { useState } from "react"
-import { CheckCheck } from "lucide-react"
+import { CheckCheck } from "lucide-react" // CHANGED: useState import removed
 import { useOutletContext } from "react-router-dom"
 import type { BloodBankOutletContext } from "../../../types/interface/blood/bloodBankInterface/BloodBankDashboard.interface"
-import type { BloodBankNotificationFilter } from "../../../types/type/blood/bloodBankType/BloodBankDashboard.type"
 import { countBloodBankNotifications, filterBloodBankNotifications } from "../../../services/helper/blood/bloodBankHelper/bloodBankNotification.helper"
 import { bloodBankNotificationFilters } from "../../../constants/blood/bloodBankConstants/bloodBankNotification.constants"
 import { bloodBankCardClass } from "../../../constants/blood/bloodBankConstants/bloodBankDashboard.constants"
 import BloodBankNotificationItem from "../../../components/bloodDonation/bloodBank/BloodBankNotificationItem"
 import BloodBankEmptyState from "../../../components/bloodDonation/bloodBank/BloodBankEmptyState"
 import BloodBankFilterTabs from "../../../components/bloodDonation/bloodBank/BloodBankFilterTabs"
-
-
+import { useAppDispatch, useAppSelector } from "../../../hooks/useRedux" // CHANGED
+import { setBloodBankNotificationFilter } from "../../../store/slice/bloodBankNotification.slice" // CHANGED
 
 const BloodNotifications = () => {
   // Notifications live in BloodBankLayout, so the bell count stays in sync
   const { bank, notifications, onMarkRead, onMarkAllRead } = useOutletContext<BloodBankOutletContext>()
-  const [filter, setFilter] = useState<BloodBankNotificationFilter>("all")
+  const dispatch = useAppDispatch() // CHANGED
+  const { filter } = useAppSelector((state) => state.bloodBankNotification) // CHANGED: was useState("all")
 
   const shownNotifications = filterBloodBankNotifications(notifications, filter)
   const unreadCount = countBloodBankNotifications(notifications, "unread")
@@ -40,7 +39,8 @@ const BloodNotifications = () => {
         </button>
       </div>
 
-      <BloodBankFilterTabs options={tabs} value={filter} onChange={setFilter} />
+      {/* CHANGED: tab click -> Redux, not useState */}
+      <BloodBankFilterTabs options={tabs} value={filter} onChange={(value) => dispatch(setBloodBankNotificationFilter(value))} />
 
       {shownNotifications.length === 0 ? (
         <BloodBankEmptyState title="No notifications here" message="Try another tab." />

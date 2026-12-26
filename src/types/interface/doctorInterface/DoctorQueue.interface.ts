@@ -11,6 +11,7 @@ export interface QueueBoardProps {
   avgMinutes: number
   updatingId: string | null
   onAction: (action: QueueAction, id: string) => void
+  onNoShow: (id: string) => void // CHANGED
 }
 
 export interface DoctorQueueState {

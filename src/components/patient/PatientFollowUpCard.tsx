@@ -40,7 +40,7 @@ const PatientFollowUpCard = ({ followUp, patientId, onViewPrescription }: Patien
       <p className="flex items-center gap-2 text-sm text-patient-navy">
         <CalendarClock size={16} className="text-patient-primary" />
         Follow-up on <span className="font-semibold">{formatPatientDate(followUp.followUpDate)}</span>
-        {tab !== "booked" && (
+        {tab !== "booked" && tab !== "done" && ( // CHANGED: no "days late" when done
           <span className={tab === "overdue" ? "font-semibold text-red-600" : "text-patient-muted"}>
             · {getFollowUpDaysLeft(followUp.followUpDate)}
           </span>
@@ -55,7 +55,7 @@ const PatientFollowUpCard = ({ followUp, patientId, onViewPrescription }: Patien
 
       <div className="flex flex-wrap gap-2">
         {/* not booked -> same booking flow as Find Doctors */}
-        {!followUp.isBooked && followUp.doctor && (
+        {tab !== "done" && !followUp.isBooked && followUp.doctor && ( // CHANGED: no Book button when done
           <Link
             to={`${patientPath("findDoctors", patientId)}/doctor/${followUp.doctor.id}`}
             className={patientPrimaryButtonClass}
@@ -63,9 +63,12 @@ const PatientFollowUpCard = ({ followUp, patientId, onViewPrescription }: Patien
             Book follow-up
           </Link>
         )}
-        <button type="button" onClick={() => onViewPrescription(followUp.id)} className={patientOutlineButtonClass}>
-          View prescription
-        </button>
+        {/* CHANGED: a real prescription always has 1+ medicine; none = only consultation notes, nothing to view */}
+        {followUp.medicines.length > 0 && (
+          <button type="button" onClick={() => onViewPrescription(followUp.id)} className={patientOutlineButtonClass}>
+            View prescription
+          </button>
+        )}
       </div>
     </article>
   )

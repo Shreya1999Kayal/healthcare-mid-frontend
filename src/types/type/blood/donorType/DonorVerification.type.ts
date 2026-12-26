@@ -13,10 +13,12 @@ export type DonorDocumentKey = "identityProof" | "bloodGroupReport"
 
 export type DonorFile = {
   fileName: string // empty when not uploaded
-  uploadedOn: string
+  uploadedOn: string | null
+  url?: string
 }
 
 export type DonorDocuments = Record<DonorDocumentKey, DonorFile>
+export type DonorSelectedFiles = Partial<Record<DonorDocumentKey, File>>
 
 // Everything is text in the form
 export type DonorVerificationValues = {
@@ -56,19 +58,20 @@ export type DonorDocumentConfig = {
 
 export type DonorVerification = {
   status: DonorVerificationStatus
-  submittedOn: string
-  reviewedOn: string
+  submittedOn: string | null
+  reviewedOn: string | null
   adminRemarks: string // reason from the admin, shown when rejected
   details: DonorVerificationValues
   documents: DonorDocuments
 }
 
-// A registered donor account (placeholder until login is built)
+// Logged-in donor view model combined with the backend verification response.
 export type DonorAccount = {
   id: string // matches an id in donorsList
   name: string
   city: string
   bloodGroup: BloodGroup
   verification: DonorVerification
+  profilePhoto?: string
 }
 

@@ -1,39 +1,34 @@
 import { campEventFields } from "../../../../constants/blood/campConstants/campEvent.constants"
-import type { CampEvent, CampEventFormErrors, CampEventFormValues } from "../../../../types/type/blood/campType/CampEvent.type"
-import type { CampView } from "../../../../types/type/public/Blood.type"
+import type {
+  CampEvent,
+  CampEventFormErrors,
+  CampEventFormValues,
+  CampEventPayload,
+  CampEventView,
+} from "../../../../types/type/blood/campType/CampEvent.type"
 
+// CHANGED: getCampView / filterCampEvents / buildCampEvent removed - backend sends view
 
-// yyyy-mm-dd strings compare correctly as text
-export const getCampView = (camp: CampEvent, today: string): CampView => (camp.date >= today ? "upcoming" : "existing")
-
-// Upcoming: soonest first; existing: latest first
-export const filterCampEvents = (camps: CampEvent[], view: CampView, today: string) =>
-  camps
-    .filter((camp) => getCampView(camp, today) === view)
-    .sort((a, b) => (view === "upcoming" ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date)))
+// backend sends soonest first; past tab shows the latest first
+export const getCampsForView = (camps: CampEvent[], view: CampEventView) => {
+  const list = camps.filter((camp) => camp.view === view)
+  return view === "past" ? [...list].reverse() : list
+}
 
 export const campToFormValues = (camp: CampEvent): CampEventFormValues => ({
   title: camp.title,
   date: camp.date,
-  time: camp.time,
+  startTime: camp.startTime,
+  endTime: camp.endTime,
   venue: camp.venue,
   city: camp.city,
+  address: camp.address,
+  targetUnits: String(camp.targetUnits),
+  partnerBankId: camp.partnerBank?.id ?? "",
   note: camp.note,
-  unitsCollected: camp.unitsCollected === null ? "" : String(camp.unitsCollected),
 })
 
-export const buildCampEvent = (values: CampEventFormValues, id: string, registrations: number): CampEvent => ({
-  id,
-  title: values.title.trim(),
-  date: values.date,
-  time: values.time.trim(),
-  venue: values.venue.trim(),
-  city: values.city.trim(),
-  note: values.note.trim(),
-  registrations,
-  unitsCollected: values.unitsCollected === "" ? null : Number(values.unitsCollected),
-})
-
+// same rules as bloodCampSchema + checkDateAndTime in the backend
 export const validateCampEvent = (form: CampEventFormValues, today: string): CampEventFormErrors => {
   const errors: CampEventFormErrors = {}
 
@@ -41,10 +36,27 @@ export const validateCampEvent = (form: CampEventFormValues, today: string): Cam
     if (field.required && !form[field.name].trim()) errors[field.name] = `${field.label} is required`
   }
 
-  if (form.unitsCollected) {
-    if (!/^\d+$/.test(form.unitsCollected)) errors.unitsCollected = "Enter a whole number"
-    else if (form.date >= today) errors.unitsCollected = "You can add units after the camp is held"
+  if (!form.partnerBankId) errors.partnerBankId = "Choose a partner blood bank"
+
+  if (form.targetUnits && (!/^\d+$/.test(form.targetUnits) || Number(form.targetUnits) < 1)) {
+    errors.targetUnits = "Enter a whole number, at least 1"
+  }
+
+  if (form.date && today && form.date < today) errors.date = "Date can't be in the past"
+
+  if (form.startTime && form.endTime && form.endTime <= form.startTime) {
+    errors.endTime = "End time must be after start time"
   }
 
   return errors
 }
+
+export const buildCampPayload = (form: CampEventFormValues): CampEventPayload => ({
+  ...form,
+  title: form.title.trim(),
+  venue: form.venue.trim(),
+  city: form.city.trim(),
+  address: form.address.trim(),
+  note: form.note.trim(),
+  targetUnits: Number(form.targetUnits),
+})

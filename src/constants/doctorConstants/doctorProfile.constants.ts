@@ -28,4 +28,4 @@ export const doctorProfileDetails: DoctorProfileDetails = {
 // CHANGED: same limits as the backend (validator + uploadMiddleware)
 export const DOCTOR_FEE_MAX = 100000
 export const PROFILE_PHOTO_TYPES = ["image/jpeg", "image/png", "image/webp"]
-export const PROFILE_PHOTO_MAX_SIZE = 5 * 1024 * 1024 // 5 MB
+export const PROFILE_PHOTO_MAX_SIZE = 4 * 1024 * 1024 // CHANGED: 4 MB, same as backend

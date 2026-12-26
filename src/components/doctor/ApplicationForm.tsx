@@ -2,9 +2,10 @@ import { useState } from "react"
 import type { ChangeEvent, FormEvent } from "react"
 import ApplicationFileField from "./ApplicationFileField"
 import DoctorFormField from "./DoctorFormField"
-import { DOCTOR_TODAY, doctorCardClass, doctorFieldClass } from "../../constants/doctorConstants/doctorDashboard.constants"
+import { doctorCardClass, doctorFieldClass } from "../../constants/doctorConstants/doctorDashboard.constants" // CHANGED: DOCTOR_TODAY removed
 import { applicationDocuments, personalFields, professionalFields } from "../../constants/doctorConstants/doctorApplication.constants"
 import { formatIsoDate } from "../../services/helper/doctorHelper/doctorDashboard.helper"
+import { getTodayIso } from "../../services/helper/doctorHelper/doctorSchedule.helper" // CHANGED: real today
 import { validateApplication } from "../../services/helper/doctorHelper/doctorApplication.helper"
 import type { ApplicationFormProps } from "../../types/interface/doctorInterface/DoctorApplication.interface"
 import type {
@@ -35,7 +36,8 @@ const ApplicationForm = ({ application, onSubmit, onCancel }: ApplicationFormPro
 
   // CHANGED: keeps the real File so it is uploaded on submit
   const pickFile = (key: ApplicationDocumentKey, file: File) => {
-    setDocuments((prev) => ({ ...prev, [key]: { fileName: file.name, uploadedOn: formatIsoDate(DOCTOR_TODAY), file } }))
+    // CHANGED: getTodayIso() instead of the fixed 2026-11-19
+    setDocuments((prev) => ({ ...prev, [key]: { fileName: file.name, uploadedOn: formatIsoDate(getTodayIso()), file } }))
     setErrors((prev) => ({ ...prev, [key]: undefined }))
   }
 
@@ -90,7 +92,7 @@ const ApplicationForm = ({ application, onSubmit, onCancel }: ApplicationFormPro
       <section className={`${doctorCardClass} flex flex-col gap-4`}>
         <div>
           <h2 className="text-lg font-bold text-doctor-navy">Documents</h2>
-          <p className="text-sm text-doctor-muted">PDF only, up to 5 MB. Upload a clear scan of the full page.</p> {/* CHANGED: backend takes PDF only */}
+          <p className="text-sm text-doctor-muted">PDF only, up to 4 MB for all files together. Upload a clear scan of the full page.</p> {/* CHANGED */}
         </div>
         <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
           {applicationDocuments.map((config) => (

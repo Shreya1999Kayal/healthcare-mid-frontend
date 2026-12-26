@@ -43,7 +43,6 @@ export const toProfileForm = (profile: DoctorProfileDetails): ProfileFormValues 
 })
 
 // CHANGED: backend profile -> React profile (backend "photo" = React "image")
-// rating / reviewsCount come later with the reviews API
 const fromApiProfile = (profile: ApiDoctorProfile): DoctorProfileDetails => ({
   name: profile.name,
   email: profile.email,
@@ -62,8 +61,8 @@ const fromApiProfile = (profile: ApiDoctorProfile): DoctorProfileDetails => ({
   expertise: profile.expertise,
   awards: profile.awards,
   certifications: profile.certifications,
-  rating: 0,
-  reviewsCount: 0,
+  rating: profile.rating, // CHANGED: was always 0
+  reviewsCount: profile.reviewsCount, // CHANGED: was always 0
 })
 
 // CHANGED: every profile API sends back { profile }
@@ -80,7 +79,7 @@ export const toProfileUpdateRequest = (form: ProfileFormValues): ProfileUpdateRe
   languages: splitList(form.languages),
   inPersonFee: Number(form.inPersonFee) || 0,
   onlineFee: Number(form.onlineFee) || 0,
-  consultationType: form.consultationType,
+  consultationType: "in-person", // CHANGED: online booking is not built yet
   expertise: splitLines(form.expertise),
   awards: splitLines(form.awards),
   certifications: splitLines(form.certifications),
@@ -96,6 +95,6 @@ export const toProfilePhotoFormData = (file: File) => {
 // CHANGED: same check as backend uploadMiddleware, "" means OK
 export const getPhotoError = (file: File) => {
   if (!PROFILE_PHOTO_TYPES.includes(file.type)) return "Only JPG, PNG or WEBP images are allowed."
-  if (file.size > PROFILE_PHOTO_MAX_SIZE) return "Photo must be 5 MB or smaller."
+  if (file.size > PROFILE_PHOTO_MAX_SIZE) return "Photo must be 4 MB or smaller." // CHANGED
   return ""
 }

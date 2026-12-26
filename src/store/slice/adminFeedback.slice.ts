@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit"
-import { adminFeedbackListFns, adminFeedbackModerateFns } from "../../services/api/api-function/adminFeedbackapi.function"
+import { adminFeedbackListFns, adminFeedbackModerateFns } from "../../api/api-function/adminFeedbackapi.function"
 import { getFeedbacksFromResponse } from "../../services/helper/adminHelper/adminManagement.helper"
 import { ADMIN_ALL } from "../../constants/adminConstants/adminManagement.constants"
 import type { ApiResponse } from "../../types/interface/auth.interface"

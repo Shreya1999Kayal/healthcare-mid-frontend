@@ -2,8 +2,7 @@ import { Link } from "react-router-dom"
 import type { RecentDonationsProps } from "../../../types/interface/blood/donorInterface/DonorRecord.interface"
 import { sortRecordsNewestFirst } from "../../../services/helper/blood/donorHelper/donorRecord.helper"
 import { donorCardClass } from "../../../constants/blood/donorConstants/donorDashboard.constants"
-import { donorPath, formatDonorDate, getDonorHospital } from "../../../services/helper/blood/donorHelper/donorDashboard.helper"
-
+import { donorPath, formatDonorDate } from "../../../services/helper/blood/donorHelper/donorDashboard.helper"
 
 const RecentDonations = ({ records, donorId }: RecentDonationsProps) => {
   const latest = sortRecordsNewestFirst(records).slice(0, 3)
@@ -16,7 +15,6 @@ const RecentDonations = ({ records, donorId }: RecentDonationsProps) => {
           View all
         </Link>
       </div>
-
       {latest.length === 0 ? (
         <p className="text-sm text-blood-muted">No donations yet. Your first donation will show here.</p>
       ) : (
@@ -25,10 +23,7 @@ const RecentDonations = ({ records, donorId }: RecentDonationsProps) => {
             <li key={record.id} className="rounded-xl bg-blood-bg p-3">
               <p className="text-sm font-semibold text-blood-navy">{record.place}</p>
               <p className="text-xs text-blood-muted">
-                {formatDonorDate(record.donatedOn)} ·{" "}
-                {record.recipient
-                  ? `Helped ${record.recipient.patient} at ${getDonorHospital(record.recipient.hospitalId)?.name ?? "a hospital"}`
-                  : "Not used yet"}
+                {formatDonorDate(record.donatedOn)} · {record.source === "patient" ? "Patient donation" : "Camp donation"} · {record.units} unit(s)
               </p>
             </li>
           ))}

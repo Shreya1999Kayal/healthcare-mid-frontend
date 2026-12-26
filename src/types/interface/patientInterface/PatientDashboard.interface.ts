@@ -21,6 +21,7 @@ export interface PatientOutletContext {
 
 export interface PatientSidebarProps {
   patient: PatientAccount
+  unread: number // CHANGED: count for the "Notifications" link badge
 }
 
 export interface PatientTopbarProps {
@@ -33,6 +34,7 @@ export interface PatientNavItemProps {
   to: string
   icon: LucideIcon
   compact?: boolean
+  badge?: number // CHANGED: red count (only the Notifications link gets one)
 }
 
 export interface PatientAvatarProps {

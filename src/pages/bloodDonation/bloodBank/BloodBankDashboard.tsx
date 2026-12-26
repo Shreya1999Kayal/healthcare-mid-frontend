@@ -2,20 +2,28 @@ import { AlertTriangle, ClipboardList, Droplets, PackageCheck } from "lucide-rea
 import { useOutletContext } from "react-router-dom"
 
 import { buildInventoryRows, getInventoryTotals } from "../../../services/helper/blood/bloodBankHelper/bloodBankInventory.helper"
-import { countBloodBankRequests } from "../../../services/helper/blood/bloodBankHelper/bloodBankRequest.helper"
+import { countNewRequests } from "../../../services/helper/blood/bloodBankHelper/bloodBankRequest.helper" // CHANGED: was countBloodBankRequests
 import type { BloodBankOutletContext } from "../../../types/interface/blood/bloodBankInterface/BloodBankDashboard.interface"
 import BloodBankSummaryCard from "../../../components/bloodDonation/bloodBank/BloodBankSummaryCard"
 import StockOverview from "../../../components/bloodDonation/bloodBank/StockOverview"
 import LatestRequests from "../../../components/bloodDonation/bloodBank/LatestRequests"
 import BloodBankRecentNotifications from "../../../components/bloodDonation/bloodBank/BloodBankRecentNotifications"
+import CampDashboard from "../bloodCamp/CampDashboard" // CHANGED: camp has its own dashboard
 
 const BloodBankDashboard = () => {
-  const { bank, stock, requests, lowStockLimit, notifications } = useOutletContext<BloodBankOutletContext>()
+  // CHANGED: + patientRequests (already sent by BloodBankLayout)
+  const { bank, stock, requests, patientRequests, lowStockLimit, notifications } = useOutletContext<BloodBankOutletContext>()
 
-  const rows = buildInventoryRows(stock, requests, lowStockLimit)
+  const rows = buildInventoryRows(stock, requests, patientRequests, lowStockLimit) // CHANGED: + patientRequests
   const totals = getInventoryTotals(rows)
   const lowGroups = rows.filter((row) => row.level !== "ok").length
-  const newRequests = countBloodBankRequests(requests, "requested")
+  const newRequests = countNewRequests(requests, patientRequests) // CHANGED
+  const isCamp = bank.role === "bloodCamp" // CHANGED: camp has no inventory
+
+  // CHANGED: camp role sees its own Dashboard (camps, donors, collections + charts) instead of the bank one
+  if (isCamp) {
+    return <CampDashboard />
+  }
 
   return (
     <div className="flex flex-col gap-6">
@@ -25,16 +33,23 @@ const BloodBankDashboard = () => {
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <BloodBankSummaryCard label="Total units" value={totals.total} hint="In the bank" icon={Droplets} />
-        <BloodBankSummaryCard label="Available units" value={totals.available} hint={`${totals.reserved} reserved`} icon={PackageCheck} />
-        <BloodBankSummaryCard label="Low or out of stock" value={lowGroups} hint="Blood groups" icon={AlertTriangle} />
-        <BloodBankSummaryCard label="New requests" value={newRequests} hint="Waiting for you" icon={ClipboardList} />
+        {!isCamp && <BloodBankSummaryCard label="Total units" value={totals.total} hint="In the bank" icon={Droplets} />} {/* CHANGED: hidden for camp */}
+        {!isCamp && <BloodBankSummaryCard label="Available units" value={totals.available} hint={`${totals.reserved} reserved`} icon={PackageCheck} />} {/* CHANGED: hidden for camp */}
+        {!isCamp && <BloodBankSummaryCard label="Low or out of stock" value={lowGroups} hint="Blood groups" icon={AlertTriangle} />} {/* CHANGED: hidden for camp */}
+        {!isCamp && ( // CHANGED: camp has no Blood requests section
+          <BloodBankSummaryCard
+            label="New requests"
+            value={newRequests.total}
+            hint={`Hospital ${newRequests.hospital} · Patient ${newRequests.patient}`}
+            icon={ClipboardList}
+          />
+        )}
       </div>
 
-      <StockOverview rows={rows} bankId={bank.id} />
+      {!isCamp && <StockOverview rows={rows} bankId={bank.id} />} {/* CHANGED: hidden for camp */}
 
       <div className="grid gap-6 lg:grid-cols-2">
-        <LatestRequests requests={requests} bankId={bank.id} />
+        {!isCamp && <LatestRequests requests={requests} patientRequests={patientRequests} bankId={bank.id} />} {/* CHANGED: hidden for camp */}
         <BloodBankRecentNotifications notifications={notifications} bankId={bank.id} />
       </div>
     </div>

@@ -1,7 +1,5 @@
 import type {
   BankView,
-  BloodBankItem,
-  BloodCamp,
   BloodGroup,
   BloodService,
   // BloodTab,
@@ -19,7 +17,7 @@ export const bloodServices: BloodService[] = [
     title: "Blood donors",
     description:
       "Find registered donors by blood group and reach out quickly when someone needs blood.",
-    highlight: "120+ donors registered",
+    highlight: "Verified donors",
     image: "/images/blood/donors.jpeg",
     path: "/blood?tab=donors",
     buttonLabel: "Find a donor",
@@ -29,7 +27,7 @@ export const bloodServices: BloodService[] = [
     title: "Upcoming blood camps",
     description:
       "Join a donation camp near you and help save lives. See dates, venues and timings.",
-    highlight: "Next camp: 6 Dec, Salt Lake",
+    highlight: "Donation camps near you",
     image: "/images/blood/camps.jpeg",
     path: "/blood?tab=camps",
     buttonLabel: "See all camps",
@@ -39,7 +37,7 @@ export const bloodServices: BloodService[] = [
     title: "Blood banks",
     description:
       "Check blood availability at blood banks near you before you travel.",
-    highlight: "8 banks open now",
+    highlight: "Live blood stock",
     image: "/images/blood/blood-banks.jpeg",
     path: "/blood?tab=blood-banks",
     buttonLabel: "View blood banks",
@@ -55,7 +53,7 @@ export const bloodServices: BloodService[] = [
 
 export const campViews: SwitchOption<CampView>[] = [
   { id: "upcoming", label: "Upcoming" },
-  { id: "existing", label: "Existing" },
+  { id: "past", label: "Past camps" },
 ]
 
 export const bankViews: SwitchOption<BankView>[] = [
@@ -66,83 +64,6 @@ export const bankViews: SwitchOption<BankView>[] = [
 export const ALL_GROUPS = "All"
 
 export const bloodGroups: BloodGroup[] = ["A+", "A-", "B+", "B-", "O+", "O-", "AB+", "AB-"]
-
-// Placeholder data, replace with real data from the API later
-// Placeholder data, replace with real data from the API later
-export const bloodCamps: BloodCamp[] = [
-  {
-    id: "c1",
-    title: "Winter Mega Blood Donation Camp",
-    organiser: "Seva City Hospital",
-    organiserId: "o1",
-    date: "2026-12-06",
-    time: "9:00 AM - 3:00 PM",
-    venue: "Salt Lake Stadium Hall",
-    city: "Kolkata",
-    status: "upcoming",
-    note: "Walk-ins welcome",
-  },
-  {
-    id: "c2",
-    title: "Corporate Drive, Sector V",
-    organiser: "Seva with Tech Park Association",
-    organiserId: "o2",
-    date: "2026-12-20",
-    time: "10:00 AM - 4:00 PM",
-    venue: "Tech Park Atrium, Sector V",
-    city: "Kolkata",
-    status: "upcoming",
-    note: "Register to get a time slot",
-  },
-  {
-    id: "c3",
-    title: "New Year Lifesaver Camp",
-    organiser: "Lifeline Trauma Centre",
-    organiserId: "o3",
-    date: "2027-01-09",
-    time: "9:00 AM - 2:00 PM",
-    venue: "Lifeline Trauma Centre, Park Street",
-    city: "Kolkata",
-    status: "upcoming",
-    note: "Refreshments for all donors",
-  },
-  {
-    id: "c4",
-    title: "Community Puja Camp",
-    organiser: "Seva with Local Clubs Forum",
-    organiserId: "o4",
-    date: "2026-10-12",
-    time: "10:00 AM - 5:00 PM",
-    venue: "Salt Lake Community Hall",
-    city: "Kolkata",
-    status: "existing",
-    note: "112 units collected",
-  },
-  {
-    id: "c5",
-    title: "College Donation Drive",
-    organiser: "Seva with City College",
-    organiserId: "o5",
-    date: "2026-09-14",
-    time: "10:00 AM - 3:00 PM",
-    venue: "City College Campus",
-    city: "Kolkata",
-    status: "existing",
-    note: "86 units collected",
-  },
-  {
-    id: "c6",
-    title: "Heart Health and Blood Camp",
-    organiser: "HeartCare Institute",
-    organiserId: "o6",
-    date: "2026-08-02",
-    time: "9:00 AM - 1:00 PM",
-    venue: "HeartCare Institute, Rajarhat",
-    city: "Kolkata",
-    status: "existing",
-    note: "64 units collected",
-  },
-]
 
 // Below this many units a blood group shows as "Low stock"
 export const LOW_STOCK_UNITS = 10
@@ -167,36 +88,5 @@ export const hospitalBloodBanks: HospitalBloodBank[] = [
     phone: "+91 33 0000 0105",
     timings: "8:00 AM - 8:00 PM",
     stock: { "A+": 20, "A-": 0, "B+": 18, "B-": 6, "O+": 33, "O-": 0, "AB+": 0, "AB-": 3 },
-  },
-]
-
-// Independent blood banks run by other organisations, not connected to Seva hospitals
-export const organisationBloodBanks: BloodBankItem[] = [
-  {
-    id: "org1",
-    name: "Red Drop Blood Bank",
-    location: "Park Circus, Kolkata",
-    address: "12 Park Circus Road, Kolkata 700017",
-    phone: "+91 33 0000 0201",
-    timings: "8:00 AM - 9:00 PM",
-    availableGroups: ["A+", "B+", "O+", "AB+"],
-  },
-  {
-    id: "org2",
-    name: "Lifespring Voluntary Blood Bank",
-    location: "Howrah, Kolkata",
-    address: "45 GT Road, Howrah 711101",
-    phone: "+91 33 0000 0202",
-    timings: "Open 24 hours",
-    availableGroups: ["A+", "A-", "B+", "B-", "O+", "O-"],
-  },
-  {
-    id: "org3",
-    name: "Mercy Blood Centre",
-    location: "Dum Dum, Kolkata",
-    address: "7 Jessore Road, Dum Dum 700028",
-    phone: "+91 33 0000 0203",
-    timings: "9:00 AM - 6:00 PM",
-    availableGroups: ["B+", "O+", "O-", "AB-"],
   },
 ]

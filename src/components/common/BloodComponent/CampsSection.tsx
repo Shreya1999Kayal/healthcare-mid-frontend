@@ -1,41 +1,67 @@
-import { useMemo, useState } from "react"
-import { campViews, bloodCamps } from "../../../constants/public/bloods.constants"
-import { getCampOrganiser } from "../../../services/helper/public/blood.helper"
-import type { BloodCamp, CampView } from "../../../types/type/public/Blood.type"
+import { useEffect } from "react"
+import { useNavigate } from "react-router-dom"
+import { toast } from "sonner"
+import { campViews } from "../../../constants/public/bloods.constants"
+import { useAppDispatch, useAppSelector } from "../../../hooks/useRedux"
+import { donorPath } from "../../../services/helper/blood/donorHelper/donorDashboard.helper"
+import { handleAuthOpenDialog } from "../../../store/slice/auth.slice"
+import {
+  closePublicCampDetails,
+  getPublicCampDetailsThunk,
+  getPublicCampsThunk,
+  setPublicCampView,
+} from "../../../store/slice/publicCamp.slice"
 import CampCard from "./CampCard"
 import CampDetailsModal from "./CampDetailsModal"
 import SwitchTabs from "./SwitchTabs"
 
+// CHANGED: real camps from the API - useState and mock bloodCamps removed
 const CampsSection = () => {
-  const [view, setView] = useState<CampView>("upcoming")
-  const [selectedCamp, setSelectedCamp] = useState<BloodCamp | null>(null)
+  const dispatch = useAppDispatch()
+  const navigate = useNavigate()
+  const { camps, view, details, isLoading, isError } = useAppSelector((state) => state.publicCamp)
+  const { user } = useAppSelector((state) => state.auth)
 
-  // Upcoming: nearest date first. Existing: latest camp first.
-  const camps = useMemo(() => {
-    const list = bloodCamps.filter((camp) => camp.status === view)
-    return list.sort((a, b) => (view === "upcoming" ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date)))
-  }, [view])
+  useEffect(() => {
+    dispatch(getPublicCampsThunk(view))
+  }, [dispatch, view])
 
-  const selectedOrganiser = selectedCamp ? getCampOrganiser(selectedCamp.organiserId) : undefined
+  const openDetails = async (id: string) => {
+    const response = await dispatch(getPublicCampDetailsThunk(id))
+    if (getPublicCampDetailsThunk.rejected.match(response)) {
+      toast.error(response.payload?.message ?? "Could not load the camp.")
+    }
+  }
+
+  // CHANGED: /signup does not exist -> login dialog, or the donor's own Camp invites page
+  const register = () => {
+    if (user) {
+      navigate(donorPath("camp-invites", user.id))
+      return
+    }
+    dispatch(handleAuthOpenDialog())
+  }
+  const canRegister = !user || user.role === "donor"
 
   return (
     <div className="flex flex-col gap-6">
-      <SwitchTabs options={campViews} value={view} onChange={setView} />
+      <SwitchTabs options={campViews} value={view} onChange={(value) => dispatch(setPublicCampView(value))} />
 
-      <div className="grid gap-5 md:grid-cols-2">
-        {camps.map((camp) => (
-          <CampCard
-            key={camp.id}
-            camp={camp}
-            organiser={getCampOrganiser(camp.organiserId)}
-            onViewDetails={setSelectedCamp}
-          />
-        ))}
-      </div>
-
-      {selectedCamp && selectedOrganiser && (
-        <CampDetailsModal camp={selectedCamp} organiser={selectedOrganiser} onClose={() => setSelectedCamp(null)} />
+      {isError ? (
+        <p className="rounded-2xl bg-white p-8 text-center text-red-600">{isError}</p>
+      ) : camps.length === 0 ? (
+        <p className="rounded-2xl bg-white p-8 text-center text-medical-muted">
+          {isLoading ? "Loading camps..." : view === "upcoming" ? "No upcoming camps right now." : "No past camps yet."}
+        </p>
+      ) : (
+        <div className="grid gap-5 md:grid-cols-2">
+          {camps.map((camp) => (
+            <CampCard key={camp.id} camp={camp} onViewDetails={openDetails} onRegister={canRegister ? register : undefined} />
+          ))}
+        </div>
       )}
+
+      {details && <CampDetailsModal details={details} onClose={() => dispatch(closePublicCampDetails())} />}
     </div>
   )
 }

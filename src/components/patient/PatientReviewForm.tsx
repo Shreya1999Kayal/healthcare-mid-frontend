@@ -24,8 +24,12 @@ const PatientReviewForm = ({ appointment, values, errors, isSaving, onChange, on
       <div>
         <h2 className="text-lg font-bold text-patient-navy">Review {getReviewName(appointment)}</h2> {/* CHANGED */}
         <p className="text-sm text-patient-muted">
-          {appointment.targetType === "hospital" ? appointment.doctorName : appointment.specialisation} {/* CHANGED */}
-          {" "}· visit on {formatPatientDate(appointment.date)}, {appointment.time}
+          {/* CHANGED: blood bank shows group + units + delivered date */}
+          {appointment.targetType === "donor"
+            ? `Donation on ${formatPatientDate(appointment.date)}`
+            : appointment.targetType === "bloodBank"
+            ? `${appointment.group} · ${appointment.units} unit(s) · delivered on ${formatPatientDate(appointment.date)}`
+            : `${appointment.targetType === "hospital" ? appointment.doctorName : appointment.specialisation} · visit on ${formatPatientDate(appointment.date)}, ${appointment.time}`}
         </p>
       </div>
 

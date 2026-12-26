@@ -1,6 +1,7 @@
 import { useEffect } from "react"
 import { useOutletContext } from "react-router-dom"
 import { Clock, Hourglass, Stethoscope, UserRoundCheck } from "lucide-react"
+import { toast } from "sonner" // CHANGED
 import QueueBoard from "../../components/doctor/QueueBoard"
 import SummaryCard from "../../components/doctor/SummaryCard"
 import DoctorEmptyState from "../../components/doctor/DoctorEmptyState"
@@ -8,6 +9,7 @@ import { useAppDispatch, useAppSelector } from "../../hooks/useRedux"
 import { QUEUE_REFRESH_MS } from "../../constants/doctorConstants/doctorQueue.constants"
 import { filterQueueByChamber, groupByChamber, isInLine } from "../../services/helper/doctorHelper/doctorQueue.helper"
 import { getDoctorQueueThunk, updateDoctorQueueThunk } from "../../store/slice/doctorQueue.slice"
+import { updateDoctorAppointmentStatusThunk } from "../../store/slice/doctorAppointment.slice" // CHANGED
 import type { DoctorOutletContext } from "../../types/interface/doctorInterface/DoctorDashboard.interface"
 import type { QueueAction } from "../../types/type/doctorType/DoctorQueue.type"
 
@@ -15,6 +17,7 @@ const DoctorQueue = () => {
   const { chamberId } = useOutletContext<DoctorOutletContext>()
   const dispatch = useAppDispatch()
   const { queue, avgMinutes, isLoading, updatingId, error } = useAppSelector((state) => state.doctorQueue)
+  const { updatingId: savingId } = useAppSelector((state) => state.doctorAppointment) // CHANGED
 
   // load once, then refresh quietly so new check-ins show up
   useEffect(() => {
@@ -31,6 +34,19 @@ const DoctorQueue = () => {
 
   const handleAction = (action: QueueAction, id: string) => {
     dispatch(updateDoctorQueueThunk({ action, id }))
+  }
+
+  // CHANGED: same API as the Appointments page, then reload the queue
+  const handleNoShow = async (id: string) => {
+    if (!window.confirm("Mark this patient as no-show? There is no refund and it can't be undone.")) return
+
+    const response = await dispatch(updateDoctorAppointmentStatusThunk({ id, data: { status: "no-show" } }))
+    if (updateDoctorAppointmentStatusThunk.fulfilled.match(response)) {
+      toast.success(response.payload.message)
+      dispatch(getDoctorQueueThunk(true))
+    } else {
+      toast.error(response.payload?.message ?? "Could not mark no-show.")
+    }
   }
 
   return (
@@ -65,8 +81,9 @@ const DoctorQueue = () => {
               chamberName={board.chamberName}
               items={board.items}
               avgMinutes={avgMinutes}
-              updatingId={updatingId}
+              updatingId={updatingId ?? savingId} // CHANGED
               onAction={handleAction}
+              onNoShow={handleNoShow} // CHANGED
             />
           ))}
         </div>

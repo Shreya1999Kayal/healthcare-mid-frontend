@@ -41,3 +41,6 @@ export type PrescriptionFormValues = {
   advice: string
   followUpDate: string
 }
+
+// CHANGED: what PUT /doctor/prescriptions/:id gets (the visit can't change)
+export type PrescriptionUpdateRequest = Omit<PrescriptionFormValues, "appointmentId">

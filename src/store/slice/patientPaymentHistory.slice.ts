@@ -1,6 +1,6 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit"
 import type { PayloadAction } from "@reduxjs/toolkit"
-import { getMyPaymentsFns, getPaymentReceiptFns } from "../../services/api/api-function/patient.function"
+import { getMyPaymentsFns, getPaymentReceiptFns } from "../../api/api-function/patient.function"
 import { getPaymentsFromResponse, getReceiptFromResponse } from "../../services/helper/patientHelper/patientCare.helper"
 import type { ApiResponse } from "../../types/interface/auth.interface"
 import type { PatientPaymentHistoryState } from "../../types/interface/patientInterface/PatientPayment.interface"

@@ -42,6 +42,6 @@ export const toPatientPhotoFormData = (file: File) => {
 // Same check as backend uploadMiddleware, "" means OK
 export const getPatientPhotoError = (file: File) => {
   if (!PATIENT_PHOTO_TYPES.includes(file.type)) return "Only JPG, PNG or WEBP images are allowed."
-  if (file.size > PATIENT_PHOTO_MAX_SIZE) return "Photo must be 5 MB or smaller."
+  if (file.size > PATIENT_PHOTO_MAX_SIZE) return "Photo must be 4 MB or smaller." // CHANGED
   return ""
 }

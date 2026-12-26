@@ -3,7 +3,7 @@ import {
   adminHospitalActiveFns,
   adminHospitalDeleteFns,
   adminHospitalListFns,
-} from "../../services/api/api-function/adminHospitalapi.function"
+} from "../../api/api-function/adminHospitalapi.function"
 import { getHospitalsFromResponse } from "../../services/helper/adminHelper/adminManagement.helper"
 import type { ApiResponse } from "../../types/interface/auth.interface"
 import type { AdminHospitalState } from "../../types/interface/adminInterface/AdminManagement.interface"

@@ -1,27 +1,52 @@
-// upcoming = date is today or later, existing = already held (worked out from the date)
+// CHANGED: matches getCampData in bloodCampController
+export type CampEventView = "upcoming" | "today" | "past" // own type, public CampView is not touched
+export type CampEventStatus = "scheduled" | "cancelled"
+
+export type CampEventPartner = {
+  id: string
+  bankName: string
+  city: string
+}
+
 export type CampEvent = {
   id: string
   title: string
   date: string // yyyy-mm-dd
-  time: string
+  startTime: string // HH:mm
+  endTime: string
   venue: string
   city: string
+  address: string
   note: string
-  registrations: number // donors who registered
-  unitsCollected: number | null // null until the camp is held
+  targetUnits: number
+  partnerBank: CampEventPartner | null
+  status: CampEventStatus
+  cancelReason: string
+  unitsCollected: number | null
+  registrations: number
+  view: CampEventView // worked out by the backend
 }
+
+export type CampEventCounts = Record<CampEventView, number>
 
 // Everything is text in the form
 export type CampEventFormValues = {
   title: string
   date: string
-  time: string
+  startTime: string
+  endTime: string
   venue: string
   city: string
+  address: string
+  targetUnits: string
+  partnerBankId: string
   note: string
-  unitsCollected: string
 }
 
-export type CampEventFieldName = keyof CampEventFormValues
+// fields shown by BloodBankFieldInput (partner bank has its own select)
+export type CampEventFieldName = Exclude<keyof CampEventFormValues, "partnerBankId">
 
-export type CampEventFormErrors = Partial<Record<CampEventFieldName, string>>
+export type CampEventFormErrors = Partial<Record<keyof CampEventFormValues, string>>
+
+// what is sent to the API (targetUnits as a number)
+export type CampEventPayload = Omit<CampEventFormValues, "targetUnits"> & { targetUnits: number }

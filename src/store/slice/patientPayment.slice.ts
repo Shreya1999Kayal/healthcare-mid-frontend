@@ -4,7 +4,7 @@ import {
   createPaymentOrderFns,
   reportPaymentFailedFns,
   verifyPaymentFns,
-} from "../../services/api/api-function/patient.function"
+} from "../../api/api-function/patient.function"
 import { getPaymentOrderFromResponse } from "../../services/helper/patientHelper/patientCare.helper"
 import { clearPatientSelectedDoctor, setPatientDoctorChamber, setPatientDoctorDate } from "./patientDoctor.slice"
 import type { ApiResponse } from "../../types/interface/auth.interface"

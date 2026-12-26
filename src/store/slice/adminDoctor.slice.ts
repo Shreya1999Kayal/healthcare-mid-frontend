@@ -3,7 +3,7 @@ import {
   adminDoctorActiveFns,
   adminDoctorDeleteFns,
   adminDoctorListFns,
-} from "../../services/api/api-function/adminDoctorapi.function"
+} from "../../api/api-function/adminDoctorapi.function"
 import { getDoctorsFromResponse } from "../../services/helper/adminHelper/adminManagement.helper"
 import { ADMIN_ALL } from "../../constants/adminConstants/adminManagement.constants"
 import type { ApiResponse } from "../../types/interface/auth.interface"

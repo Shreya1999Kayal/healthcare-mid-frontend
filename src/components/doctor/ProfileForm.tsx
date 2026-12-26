@@ -4,7 +4,7 @@ import { Camera, Trash2 } from "lucide-react"
 import DoctorAvatar from "./DoctorAvatar"
 import DoctorFormField from "./DoctorFormField"
 import { doctorCardClass, doctorFieldClass } from "../../constants/doctorConstants/doctorDashboard.constants"
-import { consultationTypeOptions, DOCTOR_FEE_MAX } from "../../constants/doctorConstants/doctorProfile.constants"
+import { DOCTOR_FEE_MAX } from "../../constants/doctorConstants/doctorProfile.constants"
 import { getPhotoError, toProfileForm } from "../../services/helper/doctorHelper/doctorProfile.helper"
 import type { ProfileFormProps } from "../../types/interface/doctorInterface/DoctorProfile.interface"
 import type { ProfileFormValues } from "../../types/type/doctorType/DoctorProfile.type"
@@ -43,10 +43,10 @@ const ProfileForm = ({ profile, isSaving, isPhotoLoading, onSave, onPhotoUpload,
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
 
-    // CHANGED: same fee limit as the backend
-    const fees = [Number(form.inPersonFee), Number(form.onlineFee)]
-    if (fees.some((fee) => fee < 0 || fee > DOCTOR_FEE_MAX)) {
-      return setError(`Fees must be between ₹0 and ₹${DOCTOR_FEE_MAX}.`)
+    // CHANGED: only the in-person fee, online booking is not built yet
+    const fee = Number(form.inPersonFee)
+    if (fee < 0 || fee > DOCTOR_FEE_MAX) {
+      return setError(`Fee must be between ₹0 and ₹${DOCTOR_FEE_MAX}.`)
     }
 
     setError("")
@@ -84,7 +84,7 @@ const ProfileForm = ({ profile, isSaving, isPhotoLoading, onSave, onPhotoUpload,
             <Trash2 size={16} /> Remove photo
           </button>
         )}
-        <p className="w-full text-xs text-doctor-muted">JPG, PNG or WEBP, up to 5 MB.</p>
+        <p className="w-full text-xs text-doctor-muted">JPG, PNG or WEBP, up to 4 MB.</p> {/* CHANGED */}
       </section>
 
       {/* CHANGED: verified details are read-only */}
@@ -132,36 +132,8 @@ const ProfileForm = ({ profile, isSaving, isPhotoLoading, onSave, onPhotoUpload,
 
       <section className={`${doctorCardClass} grid gap-4 md:grid-cols-2`}>
         <h2 className="text-lg font-bold text-doctor-navy md:col-span-2">Consultation and fees</h2>
-        <fieldset className="md:col-span-2">
-          <legend className="mb-2 text-sm font-medium text-doctor-navy">Consultation type</legend>
-          <div className="flex flex-wrap gap-3">
-            {consultationTypeOptions.map((option) => (
-              <label
-                key={option.value}
-                className={`flex cursor-pointer items-center gap-2 rounded-md border px-4 py-2 text-sm ${
-                  form.consultationType === option.value
-                    ? "border-doctor-primary bg-doctor-bg-soft font-semibold text-doctor-primary-dark"
-                    : "border-doctor-border text-doctor-navy"
-                }`}
-              >
-                <input
-                  type="radio"
-                  name="consultationType"
-                  value={option.value}
-                  checked={form.consultationType === option.value}
-                  onChange={handleChange}
-                  className="accent-doctor-primary"
-                />
-                {option.label}
-              </label>
-            ))}
-          </div>
-        </fieldset>
         <DoctorFormField label="In-person fee (₹)">
           <input type="number" min={0} max={DOCTOR_FEE_MAX} name="inPersonFee" value={form.inPersonFee} onChange={handleChange} className={inputClass} />
-        </DoctorFormField>
-        <DoctorFormField label="Online fee (₹)">
-          <input type="number" min={0} max={DOCTOR_FEE_MAX} name="onlineFee" value={form.onlineFee} onChange={handleChange} className={inputClass} />
         </DoctorFormField>
       </section>
 

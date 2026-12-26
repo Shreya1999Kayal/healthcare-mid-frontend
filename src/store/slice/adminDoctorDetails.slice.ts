@@ -3,7 +3,7 @@ import {
   adminDoctorChambersFns,
   adminDoctorDetailsFns,
   adminDoctorScheduleFns,
-} from "../../services/api/api-function/adminDoctorapi.function"
+} from "../../api/api-function/adminDoctorapi.function"
 import type { ApiResponse } from "../../types/interface/auth.interface"
 import type { AdminDoctorDetailsState } from "../../types/interface/adminInterface/AdminManagement.interface"
 import type { AdminDoctorDetails } from "../../types/type/adminType/AdminManagement.type"

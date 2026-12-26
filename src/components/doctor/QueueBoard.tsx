@@ -1,18 +1,22 @@
-import { Check, PhoneCall, SkipForward, UserCheck } from "lucide-react"
+import { FileText, PhoneCall, SkipForward, UserCheck, UserX } from "lucide-react" // CHANGED: + UserX
+import { Link, useParams } from "react-router-dom" // CHANGED
 import QueueStatusBadge from "./QueueStatusBadge"
 import { doctorCardClass } from "../../constants/doctorConstants/doctorDashboard.constants"
 import { actionToneClass } from "../../constants/doctorConstants/doctorAppointments.constants"
 import { getWaitMinutes, isInLine, sortQueue } from "../../services/helper/doctorHelper/doctorQueue.helper"
+import { doctorPath } from "../../services/helper/doctorHelper/doctorDashboard.helper" // CHANGED
+import { isSlotPassed } from "../../services/helper/doctorHelper/doctorAppointments.helper" // CHANGED
+import { getTodayIso } from "../../services/helper/doctorHelper/doctorSchedule.helper" // CHANGED
 import type { QueueBoardProps } from "../../types/interface/doctorInterface/DoctorQueue.interface"
 
 const smallButton =
   "flex items-center gap-1 rounded-md px-2.5 py-1.5 text-xs font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50"
 
-const QueueBoard = ({ chamberId, chamberName, items, avgMinutes, updatingId, onAction }: QueueBoardProps) => {
+const QueueBoard = ({ chamberId, chamberName, items, avgMinutes, updatingId, onAction, onNoShow }: QueueBoardProps) => { // CHANGED
+  const { id = "" } = useParams() // CHANGED: doctor user id for the link
   const ordered = sortQueue(items)
   const current = items.find((item) => item.status === "in-consultation")
   const inLine = items.filter(isInLine)
-  const callLabel = inLine.length === 0 && current ? "Finish current" : "Call next"
   const isCalling = updatingId === chamberId
 
   return (
@@ -27,10 +31,10 @@ const QueueBoard = ({ chamberId, chamberName, items, avgMinutes, updatingId, onA
         <button
           type="button"
           onClick={() => onAction("call-next", chamberId)}
-          disabled={(!current && inLine.length === 0) || isCalling}
+          disabled={Boolean(current) || inLine.length === 0 || isCalling} // CHANGED: blocked while someone is inside
           className="flex items-center gap-2 rounded-md bg-doctor-primary px-4 py-2 text-sm font-semibold text-white hover:bg-doctor-primary-dark disabled:cursor-not-allowed disabled:opacity-50"
         >
-          <PhoneCall size={16} /> {isCalling ? "Please wait..." : callLabel}
+          <PhoneCall size={16} /> {isCalling ? "Please wait..." : "Call next"} {/* CHANGED */}
         </button>
       </div>
 
@@ -99,15 +103,25 @@ const QueueBoard = ({ chamberId, chamberName, items, avgMinutes, updatingId, onA
                       <SkipForward size={14} /> Skip
                     </button>
                   )}
-                  {item.status === "in-consultation" && (
+                  {/* CHANGED: patient still in line after the slot time */}
+                  {isInLine(item) && isSlotPassed(getTodayIso(), item.time) && (
                     <button
                       type="button"
                       disabled={isUpdating}
-                      onClick={() => onAction("done", item.id)}
-                      className={`${smallButton} ${actionToneClass.primary}`}
+                      onClick={() => onNoShow(item.id)}
+                      className={`${smallButton} ${actionToneClass.danger}`}
                     >
-                      <Check size={14} /> Mark done
+                      <UserX size={14} /> No-show
                     </button>
+                  )}
+                  {/* CHANGED: opens this patient in Consultations instead of finishing without notes */}
+                  {item.status === "in-consultation" && (
+                    <Link
+                      to={`${doctorPath("consultations", id)}?appointment=${item.id}`}
+                      className={`${smallButton} no-underline ${actionToneClass.primary}`}
+                    >
+                      <FileText size={14} /> Write notes
+                    </Link>
                   )}
                 </div>
               </li>

@@ -9,6 +9,7 @@ import type {
 export interface PrescriptionsTableProps {
   prescriptions: DoctorPrescription[]
   onView: (prescriptionId: string) => void
+  onEdit: (prescriptionId: string) => void // CHANGED
 }
 
 export interface MedicineRowProps {
@@ -21,6 +22,7 @@ export interface MedicineRowProps {
 export interface PrescriptionFormProps {
   visits: PendingVisit[]
   initialAppointmentId: string
+  prescription?: DoctorPrescription // CHANGED: sent only when editing
   isSaving: boolean
   onSave: (values: PrescriptionFormValues) => void
   onCancel: () => void
@@ -41,4 +43,5 @@ export interface DoctorPrescriptionState {
   query: string
   viewId: string | null
   showForm: boolean
+  editingId: string | null // CHANGED: prescription being edited
 }

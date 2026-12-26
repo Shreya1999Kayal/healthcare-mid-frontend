@@ -99,7 +99,7 @@ const PatientRecordForm = () => {
         </PatientFormField>
 
         {/* CHANGED: required on add, optional on edit */}
-        <PatientFormField label="File (PDF or image, max 5 MB)" required={!isEdit} error={formErrors.file}>
+        <PatientFormField label="File (PDF or image, max 4 MB)" required={!isEdit} error={formErrors.file}>
           <input
             type="file"
             accept=".pdf,image/jpeg,image/png,image/webp"

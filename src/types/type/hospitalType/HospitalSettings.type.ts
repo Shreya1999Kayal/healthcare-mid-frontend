@@ -12,15 +12,11 @@ export type HospitalPasswordFieldPayload = {
   value: string
 }
 
-export type HospitalLanguage = "English" | "Bengali" | "Hindi"
-
-// CHANGED: numbers now (the API saves numbers), no longer text
+// CHANGED: slotMinutes and language removed (slot length is set by the doctor in Schedule)
 export type HospitalPreferences = {
-  slotMinutes: number
   maxAppointmentsPerDay: number
   onlineBooking: boolean
   autoConfirm: boolean
-  language: HospitalLanguage
 }
 
 // PUT /hospital/settings body: only what changed

@@ -78,6 +78,7 @@ export const timeToMinutes = (time: string) => {
 // "yyyy-mm-dd" strings can be compared directly
 export const getAppointmentTab = (appointment: PatientAppointment): PatientAppointmentTab => {
   if (appointment.status === "cancelled") return "cancelled"
+  if (appointment.status === "no-show") return "past" // CHANGED: missed today -> Past, not Upcoming
   if (appointment.status === "completed" || appointment.date < getPatientTodayIso()) return "past" // CHANGED: real today
   return "upcoming"
 }
@@ -132,6 +133,7 @@ export const validateBloodRequest = (form: PatientBloodRequestValues, files: Pat
 
   if (!form.patient.trim()) errors.patient = "Patient name is required"
   if (!form.hospitalName.trim()) errors.hospitalName = "Hospital name is required"
+  if (!form.hospitalCity.trim()) errors.hospitalCity = "Hospital city is required"
   if (!form.group) errors.group = "Pick a blood group"
   if (!form.component) errors.component = "Pick a component"
   if (form.units === "" || units < 1 || units > PATIENT_MAX_BLOOD_UNITS) errors.units = `Enter 1 to ${PATIENT_MAX_BLOOD_UNITS} units`
@@ -152,6 +154,7 @@ export const toBloodRequestFormData = (form: PatientBloodRequestValues, files: P
   const formData = new FormData()
   formData.append("patient", form.patient.trim())
   formData.append("hospitalName", form.hospitalName.trim())
+  formData.append("hospitalCity", form.hospitalCity.trim())
   formData.append("group", form.group)
   formData.append("component", form.component)
   formData.append("units", form.units)
@@ -236,7 +239,7 @@ export const getDeletedRecordId = (response: ApiResponse) => {
 // CHANGED: same check as backend uploadMiddleware, "" means OK
 export const getRecordFileError = (file: File) => {
   if (!PATIENT_RECORD_FILE_TYPES.includes(file.type)) return "Only PDF, JPG, PNG or WEBP files are allowed."
-  if (file.size > PATIENT_RECORD_MAX_SIZE) return "File must be 5 MB or smaller."
+  if (file.size > PATIENT_RECORD_MAX_SIZE) return "File must be 4 MB or smaller." // CHANGED
   return ""
 }
 
@@ -375,9 +378,31 @@ export const getReviewAppointmentsFromResponse = (response: ApiResponse) => {
   return data.appointments
 }
 
-// CHANGED: name shown on review cards / form
-export const getReviewName = (item: { targetType: string; doctorName: string; hospitalName: string }) =>
-  item.targetType === "hospital" ? item.hospitalName || "Hospital" : item.doctorName || "Doctor removed"
+// CHANGED: name shown on review cards / form (blood bank added)
+export const getReviewName = (item: {
+  targetType: string
+  doctorName: string
+  hospitalName: string
+  bloodBankName?: string
+  donorName?: string
+}) => {
+  if (item.targetType === "hospital") return item.hospitalName || "Hospital"
+  if (item.targetType === "bloodBank") return item.bloodBankName || "Blood bank"
+  if (item.targetType === "donor") return item.donorName || "Donor"
+  return item.doctorName || "Doctor removed"
+}
+
+// CHANGED: the id a review is about (appointment, or blood request for blood bank)
+export const getReviewSourceId = (item: {
+  targetType: string
+  appointmentId: string | null
+  bloodRequestId?: string | null
+  donorBloodTargetId?: string | null
+}) => item.targetType === "donor"
+  ? item.donorBloodTargetId ?? ""
+  : item.targetType === "bloodBank"
+    ? item.bloodRequestId ?? ""
+    : item.appointmentId ?? ""
 
 // CHANGED: same rules as backend createFeedbackSchema
 export const validateReviewForm = (form: PatientReviewFormValues): PatientReviewFormErrors => {
@@ -399,8 +424,9 @@ export const getFollowUpsFromResponse = (response: ApiResponse) => {
   return data.followUps
 }
 
-// CHANGED: booked first, then past date = overdue, else upcoming
+// CHANGED: done first, then booked, past date = overdue, else upcoming
 export const getFollowUpTab = (followUp: PatientFollowUp): PatientFollowUpTab => {
+  if (followUp.followUpStatus === "done") return "done" // CHANGED: checked first
   if (followUp.isBooked) return "booked"
   if (followUp.followUpDate < getPatientTodayIso()) return "overdue"
   return "upcoming"
@@ -463,20 +489,27 @@ export const getReceiptFromResponse = (response: ApiResponse) => {
   return data.receipt
 }
 
-// CHANGED: "all" shows everything, other tabs = same status
-export const filterPaymentsByTab = (payments: PatientPaymentHistoryItem[], tab: PatientPaymentTab) =>
-  tab === "all" ? payments : payments.filter((payment) => payment.status === tab)
+// CHANGED: new. Full refund = whole amount, blood = only the refunded part
+export const getRefundedAmount = (payment: PatientPaymentHistoryItem) =>
+  payment.status === "refunded" ? payment.amount : payment.refundedAmount
 
-// CHANGED: numbers for the 3 summary cards
+// CHANGED: Refunded tab also shows partly refunded blood payments
+export const filterPaymentsByTab = (payments: PatientPaymentHistoryItem[], tab: PatientPaymentTab) => {
+  if (tab === "all") return payments
+  if (tab === "refunded") return payments.filter((payment) => getRefundedAmount(payment) > 0)
+  return payments.filter((payment) => payment.status === tab)
+}
+
 export const getPaymentTotals = (payments: PatientPaymentHistoryItem[]) => {
   const totals: PatientPaymentTotals = { paidAmount: 0, paidCount: 0, refundedAmount: 0, failedCount: 0 }
 
   payments.forEach((payment) => {
+    const refunded = getRefundedAmount(payment) // CHANGED
+    totals.refundedAmount = totals.refundedAmount + refunded // CHANGED: blood refunds counted too
     if (payment.status === "paid") {
-      totals.paidAmount = totals.paidAmount + payment.amount
+      totals.paidAmount = totals.paidAmount + payment.amount - refunded // CHANGED: money really spent
       totals.paidCount = totals.paidCount + 1
     }
-    if (payment.status === "refunded") totals.refundedAmount = totals.refundedAmount + payment.amount
     if (payment.status === "failed") totals.failedCount = totals.failedCount + 1
   })
 

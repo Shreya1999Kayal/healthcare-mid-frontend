@@ -1,16 +1,21 @@
 import { FileText } from "lucide-react"
 import { bloodBankCardClass, primaryButtonClass } from "../../../constants/blood/bloodBankConstants/bloodBankDashboard.constants"
-import { bankContactFields, bankFields, bloodBankDocuments } from "../../../constants/blood/bloodBankConstants/bloodBankVerification.constants"
+import { bankContactFields } from "../../../constants/blood/bloodBankConstants/bloodBankVerification.constants" // CHANGED
+import { getVerificationConfig } from "../../../services/helper/blood/bloodBankHelper/bloodBankVerification.helper" // CHANGED
 import type { BloodBankVerificationSummaryProps } from "../../../types/interface/blood/bloodBankInterface/BloodBankVerification.interface"
 
-const sections = [
-  { title: "Blood bank details", fields: bankFields },
-  { title: "Contact and address", fields: bankContactFields },
-]
+// CHANGED: the old top-level "const sections = [...]" is removed (it always used the bank labels)
 
 // Read-only view of what the blood bank sent
-const BloodBankVerificationSummary = ({ verification, onEdit }: BloodBankVerificationSummaryProps) => {
+const BloodBankVerificationSummary = ({ verification, role, onEdit }: BloodBankVerificationSummaryProps) => { // CHANGED: role added
   const { details, documents } = verification
+  const config = getVerificationConfig(role) // CHANGED
+
+  // CHANGED: sections built here so the heading and labels follow the role
+  const sections = [
+    { title: config.text.heading, fields: config.fields },
+    { title: "Contact and address", fields: bankContactFields },
+  ]
 
   return (
     <div className="flex flex-col gap-6">
@@ -31,14 +36,14 @@ const BloodBankVerificationSummary = ({ verification, onEdit }: BloodBankVerific
       <section className={bloodBankCardClass}>
         <h2 className="mb-4 text-lg font-bold text-blood-navy">Documents</h2>
         <ul className="grid gap-3 md:grid-cols-2">
-          {bloodBankDocuments.map((config) => {
-            const file = documents[config.key]
+          {config.documents.map((docConfig) => { /* CHANGED: was bloodBankDocuments.map((config) => ...) */
+            const file = documents[docConfig.key]
 
             return (
-              <li key={config.key} className="flex items-center gap-3 rounded-xl bg-blood-bg p-3">
+              <li key={docConfig.key} className="flex items-center gap-3 rounded-xl bg-blood-bg p-3">
                 <FileText size={18} className="shrink-0 text-blood-primary-dark" />
                 <div className="min-w-0">
-                  <p className="text-sm font-semibold text-blood-navy">{config.title}</p>
+                  <p className="text-sm font-semibold text-blood-navy">{docConfig.title}</p>
                   <p className="truncate text-xs text-blood-muted">
                     {file.fileName ? `${file.fileName} · ${file.uploadedOn}` : "Not uploaded"}
                   </p>

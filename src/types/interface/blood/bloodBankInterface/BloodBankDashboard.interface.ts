@@ -1,7 +1,7 @@
 import type { ChangeEvent, ReactNode } from "react"
 import type { LucideIcon } from "lucide-react"
 import type { BloodGroup, BloodStock } from "../../../type/public/Blood.type"
-import type { BloodBankNavLink, BloodBankNotification, BloodBankStatusStyle } from "../../../type/blood/bloodBankType/BloodBankDashboard.type"
+import type { BloodBankNavLink, BloodBankNotification, BloodBankNotificationFilter, BloodBankStatusStyle } from "../../../type/blood/bloodBankType/BloodBankDashboard.type" // CHANGED: + BloodBankNotificationFilter
 import type { BloodBankRequest } from "../../../type/blood/bloodBankType/BloodBankRequest.type"
 import type { BloodBankPatientRequest } from "../../../type/blood/bloodBankType/BloodBankRequest.type" // CHANGED
 import type {
@@ -31,6 +31,8 @@ export interface BloodBankOutletContext {
   onRejectPatientRequest: (id: string, reason: string) => Promise<boolean> // CHANGED
   onDispatchPatientRequest: (id: string) => Promise<boolean> // CHANGED
   onDeliverPatientRequest: (id: string) => Promise<boolean> // CHANGED
+  onCancelRequest: (requestId: string, reason: string) => Promise<boolean> // CHANGED: cancel after accepting
+  onCancelPatientRequest: (id: string, reason: string) => Promise<boolean> // CHANGED: cancel after accepting
 }
 
 export interface BloodBankAvatarProps {
@@ -42,6 +44,7 @@ export interface BloodBankAvatarProps {
 export interface BloodBankSidebarProps {
   bank: BloodBankAccount
   navLinks: BloodBankNavLink[]
+  unread: number // CHANGED: badge on the Notifications link
 }
 
 export interface BloodBankTopbarProps {
@@ -55,6 +58,7 @@ export interface BloodBankNavItemProps {
   icon: LucideIcon
   locked: boolean
   compact?: boolean
+  badge?: number // CHANGED: unread count (only for Notifications)
 }
 
 export interface BloodBankSummaryCardProps {
@@ -119,6 +123,7 @@ export interface BloodBankRecentNotificationsProps {
 export interface BloodBankNotificationState {
   notifications: BloodBankNotification[]
   unreadCount: number // bell badge
+  filter: BloodBankNotificationFilter // CHANGED: tab filter (was useState in the page)
   isLoading: boolean
   isError: string | null
 }

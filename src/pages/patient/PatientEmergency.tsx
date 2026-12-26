@@ -3,6 +3,7 @@ import { useOutletContext } from "react-router-dom"
 import { RotateCcw, Search } from "lucide-react"
 import PatientEmergencyCard from "../../components/patient/PatientEmergencyCard"
 import PatientActiveRequests from "../../components/patient/PatientActiveRequests" // CHANGED
+import PatientRequestHistory from "../../components/patient/PatientRequestHistory" // CHANGED
 import PatientEmergencyRequestDialog from "../../components/patient/PatientEmergencyRequestDialog" // CHANGED
 import SevaMap from "../../components/common/map/SevaMap" // CHANGED
 import {
@@ -111,6 +112,7 @@ const PatientEmergency = () => {
 
       {/* CHANGED: my open requests + live ambulance */}
       <PatientActiveRequests />
+      <PatientRequestHistory /> {/* CHANGED: closed requests + hospital note */}
 
       {/* CHANGED: map */}
       {mapMarkers.length > 0 && <SevaMap markers={mapMarkers} heightClass="h-72" />}

@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice, type PayloadAction } from "@reduxjs/toolkit"
-import { getHospitalReviewsFns } from "../../services/api/api-function/hospitalReviewapi.function"
+import { getHospitalReviewsFns } from "../../api/api-function/hospitalReviewapi.function"
 import { emptyHospitalReviewSummary } from "../../constants/hospitalConstants/hospitalReview.constants"
 import type { ApiResponse } from "../../types/interface/auth.interface"
 import type { HospitalReviewState } from "../../types/interface/hospitalInterface/HospitalReview.interface"

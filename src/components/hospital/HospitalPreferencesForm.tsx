@@ -2,11 +2,7 @@ import type { FormEvent } from "react"
 import HospitalFormField from "./HospitalFormField"
 import HospitalSwitch from "./HospitalSwitch"
 import { hospitalFieldClass } from "../../constants/hospitalConstants/hospitalDashboard.constants"
-import {
-  hospitalLanguageOptions,
-  hospitalPreferenceToggles,
-  hospitalSlotOptions,
-} from "../../constants/hospitalConstants/hospitalSettings.constants"
+import { hospitalPreferenceToggles } from "../../constants/hospitalConstants/hospitalSettings.constants" // CHANGED: slot + language options removed
 import { getChangedHospitalSettings, validateHospitalPreferences } from "../../services/helper/hospitalHelper/hospitalSettings.helper"
 import { useAppDispatch, useAppSelector } from "../../hooks/useRedux" // CHANGED
 import {
@@ -15,7 +11,6 @@ import {
   setHospitalSettingsMessage,
   updateHospitalSettingsThunk,
 } from "../../store/slice/hospitalSettings.slice" // CHANGED
-import type { HospitalLanguage } from "../../types/type/hospitalType/HospitalSettings.type"
 
 const inputClass = `${hospitalFieldClass} w-full`
 
@@ -43,19 +38,6 @@ const HospitalPreferencesForm = () => {
   return (
     <form onSubmit={handleSubmit} className="flex max-w-2xl flex-col gap-5">
       <div className="grid gap-4 sm:grid-cols-3">
-        <HospitalFormField label="Slot length">
-          <select
-            value={preferencesForm.slotMinutes}
-            onChange={(e) => dispatch(setHospitalPreference({ slotMinutes: Number(e.target.value) }))} // CHANGED: number
-            className={inputClass}
-          >
-            {hospitalSlotOptions.map((minutes) => (
-              <option key={minutes} value={minutes}>
-                {minutes} minutes
-              </option>
-            ))}
-          </select>
-        </HospitalFormField>
         <HospitalFormField label="Max appointments / day" required>
           <input
             type="number"
@@ -65,19 +47,6 @@ const HospitalPreferencesForm = () => {
             onChange={(e) => dispatch(setHospitalPreference({ maxAppointmentsPerDay: Number(e.target.value) }))} // CHANGED: number
             className={inputClass}
           />
-        </HospitalFormField>
-        <HospitalFormField label="Language">
-          <select
-            value={preferencesForm.language}
-            onChange={(e) => dispatch(setHospitalPreference({ language: e.target.value as HospitalLanguage }))}
-            className={inputClass}
-          >
-            {hospitalLanguageOptions.map((language) => (
-              <option key={language} value={language}>
-                {language}
-              </option>
-            ))}
-          </select>
         </HospitalFormField>
       </div>
 

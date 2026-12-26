@@ -1,15 +1,19 @@
-import { BLOOD_BANK_TODAY } from "../../../../constants/blood/bloodBankConstants/bloodBankDashboard.constants"
 import {
   HOSPITAL_BANK_TYPE,
   VERIFICATION_SECTION,
   bankContactFields,
   bankFields,
   bloodBankDocuments,
+  campFields,        // CHANGED
+  campDocuments,     // CHANGED
+  bankDetailsText,   // CHANGED
+  campDetailsText,   // CHANGED
   emptyBloodBankVerification, // CHANGED
 } from "../../../../constants/blood/bloodBankConstants/bloodBankVerification.constants"
+import type { BloodBankRole } from "../../../../types/type/blood/bloodBankType/BloodBankDashboard.type" // CHANGED
 import { formatIsoDate } from "./bloodBankDashboard.helper" // CHANGED
 import type { ApiResponse } from "../../../../types/interface/auth.interface" // CHANGED
-import type { ApiBloodBankFile, ApiBloodBankVerification, BloodBankVerification } from "../../../../types/type/blood/bloodBankType/BloodBankVerification.type" // CHANGED
+import type { ApiBloodBankFile, ApiBloodBankVerification, BloodBankField, BloodBankHospitalOption, BloodBankVerification } from "../../../../types/type/blood/bloodBankType/BloodBankVerification.type" // CHANGED
 import type {
   BloodBankDocuments,
   BloodBankVerificationErrors,
@@ -17,26 +21,51 @@ import type {
   VerificationStatus,
 } from "../../../../types/type/blood/bloodBankType/BloodBankVerification.type"
 
-const currentYear = Number(BLOOD_BANK_TODAY.slice(0, 4))
+const currentYear = new Date().getFullYear() // CHANGED
 
 export const isBloodBankApproved = (status: VerificationStatus) => status === "approved"
 
-// Before approval every section except Verification is locked
+// Before approval every section except Verification and Notifications is locked
+// CHANGED: Notifications stays open so "verification approved / rejected" can be read before approval
 export const isBloodBankSectionLocked = (section: string, status: VerificationStatus) =>
-  !isBloodBankApproved(status) && section !== VERIFICATION_SECTION
+  !isBloodBankApproved(status) && section !== VERIFICATION_SECTION && section !== "notifications"
 
 // The form can be filled before sending it, or again after a rejection
 export const canEditBloodBankVerification = (status: VerificationStatus) => status === "not-submitted" || status === "rejected"
 
 export const isValidEmail = (value: string) => /^\S+@\S+\.\S+$/.test(value.trim())
 export const isValidPhone = (value: string) => /^\d{10}$/.test(value.replace(/\s/g, ""))
+// CHANGED: one place that picks camp or blood bank labels, so the form, summary and validation all match
+export const getVerificationConfig = (role: BloodBankRole) => {
+  if (role === "bloodCamp") {
+    return { fields: campFields, documents: campDocuments, text: campDetailsText }
+  }
+  return { fields: bankFields, documents: bloodBankDocuments, text: bankDetailsText }
+}
+
+// CHANGED: puts the real hospitals in the "linkedHospital" select, other fields stay the same
+// savedName = hospital already saved; kept in the list even if it is not on Seva now
+export const withHospitalOptions = <T extends string>(
+  field: BloodBankField<T>,
+  hospitals: BloodBankHospitalOption[],
+  savedName: string,
+): BloodBankField<T> => {
+  if (field.name !== "linkedHospital") return field
+
+  const names = hospitals.map((hospital) => hospital.name)
+  if (savedName) names.unshift(savedName)
+  return { ...field, options: [...new Set(names)] } // Set = no name twice
+}
+
 export const validateBloodBankVerification = (
   form: BloodBankVerificationValues,
   documents: BloodBankDocuments,
+  role: BloodBankRole, // CHANGED: so error messages use the camp labels
 ): BloodBankVerificationErrors => {
   const errors: BloodBankVerificationErrors = {}
+  const config = getVerificationConfig(role) // CHANGED
 
-  for (const field of [...bankFields, ...bankContactFields]) {
+  for (const field of [...config.fields, ...bankContactFields]) { // CHANGED: was bankFields
     if (field.required && !form[field.name].trim()) errors[field.name] = `${field.label} is required`
   }
 
@@ -45,7 +74,7 @@ export const validateBloodBankVerification = (
     errors.linkedHospital = "Choose the hospital this blood bank belongs to"
   }
 
-  for (const document of bloodBankDocuments) {
+  for (const document of config.documents) { // CHANGED: was bloodBankDocuments
     if (document.required && !documents[document.key].fileName) errors[document.key] = `Upload the ${document.title.toLowerCase()}`
   }
 

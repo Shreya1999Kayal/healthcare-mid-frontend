@@ -2,7 +2,7 @@ import type { BloodGroup } from "../public/Blood.type"
 import type { BloodComponent, RequestUrgency } from "../hospitalType/HospitalBlood.type" // CHANGED: same values as backend
 
 // ---------- Appointments ----------
-export type PatientAppointmentStatus = "pending" | "confirmed" | "completed" | "cancelled"
+export type PatientAppointmentStatus = "pending" | "confirmed" | "completed" | "cancelled" | "no-show" // CHANGED
 
 export type PatientAppointmentTab = "upcoming" | "past" | "cancelled"
 
@@ -32,7 +32,7 @@ export type PatientAppointment = {
   paymentStatus: PatientAppointmentPaymentStatus // CHANGED: backend toAppointmentData sends it
   status: PatientAppointmentStatus
   cancelReason: string
-  cancelledBy: "patient" | "doctor" | ""
+  cancelledBy: "patient" | "doctor" | "system" | "" // CHANGED: + system
   doctor: PatientAppointmentDoctor | null
   chamber: PatientAppointmentChamber | null
   createdAt: string
@@ -136,7 +136,7 @@ export type PatientPrescription = {
 
 // ---------- Follow-ups ----------
 // CHANGED: tabs on the Follow-ups page
-export type PatientFollowUpTab = "upcoming" | "overdue" | "booked"
+export type PatientFollowUpTab = "upcoming" | "overdue" | "booked" | "done" // CHANGED
 
 // CHANGED: same shape as backend getMyFollowUps (toPrescriptionData + booking info)
 export type PatientFollowUpDoctor = {
@@ -158,6 +158,7 @@ export type PatientFollowUp = {
   appointmentId: string | null
   doctor: PatientFollowUpDoctor | null
   chamber: PatientAppointmentChamber | null
+  followUpStatus: "due" | "reminded" | "done" // CHANGED
   isBooked: boolean
   bookedDate: string // "" when not booked
   bookedTime: string
@@ -181,12 +182,12 @@ export type PatientPrescriptionData = {
 }
 
 // ---------- Blood requests ----------
-// CHANGED: one request -> many providers (hospital / blood bank / donor), ₹30 each
+// one request -> many providers (hospital / blood bank / donor), ₹20 per provider
 
 export type PatientBloodTargetType = "hospital" | "bloodBank" | "donor"
 
 // whole request (same as backend PATIENT_BLOOD_STATUS)
-export type PatientBloodRequestStatus = "awaitingPayment" | "waiting" | "accepted" | "dispatched" | "delivered" | "closed"
+export type PatientBloodRequestStatus = "awaitingPayment" | "waiting" | "accepted" | "dispatched" | "delivered" | "donated" | "closed"
 
 // one provider row (same as backend BLOOD_TARGET_STATUS)
 export type PatientBloodTargetStatus =
@@ -194,6 +195,7 @@ export type PatientBloodTargetStatus =
   | "accepted"
   | "dispatched"
   | "delivered"
+  | "donated"
   | "rejected"
   | "cancelled"
   | "autoCancelled"
@@ -209,11 +211,12 @@ export type PatientBloodTarget = {
   city: string
   status: PatientBloodTargetStatus
   rejectReason: string
-  refundAmount: number // ₹25
+  refundAmount: number // ₹20
   refundStatus: PatientRefundStatus
   acceptedAt: string | null
   dispatchedAt: string | null
   deliveredAt: string | null
+  donatedAt: string | null
   endedAt: string | null
 }
 
@@ -222,6 +225,7 @@ export type PatientBloodRequest = {
   id: string
   patient: string
   hospitalName: string
+  hospitalCity: string
   group: BloodGroup
   component: BloodComponent
   units: number
@@ -248,6 +252,7 @@ export type PatientBloodRequest = {
 export type PatientBloodRequestValues = {
   patient: string
   hospitalName: string
+  hospitalCity: string
   group: string
   component: string
   units: string
@@ -281,6 +286,9 @@ export type PatientBloodProvider = {
   name: string
   city: string
   units: number | null // null = donor (no stock)
+  bloodGroup?: string
+  bio?: string
+  profilePhoto?: string
 }
 
 // one ticked provider in step 2
@@ -293,6 +301,7 @@ export type PatientBloodChosen = {
 export type PatientBloodProviderQuery = {
   type: PatientBloodTargetType
   group: string
+  city?: string
 }
 
 export type PatientBloodTargetCancel = {
@@ -339,7 +348,7 @@ export type PatientAddFavoriteRequest = {
 }
 
 // ---------- Reviews ----------
-export type PatientReviewTarget = "doctor" | "hospital" | "bloodBank" | "camp"
+export type PatientReviewTarget = "doctor" | "hospital" | "bloodBank" | "camp" | "donor"
 
 // pending = waiting for the admin; approved = published
 export type PatientReviewStatus = "pending" | "approved" | "rejected"
@@ -384,34 +393,46 @@ export type PatientCampVisit = {
 
 export type PatientReviewTab = "write" | "my"
 
-// CHANGED: what an API review is about
-export type PatientReviewApiTarget = "doctor" | "hospital"
+// CHANGED: bloodBank added
+export type PatientReviewApiTarget = "doctor" | "hospital" | "bloodBank" | "donor"
 
-// CHANGED: same shape as backend getEligibleAppointments
+// same shape as backend getEligibleAppointments
 export type PatientReviewAppointment = {
-  appointmentId: string
-  targetType: PatientReviewApiTarget // CHANGED
+  appointmentId: string // "" for blood bank items
+  bloodRequestId?: string // CHANGED: only blood bank items
+  donorBloodTargetId?: string
+  targetType: PatientReviewApiTarget
   date: string // yyyy-mm-dd
-  time: string // "9:30 AM"
+  time: string // "" for blood bank items
   doctorName: string
   specialisation: string
   doctorPhoto: string
-  hospitalName: string // CHANGED: "" when not a hospital visit
-  hospitalPhoto: string // CHANGED
+  hospitalName: string
+  hospitalPhoto: string
+  bloodBankName?: string // CHANGED
+  donorName?: string
+  group?: string // CHANGED
+  units?: number // CHANGED
 }
 
-// CHANGED: same shape as backend toFeedbackData
+// same shape as backend toFeedbackData
 export type PatientApiReview = {
   _id: string
-  appointmentId: string
-  targetType: PatientReviewApiTarget // CHANGED
+  appointmentId: string | null // CHANGED: null for blood bank
+  bloodRequestId: string | null // CHANGED
+  donorBloodTargetId: string | null
+  targetType: PatientReviewApiTarget
   doctorId: string | null
   doctorName: string
   specialisation: string
   doctorPhoto: string
-  hospitalId: string | null // CHANGED
-  hospitalName: string // CHANGED
-  hospitalPhoto: string // CHANGED
+  hospitalId: string | null
+  hospitalName: string
+  hospitalPhoto: string
+  bloodBankId: string | null // CHANGED
+  bloodBankName: string // CHANGED
+  donorId: string | null
+  donorName: string
   rating: number
   comment: string
   status: PatientReviewStatus
@@ -419,10 +440,12 @@ export type PatientApiReview = {
   createdAt: string
 }
 
-// CHANGED: body for POST /patient/reviews
+// body for POST /patient/reviews
 export type PatientReviewFormValues = {
   appointmentId: string
-  targetType: PatientReviewApiTarget // CHANGED
+  bloodRequestId: string // CHANGED
+  donorBloodTargetId: string
+  targetType: PatientReviewApiTarget
   rating: number
   comment: string
 }

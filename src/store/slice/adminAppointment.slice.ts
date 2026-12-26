@@ -1,5 +1,5 @@
 import { createAsyncThunk, createSlice } from "@reduxjs/toolkit"
-import { adminAppointmentListFns } from "../../services/api/api-function/adminAppointmentapi.function"
+import { adminAppointmentListFns } from "../../api/api-function/adminAppointmentapi.function"
 import { getAppointmentsFromResponse } from "../../services/helper/adminHelper/adminManagement.helper"
 import { ADMIN_ALL } from "../../constants/adminConstants/adminManagement.constants"
 import type { ApiResponse } from "../../types/interface/auth.interface"
@@ -11,7 +11,7 @@ const initialState: AdminAppointmentState = {
   isLoading: false,
   isError: null,
   adminAppointments: [],
-  stats: { pending: 0, confirmed: 0, completed: 0, cancelled: 0 },
+  stats: { pending: 0, confirmed: 0, completed: 0, cancelled: 0, "no-show": 0 }, // CHANGED
   doctorOptions: [],
   hospitalOptions: [],
   filters: {

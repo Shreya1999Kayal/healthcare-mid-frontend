@@ -38,10 +38,9 @@ export const getHospitalSettingsFromResponse = (response: ApiResponse) => {
 // CHANGED: keep only the keys whose value is different from the saved one (backend refuses an empty body)
 export const getChangedHospitalSettings = (form: HospitalPreferences, saved: HospitalPreferences): HospitalSettingsUpdateRequest => {
   const changed: HospitalSettingsUpdateRequest = {}
-  if (form.slotMinutes !== saved.slotMinutes) changed.slotMinutes = form.slotMinutes
+  // CHANGED: slotMinutes and language lines removed
   if (form.maxAppointmentsPerDay !== saved.maxAppointmentsPerDay) changed.maxAppointmentsPerDay = form.maxAppointmentsPerDay
   if (form.onlineBooking !== saved.onlineBooking) changed.onlineBooking = form.onlineBooking
   if (form.autoConfirm !== saved.autoConfirm) changed.autoConfirm = form.autoConfirm
-  if (form.language !== saved.language) changed.language = form.language
   return changed
 }

@@ -14,3 +14,15 @@ export type HospitalDoctor = {
   onlineFee: number
   addedOn: string | null // null in the "Add doctor" list
 }
+
+// CHANGED: admin approves a hospital's add-doctor request
+export type HospitalDoctorLinkStatus = "pending" | "approved" | "rejected"
+
+// CHANGED: doctor + request info (Requests list, admin Doctors tab)
+export type HospitalDoctorRequest = HospitalDoctor & {
+  linkId: string
+  status: HospitalDoctorLinkStatus
+  rejectReason: string
+  requestedOn: string
+  reviewedOn: string | null
+}

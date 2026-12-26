@@ -10,6 +10,9 @@ import type {
 // The only sidebar section that opens before the admin approves
 export const APPLICATION_SECTION = "application"
 
+// CHANGED: all PDFs together, because Vercel rejects a request over 4.5 MB
+export const APPLICATION_FILES_MAX_SIZE = 4 * 1024 * 1024
+
 export const LOCKED_MESSAGE = "Wait for the admin to verify and approve your application. Other sections open after approval."
 
 export const applicationStatusStyles: Record<ApplicationStatus, ApplicationStatusStyle> = {

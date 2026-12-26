@@ -8,10 +8,12 @@ import DonorNavItem from "../../../components/bloodDonation/bloodDonor/DonorNavI
 import { donorPath } from "../../../services/helper/blood/donorHelper/donorDashboard.helper"
 import { isDonorApproved, isDonorSectionLocked } from "../../../services/helper/blood/donorHelper/donorVerification.helper"
 import { useLogout } from "../../../hooks/useLogout"
+import { useAppSelector } from "../../../hooks/useRedux" // CHANGED
 
 
 const DonorSidebar = ({ donor }: DonorSidebarProps) => {
   const logout = useLogout()
+  const { unreadCount } = useAppSelector((state) => state.donorNotifications) // CHANGED
   const status = donor.verification.status
   const statusStyle = donorStatusStyles[status]
 
@@ -24,7 +26,7 @@ const DonorSidebar = ({ donor }: DonorSidebarProps) => {
       </Link>
 
       <div className="mx-4 mb-4 flex items-center gap-3 rounded-xl bg-white/15 p-3">
-        <DonorAvatar name={donor.name} className="h-11 w-11" />
+        <DonorAvatar name={donor.name} photo={donor.profilePhoto} className="h-11 w-11" />
         <div className="min-w-0">
           <p className="truncate text-sm font-semibold">{donor.name}</p>
           <p className="truncate text-xs text-white/75">
@@ -42,6 +44,7 @@ const DonorSidebar = ({ donor }: DonorSidebarProps) => {
             icon={icon}
             to={donorPath(section, donor.id)}
             locked={isDonorSectionLocked(section, status)}
+            badge={section === "notifications" ? unreadCount : 0} // CHANGED
           />
         ))}
       </nav>

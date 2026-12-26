@@ -3,7 +3,7 @@ import type { PayloadAction } from "@reduxjs/toolkit"
 import {
   changeHospitalEmergencyRequestStatusFns,
   getHospitalEmergencyRequestsFns,
-} from "../../services/api/api-function/hospital.function"
+} from "../../api/api-function/hospital.function"
 import {
   getHospitalRequestFromResponse,
   getHospitalRequestsFromResponse,

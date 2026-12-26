@@ -4,7 +4,7 @@ import {
   changeHospitalPasswordFns,
   getHospitalSettingsFns,
   updateHospitalSettingsFns,
-} from "../../services/api/api-function/hospital.function"
+} from "../../api/api-function/hospital.function"
 import { getHospitalSettingsFromResponse } from "../../services/helper/hospitalHelper/hospitalSettings.helper"
 import { initialHospitalPasswordForm, initialHospitalPreferences } from "../../constants/hospitalConstants/hospitalSettings.constants"
 import type { ApiResponse } from "../../types/interface/auth.interface"

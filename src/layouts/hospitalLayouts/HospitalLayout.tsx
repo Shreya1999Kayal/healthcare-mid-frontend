@@ -21,6 +21,7 @@ import { getHospitalEmergencyRequestsThunk } from "../../store/slice/hospitalEme
 import { getHospitalBloodRequestsThunk } from "../../store/slice/hospitalBloodRequest.slice" // CHANGED: refresh on "blood"
 import { getHospitalPatientBloodRequestsThunk } from "../../store/slice/hospitalPatientBloodRequest.slice" // CHANGED
 import { getHospitalReviewsThunk } from "../../store/slice/hospitalReview.slice" // CHANGED: refresh on "review"
+import { getHospitalDoctorRequestsThunk, getHospitalDoctorsThunk } from "../../store/slice/hospitalDoctor.slice" // CHANGED
 import { socket } from "../../socket" // CHANGED: same Socket.IO client as the blood bank
 import type { HospitalOutletContext } from "../../types/interface/hospitalInterface/HospitalDashboard.interface"
 import type { HospitalNotification } from "../../types/type/hospitalType/HospitalDashboard.type" // CHANGED: socket data type
@@ -92,6 +93,8 @@ const HospitalLayout = () => {
           break
         case "system":
           dispatch(getHospitalVerificationThunk()) // e.g. verification approved / rejected
+          dispatch(getHospitalDoctorsThunk()) // CHANGED: doctor request approved -> My doctors
+          dispatch(getHospitalDoctorRequestsThunk()) // CHANGED: approved / rejected -> Requests
           break
         default:
           break // payment, bed, stock... -> bell + list already updated
@@ -171,7 +174,7 @@ const HospitalLayout = () => {
 
   return (
     <div className="flex min-h-screen bg-hospital-bg">
-      <HospitalSidebar hospital={hospital} />
+      <HospitalSidebar hospital={hospital} unread={unreadCount} /> {/* CHANGED: sidebar badge count */}
 
       <div className="flex min-w-0 flex-1 flex-col">
         <HospitalTopbar hospital={hospital} unread={unreadCount} /> {/* CHANGED: count from API + socket */}
@@ -185,6 +188,7 @@ const HospitalLayout = () => {
               icon={icon}
               to={hospitalPath(section, hospital.id)}
               locked={isHospitalSectionLocked(section, status)}
+              badge={section === "notifications" ? unreadCount : 0} // CHANGED: badge on mobile menu too
               compact
             />
           ))}

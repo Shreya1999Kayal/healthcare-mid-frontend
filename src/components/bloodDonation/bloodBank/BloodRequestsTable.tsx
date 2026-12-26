@@ -35,9 +35,15 @@ const BloodRequestsTable = ({ requests, rows, onAccept, onReject, onDeliver }: B
 
     if (request.status === "accepted") {
       return (
-        <button type="button" onClick={() => onDeliver(request)} className={`${smallButton} bg-emerald-600 text-white hover:bg-emerald-700`}>
-          Mark delivered
-        </button>
+        <div className="flex justify-end gap-2"> {/* CHANGED: two buttons now */}
+          <button type="button" onClick={() => onDeliver(request)} className={`${smallButton} bg-emerald-600 text-white hover:bg-emerald-700`}>
+            Mark delivered
+          </button>
+          {/* CHANGED: opens the same popup as Reject */}
+          <button type="button" onClick={() => onReject(request)} className={`${smallButton} border border-red-300 text-red-600 hover:bg-red-50`}>
+            Can't deliver
+          </button>
+        </div>
       )
     }
 
