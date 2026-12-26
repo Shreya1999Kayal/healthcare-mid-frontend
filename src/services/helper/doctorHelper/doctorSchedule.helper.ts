@@ -143,9 +143,16 @@ export const getLeaveFormError = (form: LeaveFormValues) => {
   return ""
 }
 
-export const getSpecialFormError = (form: SpecialFormValues) => {
+// CHANGED: + schedule, to compare with the saved weekly hours (null = not set yet)
+export const getSpecialFormError = (form: SpecialFormValues, schedule: ChamberSchedule | null) => {
   if (!form.date || !form.start || !form.end || !form.note.trim()) return "Please fill all special day fields."
   if (form.date < getTodayIso()) return "Date can't be in the past."
   if (toMinutes(form.end) <= toMinutes(form.start)) return "End time must be after the start time."
+
+  // CHANGED: same check as the backend, so the doctor sees the message without an API call
+  const weekDay = getWeekDay(form.date)
+  if (schedule && schedule.days.includes(weekDay) && schedule.start === form.start && schedule.end === form.end) {
+    return `These are already your regular hours on ${weekDay} (${formatTimeRange(form.start, form.end)}). Choose different hours.`
+  }
   return ""
 }

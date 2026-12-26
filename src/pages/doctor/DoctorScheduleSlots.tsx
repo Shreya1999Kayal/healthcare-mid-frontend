@@ -110,9 +110,10 @@ const DoctorScheduleSlots = () => {
   }
 
   const addSpecial = async () => { // CHANGED: async, waits for the API answer
-    const error = getSpecialFormError(specialForm)
+    const error = getSpecialFormError(specialForm, schedule) // CHANGED: + schedule (saved hours, not the unsaved form)
     if (error) {
       dispatch(setScheduleError(error))
+      toast.error(error) // CHANGED: the red message is at the top of the page, so it can't be seen from this form
       return
     }
 
