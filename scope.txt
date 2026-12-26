@@ -1,4 +1,4 @@
-vercel link - https://healthcare-mid-frontend-b5ac6bpwn-shreya1999kayals-projects.vercel.app/
+vercel link - https://healthcare-mid-frontend-iota.vercel.app
 github link - https://github.com/Shreya1999Kayal/React-mid-healthcare
 
 Card number: 5267 3181 8797 5449 (or 4100 2800 0000 1007) 

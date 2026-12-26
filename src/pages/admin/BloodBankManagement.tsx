@@ -30,6 +30,7 @@ import {
   styleOptions,
 } from "../../services/helper/adminHelper/adminManagement.helper"
 import type { AdminBloodBank, AdminBloodBankTab, AdminProviderStatus } from "../../types/type/adminType/AdminManagement.type"
+import { confirmAction } from "../../services/helper/confirm.helper" // CHANGED: themed confirm
 
 const BloodBankManagement = () => {
   // Local copy (UI only, nothing is saved)
@@ -47,9 +48,9 @@ const BloodBankManagement = () => {
   )
   const upcomingCamps = adminCamps.filter((camp) => camp.status === "upcoming").length
 
-  const toggleSuspend = (bank: AdminBloodBank) => {
+  const toggleSuspend = async (bank: AdminBloodBank) => { // CHANGED: async, waits for the answer
     const next: AdminProviderStatus = bank.status === "active" ? "suspended" : "active"
-    if (next === "suspended" && !window.confirm(`Suspend ${bank.name}? It will stop receiving requests.`)) return
+    if (next === "suspended" && !(await confirmAction(`Suspend ${bank.name}? It will stop receiving requests.`))) return // CHANGED: themed dialog
 
     setBanks((prev) => prev.map((item) => (item.id === bank.id ? { ...item, status: next } : item)))
     setMessage(`${bank.name} is now ${adminProviderStatusStyles[next].label.toLowerCase()}.`)

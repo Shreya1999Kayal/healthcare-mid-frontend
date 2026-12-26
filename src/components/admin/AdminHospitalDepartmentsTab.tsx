@@ -15,6 +15,7 @@ import {
 } from "../../store/slice/adminHospitalDetails.slice"
 import type { AdminHospitalTabProps } from "../../types/interface/adminInterface/AdminManagement.interface"
 import type { DepartmentFormValues, HospitalDepartment } from "../../types/type/hospitalType/HospitalDepartment.type"
+import { confirmAction } from "../../services/helper/confirm.helper" // CHANGED: themed confirm
 
 // CHANGED: new file. Departments tab: same DepartmentCard / DepartmentForm as the hospital page, admin API
 const AdminHospitalDepartmentsTab = ({ userId }: AdminHospitalTabProps) => {
@@ -54,7 +55,7 @@ const AdminHospitalDepartmentsTab = ({ userId }: AdminHospitalTabProps) => {
   }
 
   const deleteDepartment = async (department: HospitalDepartment) => {
-    if (!window.confirm(`Delete the ${department.name} department?`)) return
+    if (!(await confirmAction(`Delete the ${department.name} department?`))) return // CHANGED: themed dialog
 
     const response = await dispatch(deleteAdminDepartmentThunk({ userId, id: department.id }))
 

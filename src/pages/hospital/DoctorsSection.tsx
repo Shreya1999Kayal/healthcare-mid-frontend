@@ -18,6 +18,7 @@ import {
   setDoctorSearch,
 } from "../../store/slice/hospitalDoctor.slice" // CHANGED
 import type { HospitalDoctor, HospitalDoctorRequest } from "../../types/type/hospitalType/HospitalDoctor.type" // CHANGED
+import { confirmAction } from "../../services/helper/confirm.helper" // CHANGED: themed confirm
 
 const DoctorsSection = () => {
   const dispatch = useAppDispatch()
@@ -43,7 +44,7 @@ const DoctorsSection = () => {
 
   // CHANGED: removes the link on the backend (doctor account stays)
   const removeDoctor = async (doctor: HospitalDoctor) => {
-    if (!window.confirm(`Remove ${doctor.name} from this hospital?`)) return
+    if (!(await confirmAction(`Remove ${doctor.name} from this hospital?`))) return // CHANGED: themed dialog
 
     const response = await dispatch(removeHospitalDoctorThunk(doctor.id))
 
@@ -55,7 +56,7 @@ const DoctorsSection = () => {
   // CHANGED: pending -> cancel, rejected -> clear (same DELETE route)
   const cancelRequest = async (request: HospitalDoctorRequest) => {
     const text = request.status === "pending" ? `Cancel the request for ${request.name}?` : `Remove ${request.name} from requests?`
-    if (!window.confirm(text)) return
+    if (!(await confirmAction(text))) return // CHANGED: themed dialog
 
     const response = await dispatch(removeHospitalDoctorThunk(request.id))
     if (removeHospitalDoctorThunk.rejected.match(response)) {

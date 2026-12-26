@@ -21,6 +21,7 @@ import type {
   AmbulanceTripValues,
   AmbulanceVehicle,
 } from "../../types/type/hospitalType/HospitalAmbulance.type"
+import { confirmAction } from "../../services/helper/confirm.helper" // CHANGED: themed confirm
 
 // CHANGED: new file. Ambulances tab: same AmbulanceCard / AmbulanceForm as the hospital page, admin API
 const AdminHospitalAmbulancesTab = ({ userId }: AdminHospitalTabProps) => {
@@ -84,7 +85,7 @@ const AdminHospitalAmbulancesTab = ({ userId }: AdminHospitalTabProps) => {
   }
 
   const deleteAmbulance = async (ambulance: AmbulanceVehicle) => {
-    if (!window.confirm(`Delete ambulance ${ambulance.vehicleNo}?`)) return
+    if (!(await confirmAction(`Delete ambulance ${ambulance.vehicleNo}?`))) return // CHANGED: themed dialog
 
     const response = await dispatch(deleteAdminAmbulanceThunk({ userId, id: ambulance.id }))
 

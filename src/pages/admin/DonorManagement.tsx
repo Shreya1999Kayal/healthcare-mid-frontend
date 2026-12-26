@@ -26,6 +26,7 @@ import {
   styleOptions,
 } from "../../services/helper/adminHelper/adminManagement.helper"
 import type { AdminDonor, AdminProviderStatus } from "../../types/type/adminType/AdminManagement.type"
+import { confirmAction } from "../../services/helper/confirm.helper" // CHANGED: themed confirm
 
 const DonorManagement = () => {
   // Local copy (UI only, nothing is saved)
@@ -50,9 +51,9 @@ const DonorManagement = () => {
   const eligibleCount = donors.filter((donor) => getDonorEligibility(donor.lastDonation).eligible).length
   const suspendedCount = donors.filter((donor) => donor.status === "suspended").length
 
-  const toggleSuspend = (donor: AdminDonor) => {
+  const toggleSuspend = async (donor: AdminDonor) => { // CHANGED: async, waits for the answer
     const next: AdminProviderStatus = donor.status === "active" ? "suspended" : "active"
-    if (next === "suspended" && !window.confirm(`Suspend ${donor.name}? They will not get donation requests.`)) return
+    if (next === "suspended" && !(await confirmAction(`Suspend ${donor.name}? They will not get donation requests.`))) return // CHANGED: themed dialog
 
     setDonors((prev) => prev.map((item) => (item.id === donor.id ? { ...item, status: next } : item)))
     setMessage(`${donor.name} is now ${adminProviderStatusStyles[next].label.toLowerCase()}.`)

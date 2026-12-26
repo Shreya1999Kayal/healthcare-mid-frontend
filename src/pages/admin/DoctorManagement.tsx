@@ -33,6 +33,7 @@ import {
   toggleDoctorActiveThunk,
 } from "../../store/slice/adminDoctor.slice"
 import type { AdminDoctorRow } from "../../types/type/adminType/AdminManagement.type"
+import { confirmAction } from "../../services/helper/confirm.helper" // CHANGED: themed confirm
 
 // CHANGED: whole page now uses the API + Redux (mock adminDoctors, useState, Suspend and the modal removed)
 // Same flow as HospitalManagement
@@ -68,7 +69,7 @@ const DoctorManagement = () => {
     )
 
   const toggleActive = async (doctor: AdminDoctorRow) => {
-    if (doctor.isActive && !window.confirm(`Make ${doctor.name} inactive? The doctor will not be able to log in.`)) return
+    if (doctor.isActive && !(await confirmAction(`Make ${doctor.name} inactive? The doctor will not be able to log in.`))) return // CHANGED: themed dialog
 
     const response = await dispatch(toggleDoctorActiveThunk(doctor.userId))
 
@@ -80,7 +81,7 @@ const DoctorManagement = () => {
   }
 
   const deleteDoctor = async (doctor: AdminDoctorRow) => {
-    const sure = window.confirm(
+    const sure = await confirmAction( // CHANGED: themed dialog
       `Delete ${doctor.name}? This permanently deletes the doctor, chambers and schedule. This cannot be undone.`,
     )
     if (!sure) return

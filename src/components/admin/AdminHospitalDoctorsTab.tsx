@@ -17,6 +17,7 @@ import {
 } from "../../store/slice/adminHospitalDetails.slice"
 import type { AdminHospitalTabProps } from "../../types/interface/adminInterface/AdminManagement.interface"
 import type { HospitalDoctorRequest } from "../../types/type/hospitalType/HospitalDoctor.type"
+import { confirmAction } from "../../services/helper/confirm.helper" // CHANGED: themed confirm
 
 // CHANGED: new file. Doctors tab - pending requests (approve / reject) on top, then approved + rejected
 const AdminHospitalDoctorsTab = ({ userId }: AdminHospitalTabProps) => {
@@ -27,7 +28,7 @@ const AdminHospitalDoctorsTab = ({ userId }: AdminHospitalTabProps) => {
   const others = doctorLinks.filter((item) => item.status !== "pending")
 
   const approve = async (item: HospitalDoctorRequest) => {
-    if (!window.confirm(`Approve ${item.name} for this hospital?`)) return
+    if (!(await confirmAction(`Approve ${item.name} for this hospital?`, "Yes, approve", false))) return // CHANGED: themed dialog
 
     const response = await dispatch(approveAdminHospitalDoctorThunk({ userId, id: item.linkId }))
     if (approveAdminHospitalDoctorThunk.fulfilled.match(response)) {

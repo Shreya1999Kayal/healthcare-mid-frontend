@@ -14,6 +14,7 @@ import { useAppDispatch, useAppSelector } from "../../hooks/useRedux"
 import { getMyFavoritesThunk, removeFavoriteThunk, setFavoriteFilter } from "../../store/slice/patientFavorite.slice"
 import type { PatientOutletContext } from "../../types/interface/patientInterface/PatientDashboard.interface"
 import type { PatientFavorite } from "../../types/type/patientType/PatientCare.type"
+import { confirmAction } from "../../services/helper/confirm.helper" // CHANGED: themed confirm
 
 // CHANGED: API + Redux (no useState, no mock list)
 const Favorites = () => {
@@ -35,8 +36,8 @@ const Favorites = () => {
     return { label: "View hospital", to: `${patientPath("findHospitals", patient.id)}/hospital/${item.itemId}` }
   }
 
-  const remove = (item: PatientFavorite) => {
-    if (!window.confirm(`Remove ${item.name} from saved?`)) return
+  const remove = async (item: PatientFavorite) => { // CHANGED: async, waits for the answer
+    if (!(await confirmAction(`Remove ${item.name} from saved?`))) return // CHANGED: themed dialog
     dispatch(removeFavoriteThunk({ id: item.id, itemId: item.itemId }))
   }
 

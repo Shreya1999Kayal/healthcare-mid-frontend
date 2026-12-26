@@ -5,6 +5,7 @@ import { adminRoleLabels, adminVerificationStatusStyles } from "../../constants/
 import { formatAdminDate } from "../../services/helper/adminHelper/adminDashboard.helper"
 import { validateRejectReason } from "../../services/helper/adminHelper/adminVerification.helper"
 import type { AdminReviewModalProps } from "../../types/interface/adminInterface/AdminVerification.interface"
+import { confirmAction } from "../../services/helper/confirm.helper" // CHANGED: themed confirm
 
 const AdminReviewModal = ({ application, onReview, onClose }: AdminReviewModalProps) => {
   const [rejecting, setRejecting] = useState(false)
@@ -14,8 +15,8 @@ const AdminReviewModal = ({ application, onReview, onClose }: AdminReviewModalPr
   const status = adminVerificationStatusStyles[application.status]
   const isPending = application.status === "pending"
 
-  const approve = () => {
-    if (!window.confirm(`Approve ${application.name}? Their dashboard will unlock.`)) return
+  const approve = async () => { // CHANGED: async, waits for the answer
+    if (!(await confirmAction(`Approve ${application.name}? Their dashboard will unlock.`, "Yes, approve", false))) return // CHANGED: themed dialog
     onReview("approved", "")
   }
 

@@ -1,5 +1,6 @@
 import { combineReducers, configureStore, type UnknownAction } from "@reduxjs/toolkit" // CHANGED
 import authReducer, { clearAuthState, logoutUseThunk } from "./slice/auth.slice" // CHANGED
+import confirmReducer from "./slice/confirm.slice" // CHANGED: confirm dialog state
 import hospitalReducer from "./slice/hospital.slice"
 import adminReducer from "./slice/admin.slice"
 import adminHospitalReducer from "./slice/adminHospital.slice"
@@ -82,6 +83,7 @@ import donorSettingsReducer from "./slice/donorSettings.slice"
 // CHANGED: same reducers, now in one combined reducer
 const appReducer = combineReducers({
   auth: authReducer,
+  confirm: confirmReducer, // CHANGED: so ConfirmDialog can read it
   hospital: hospitalReducer,
   admin: adminReducer,
   adminHospital: adminHospitalReducer,

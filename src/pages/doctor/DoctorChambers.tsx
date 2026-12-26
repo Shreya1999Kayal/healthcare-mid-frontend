@@ -23,6 +23,7 @@ import { getDoctorAppointmentsThunk } from "../../store/slice/doctorAppointment.
 import { getChamberCounts, getChamberFormError, toChamberRequest } from "../../services/helper/doctorHelper/doctorChambers.helper"
 import type { DoctorOutletContext } from "../../types/interface/doctorInterface/DoctorDashboard.interface"
 import type { ChamberFormValues, DoctorChamber } from "../../types/type/doctorType/DoctorChambers.type"
+import { confirmAction } from "../../services/helper/confirm.helper" // CHANGED: themed confirm
 
 const DoctorChambers = () => {
   const { chamberId } = useOutletContext<DoctorOutletContext>()
@@ -78,8 +79,8 @@ const DoctorChambers = () => {
     dispatch(toggleChamberAvailabilityThunk({ id: chamber.id, available: !chamber.available }))
   }
 
-  const deleteChamber = (chamber: DoctorChamber) => {
-    if (!window.confirm(`Delete ${chamber.name}?`)) return
+  const deleteChamber = async (chamber: DoctorChamber) => { // CHANGED: async, waits for the answer
+    if (!(await confirmAction(`Delete ${chamber.name}?`, "Yes, delete"))) return // CHANGED: themed dialog
     dispatch(deleteDoctorChamberThunk(chamber.id))
   }
 

@@ -21,6 +21,7 @@ import {
   setReviewTarget, // CHANGED
 } from "../../store/slice/patientReview.slice"
 import type { PatientReviewTab } from "../../types/type/patientType/PatientCare.type"
+import { confirmAction } from "../../services/helper/confirm.helper" // CHANGED: themed confirm
 
 // CHANGED: API instead of mock data, no useState (all in patientReview.slice)
 // doctors + hospitals (completed appointments) and blood banks (delivered blood requests)
@@ -55,8 +56,8 @@ const FeedbackReviews = () => {
     dispatch(createReviewThunk(form))
   }
 
-  const remove = (id: string) => {
-    if (window.confirm("Delete this review?")) {
+  const remove = async (id: string) => { // CHANGED: async, waits for the answer
+    if (await confirmAction("Delete this review?")) { // CHANGED: themed dialog
       dispatch(deleteReviewThunk(id))
     }
   }

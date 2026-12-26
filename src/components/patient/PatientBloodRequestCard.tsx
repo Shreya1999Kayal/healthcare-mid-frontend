@@ -31,6 +31,7 @@ import {
 } from "../../store/slice/patientBloodRequest.slice"
 import type { PatientBloodRequestCardProps } from "../../types/interface/patientInterface/PatientBloodRequest.interface"
 import type { PatientBloodTarget } from "../../types/type/patientType/PatientCare.type"
+import { confirmAction } from "../../services/helper/confirm.helper" // CHANGED: themed confirm
 
 // CHANGED: new file, one request + progress bar + every provider row with its refund
 const PatientBloodRequestCard = ({ request }: PatientBloodRequestCardProps) => {
@@ -51,13 +52,13 @@ const PatientBloodRequestCard = ({ request }: PatientBloodRequestCardProps) => {
   const canCancel = isCancellableBloodRequest(request)
   const pendingCount = countPendingTargets(request)
 
-  const cancelOne = (target: PatientBloodTarget) => {
-    if (!window.confirm(`Cancel the request to ${target.name}? ₹${target.refundAmount} will be refunded.`)) return
+  const cancelOne = async (target: PatientBloodTarget) => { // CHANGED: async, waits for the answer
+    if (!(await confirmAction(`Cancel the request to ${target.name}? ₹${target.refundAmount} will be refunded.`))) return // CHANGED: themed dialog
     dispatch(cancelBloodTargetThunk({ requestId: request.id, targetId: target.id }))
   }
 
-  const cancelAll = () => {
-    if (!window.confirm(`Cancel all ${pendingCount} pending providers? ₹${pendingCount * PATIENT_BLOOD_REFUND} will be refunded.`)) return
+  const cancelAll = async () => { // CHANGED: async, waits for the answer
+    if (!(await confirmAction(`Cancel all ${pendingCount} pending providers? ₹${pendingCount * PATIENT_BLOOD_REFUND} will be refunded.`))) return // CHANGED: themed dialog
     dispatch(cancelBloodRequestThunk(request.id))
   }
 

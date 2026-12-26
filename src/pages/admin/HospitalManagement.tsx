@@ -29,6 +29,7 @@ import {
   toggleHospitalActiveThunk,
 } from "../../store/slice/adminHospital.slice" // CHANGED: open / close dialog actions not needed here any more
 import type { AdminHospital } from "../../types/type/adminType/AdminManagement.type"
+import { confirmAction } from "../../services/helper/confirm.helper" // CHANGED: themed confirm
 
 // Like the Category page in the sample: everything comes from Redux, no useState
 const HospitalManagement = () => {
@@ -42,7 +43,7 @@ const HospitalManagement = () => {
   }, [dispatch, pagination.page, pagination.limit])
 
   const toggleActive = async (hospital: AdminHospital) => {
-    if (hospital.isActive && !window.confirm(`Make ${hospital.name} inactive? It will not be able to log in.`)) return
+    if (hospital.isActive && !(await confirmAction(`Make ${hospital.name} inactive? It will not be able to log in.`))) return // CHANGED: themed dialog
 
     const response = await dispatch(toggleHospitalActiveThunk(hospital.userId))
 
@@ -54,7 +55,7 @@ const HospitalManagement = () => {
   }
 
   const deleteHospital = async (hospital: AdminHospital) => {
-    const sure = window.confirm(
+    const sure = await confirmAction( // CHANGED: themed dialog
       `Delete ${hospital.name}? This permanently deletes the hospital and all its data. This cannot be undone.`,
     )
     if (!sure) return

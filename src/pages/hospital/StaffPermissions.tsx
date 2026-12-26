@@ -10,6 +10,7 @@ import { filterStaff, toStaffForm } from "../../services/helper/hospitalHelper/h
 import { useAppDispatch, useAppSelector } from "../../hooks/useRedux" // CHANGED
 import { deleteStaffThunk, getStaffThunk, saveStaffThunk } from "../../store/slice/hospital.slice" // CHANGED
 import type { HospitalStaff, StaffFilter, StaffFormValues, StaffStatus } from "../../types/type/hospitalType/HospitalStaff.type"
+import { confirmAction } from "../../services/helper/confirm.helper" // CHANGED: themed confirm
 
 const StaffPermissions = () => {
   const dispatch = useAppDispatch() // CHANGED
@@ -74,7 +75,7 @@ const StaffPermissions = () => {
 
   // CHANGED: deletes on the backend
   const removeStaff = async (member: HospitalStaff) => {
-    if (!window.confirm(`Delete ${member.name}?`)) return
+    if (!(await confirmAction(`Delete ${member.name}?`))) return // CHANGED: themed dialog
 
     const response = await dispatch(deleteStaffThunk(member.id))
 

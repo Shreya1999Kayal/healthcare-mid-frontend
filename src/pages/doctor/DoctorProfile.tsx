@@ -10,6 +10,7 @@ import {
 } from "../../store/slice/doctor.slice"
 import { toProfileUpdateRequest } from "../../services/helper/doctorHelper/doctorProfile.helper"
 import type { ProfileFormValues } from "../../types/type/doctorType/DoctorProfile.type"
+import { confirmAction } from "../../services/helper/confirm.helper" // CHANGED: themed confirm
 
 const DoctorProfile = () => {
   const dispatch = useAppDispatch()
@@ -47,7 +48,7 @@ const DoctorProfile = () => {
   }
 
   const deletePhoto = async () => {
-    if (!window.confirm("Remove your profile photo?")) return
+    if (!(await confirmAction("Remove your profile photo?"))) return // CHANGED: themed dialog
     try {
       const response = await dispatch(deleteDoctorPhotoThunk()).unwrap()
       setMessage(response.message)

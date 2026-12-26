@@ -29,6 +29,7 @@ import {
 } from "../../store/slice/patient.slice" // CHANGED
 import type { PatientOutletContext } from "../../types/interface/patientInterface/PatientDashboard.interface"
 import type { PatientProfileValues } from "../../types/type/patientType/PatientDashboard.type"
+import { confirmAction } from "../../services/helper/confirm.helper" // CHANGED: themed confirm
 
 const PatientProfile = () => {
   const { patient } = useOutletContext<PatientOutletContext>() // CHANGED: only for the patient id
@@ -80,13 +81,13 @@ const PatientProfile = () => {
     dispatch(uploadPatientPhotoThunk(file))
   }
 
-  const removePhoto = () => {
-    if (!window.confirm("Remove your profile photo?")) return
+  const removePhoto = async () => { // CHANGED: async, waits for the answer
+    if (!(await confirmAction("Remove your profile photo?"))) return // CHANGED: themed dialog
     dispatch(deletePatientPhotoThunk())
   }
 
-  const removeProfile = () => {
-    if (!window.confirm("Delete your profile? Your photo will be removed too.")) return
+  const removeProfile = async () => { // CHANGED: async, waits for the answer
+    if (!(await confirmAction("Delete your profile? Your photo will be removed too."))) return // CHANGED: themed dialog
     dispatch(deletePatientProfileThunk())
   }
 

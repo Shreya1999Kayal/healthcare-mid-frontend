@@ -15,6 +15,7 @@ import {
 } from "../../store/slice/adminHospitalDetails.slice"
 import type { AdminHospitalTabProps } from "../../types/interface/adminInterface/AdminManagement.interface"
 import type { BranchFormValues, HospitalBranch } from "../../types/type/hospitalType/HospitalBranch.type"
+import { confirmAction } from "../../services/helper/confirm.helper" // CHANGED: themed confirm
 
 // CHANGED: new file. Branches tab: same BranchCard / BranchForm as the hospital page, admin API
 const AdminHospitalBranchesTab = ({ userId }: AdminHospitalTabProps) => {
@@ -54,7 +55,7 @@ const AdminHospitalBranchesTab = ({ userId }: AdminHospitalTabProps) => {
   }
 
   const deleteBranch = async (branch: HospitalBranch) => {
-    if (!window.confirm(`Delete the ${branch.name} branch?`)) return
+    if (!(await confirmAction(`Delete the ${branch.name} branch?`))) return // CHANGED: themed dialog
 
     const response = await dispatch(deleteAdminBranchThunk({ userId, id: branch.id }))
 

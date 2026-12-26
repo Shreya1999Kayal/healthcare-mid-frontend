@@ -12,6 +12,7 @@ import { getDoctorQueueThunk, updateDoctorQueueThunk } from "../../store/slice/d
 import { updateDoctorAppointmentStatusThunk } from "../../store/slice/doctorAppointment.slice" // CHANGED
 import type { DoctorOutletContext } from "../../types/interface/doctorInterface/DoctorDashboard.interface"
 import type { QueueAction } from "../../types/type/doctorType/DoctorQueue.type"
+import { confirmAction } from "../../services/helper/confirm.helper" // CHANGED: themed confirm
 
 const DoctorQueue = () => {
   const { chamberId } = useOutletContext<DoctorOutletContext>()
@@ -38,7 +39,7 @@ const DoctorQueue = () => {
 
   // CHANGED: same API as the Appointments page, then reload the queue
   const handleNoShow = async (id: string) => {
-    if (!window.confirm("Mark this patient as no-show? There is no refund and it can't be undone.")) return
+    if (!(await confirmAction("Mark this patient as no-show? There is no refund and it can't be undone."))) return // CHANGED: themed dialog
 
     const response = await dispatch(updateDoctorAppointmentStatusThunk({ id, data: { status: "no-show" } }))
     if (updateDoctorAppointmentStatusThunk.fulfilled.match(response)) {

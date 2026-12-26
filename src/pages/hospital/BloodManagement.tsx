@@ -39,6 +39,7 @@ import type {
   HospitalBloodRequest, // CHANGED: BloodStockItem not needed here any more
 } from "../../types/type/hospitalType/HospitalBlood.type"
 import type { HospitalPatientBloodRequest } from "../../types/type/hospitalType/HospitalBlood.type" // CHANGED
+import { confirmAction } from "../../services/helper/confirm.helper" // CHANGED: themed confirm
 
 const BloodManagement = () => {
   const dispatch = useAppDispatch() // CHANGED
@@ -97,7 +98,7 @@ const BloodManagement = () => {
 
   // CHANGED: cancel on the API (frees reserved units at the bank)
   const cancelRequest = async (request: HospitalBloodRequest) => {
-    if (!window.confirm(`Cancel the ${request.group} request for ${request.patient}?`)) return
+    if (!(await confirmAction(`Cancel the ${request.group} request for ${request.patient}?`))) return // CHANGED: themed dialog
     const response = await dispatch(cancelHospitalBloodRequestThunk(request.id))
     if (cancelHospitalBloodRequestThunk.fulfilled.match(response)) {
       setMessage(response.payload.message)
@@ -108,7 +109,7 @@ const BloodManagement = () => {
 
   // CHANGED: accept -> backend takes units out of your stock, so reload the stock
   const acceptPatientRequest = async (request: HospitalPatientBloodRequest) => {
-    if (!window.confirm(`Accept ${request.units} unit(s) of ${request.group} for ${request.patient}?`)) return
+    if (!(await confirmAction(`Accept ${request.units} unit(s) of ${request.group} for ${request.patient}?`, "Yes, accept", false))) return // CHANGED: themed dialog
     const response = await dispatch(acceptPatientBloodRequestThunk(request.id))
     if (acceptPatientBloodRequestThunk.fulfilled.match(response)) {
       dispatch(getBloodStockThunk())

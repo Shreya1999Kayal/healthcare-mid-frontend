@@ -1,5 +1,6 @@
 import { useEffect } from "react"
 import { useOutletContext, useSearchParams } from "react-router-dom"
+import { toast } from "sonner" // CHANGED: error is seen even when scrolled down
 import LeaveManager from "../../components/doctor/LeaveManager"
 import SlotPreview from "../../components/doctor/SlotPreview"
 import SpecialScheduleManager from "../../components/doctor/SpecialScheduleManager"
@@ -25,6 +26,7 @@ import {
 import { toDashboardChambers } from "../../services/helper/doctorHelper/doctorChambers.helper" // CHANGED
 import { getLeaveFormError, getScheduleFormError, getSpecialFormError } from "../../services/helper/doctorHelper/doctorSchedule.helper" // CHANGED
 import type { DoctorOutletContext } from "../../types/interface/doctorInterface/DoctorDashboard.interface"
+import { confirmAction } from "../../services/helper/confirm.helper" // CHANGED: themed confirm
 
 const DoctorScheduleSlots = () => {
   const { chamberId } = useOutletContext<DoctorOutletContext>()
@@ -91,30 +93,37 @@ const DoctorScheduleSlots = () => {
     if (!addDoctorLeaveThunk.rejected.match(response)) return
 
     const data = response.payload?.data as { bookedCount?: number } | undefined
-    if (!data?.bookedCount) return // other error, already shown on the page
+    if (!data?.bookedCount) {
+      toast.error(response.payload?.message ?? "Could not block the dates.") // CHANGED: e.g. special day clash
+      return
+    }
 
-    const isSure = window.confirm(
+    const isSure = await confirmAction( // CHANGED: themed dialog
       `Patients booked on these dates: ${data.bookedCount}. Cancel their bookings and refund paid ones?`,
     )
     if (isSure) dispatch(addDoctorLeaveThunk({ ...leaveForm, cancelBookings: true }))
   }
 
-  const removeLeave = (id: string) => {
-    if (!window.confirm("Remove this leave?")) return
+  const removeLeave = async (id: string) => { // CHANGED: async, waits for the answer
+    if (!(await confirmAction("Remove this leave?"))) return // CHANGED: themed dialog
     dispatch(removeDoctorLeaveThunk(id))
   }
 
-  const addSpecial = () => {
+  const addSpecial = async () => { // CHANGED: async, waits for the API answer
     const error = getSpecialFormError(specialForm)
     if (error) {
       dispatch(setScheduleError(error))
       return
     }
-    dispatch(addDoctorSpecialThunk({ ...specialForm, chamberId: activeChamberId }))
+
+    const response = await dispatch(addDoctorSpecialThunk({ ...specialForm, chamberId: activeChamberId }))
+    if (addDoctorSpecialThunk.rejected.match(response)) {
+      toast.error(response.payload?.message ?? "Could not add the special day.") // CHANGED: e.g. leave clash
+    }
   }
 
-  const removeSpecial = (id: string) => {
-    if (!window.confirm("Remove this special day?")) return
+  const removeSpecial = async (id: string) => { // CHANGED: async, waits for the answer
+    if (!(await confirmAction("Remove this special day?"))) return // CHANGED: themed dialog
     dispatch(removeDoctorSpecialThunk(id))
   }
 

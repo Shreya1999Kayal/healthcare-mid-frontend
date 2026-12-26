@@ -31,6 +31,7 @@ import {
   toggleUserBlockThunk,
 } from "../../store/slice/adminUser.slice"
 import type { AdminUser } from "../../types/type/adminType/AdminManagement.type"
+import { confirmAction } from "../../services/helper/confirm.helper" // CHANGED: themed confirm
 
 // CHANGED: whole page now uses the API + Redux (mock adminUsers and useState removed)
 // Same flow as DoctorManagement
@@ -53,7 +54,7 @@ const UserManagement = () => {
 
   // CHANGED: saves on the backend
   const toggleBlock = async (user: AdminUser) => {
-    if (user.status === "active" && !window.confirm(`Block ${user.name}? They will not be able to log in.`)) return
+    if (user.status === "active" && !(await confirmAction(`Block ${user.name}? They will not be able to log in.`))) return // CHANGED: themed dialog
 
     const response = await dispatch(toggleUserBlockThunk(user.id))
 

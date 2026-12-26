@@ -15,6 +15,7 @@ import {
   updateBranchStatusThunk,
 } from "../../store/slice/hospital.slice" // CHANGED
 import type { BranchFilter, BranchFormValues, HospitalBranch } from "../../types/type/hospitalType/HospitalBranch.type"
+import { confirmAction } from "../../services/helper/confirm.helper" // CHANGED: themed confirm
 
 const Branches = () => {
   const dispatch = useAppDispatch() // CHANGED
@@ -67,7 +68,7 @@ const Branches = () => {
 
   // CHANGED: deletes on the backend
   const deleteBranch = async (branch: HospitalBranch) => {
-    if (!window.confirm(`Delete ${branch.name}?`)) return
+    if (!(await confirmAction(`Delete ${branch.name}?`))) return // CHANGED: themed dialog
 
     const response = await dispatch(deleteBranchThunk(branch.id))
 

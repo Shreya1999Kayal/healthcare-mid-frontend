@@ -22,6 +22,7 @@ import type {
   AmbulanceTripValues,
   AmbulanceVehicle,
 } from "../../types/type/hospitalType/HospitalAmbulance.type" // CHANGED: AmbulanceTrip -> AmbulanceTripValues
+import { confirmAction } from "../../services/helper/confirm.helper" // CHANGED: themed confirm
 
 const Ambulances = () => {
   const dispatch = useAppDispatch() // CHANGED
@@ -73,7 +74,7 @@ const Ambulances = () => {
 
   // CHANGED: deletes on the backend
   const deleteAmbulance = async (ambulance: AmbulanceVehicle) => {
-    if (!window.confirm(`Delete ambulance ${ambulance.vehicleNo}?`)) return
+    if (!(await confirmAction(`Delete ambulance ${ambulance.vehicleNo}?`))) return // CHANGED: themed dialog
 
     const response = await dispatch(deleteAmbulanceThunk(ambulance.id))
 

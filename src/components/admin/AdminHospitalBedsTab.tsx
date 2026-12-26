@@ -15,6 +15,7 @@ import {
 } from "../../store/slice/adminHospitalDetails.slice"
 import type { AdminHospitalTabProps } from "../../types/interface/adminInterface/AdminManagement.interface"
 import type { HospitalWard, WardFormValues } from "../../types/type/hospitalType/HospitalBed.type"
+import { confirmAction } from "../../services/helper/confirm.helper" // CHANGED: themed confirm
 
 // CHANGED: new file. Beds and ICU tab: same WardCard / WardForm as the hospital page, admin API
 const AdminHospitalBedsTab = ({ userId }: AdminHospitalTabProps) => {
@@ -51,7 +52,7 @@ const AdminHospitalBedsTab = ({ userId }: AdminHospitalTabProps) => {
   }
 
   const deleteWard = async (ward: HospitalWard) => {
-    if (!window.confirm(`Delete ${ward.name}?`)) return
+    if (!(await confirmAction(`Delete ${ward.name}?`))) return // CHANGED: themed dialog
 
     const response = await dispatch(deleteAdminWardThunk({ userId, id: ward.id }))
 

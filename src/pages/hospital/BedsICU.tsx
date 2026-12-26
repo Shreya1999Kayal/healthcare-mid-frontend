@@ -21,6 +21,7 @@ import {
   saveWardThunk,
 } from "../../store/slice/hospital.slice" // CHANGED
 import type { HospitalWard, WardFilter, WardFormValues } from "../../types/type/hospitalType/HospitalBed.type"
+import { confirmAction } from "../../services/helper/confirm.helper" // CHANGED: themed confirm
 
 const BedsICU = () => {
   const dispatch = useAppDispatch() // CHANGED
@@ -80,7 +81,7 @@ const BedsICU = () => {
 
   // CHANGED: deletes on the backend
   const deleteWard = async (ward: HospitalWard) => {
-    if (!window.confirm(`Delete ${ward.name}?`)) return
+    if (!(await confirmAction(`Delete ${ward.name}?`))) return // CHANGED: themed dialog
 
     const response = await dispatch(deleteWardThunk(ward.id))
 

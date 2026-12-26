@@ -19,6 +19,7 @@ import type {
   DoctorApiStatus,
   DoctorAppointmentStatusPayload,
 } from "../../types/type/doctorType/DoctorAppointments.type"
+import { confirmAction } from "../../services/helper/confirm.helper" // CHANGED: themed confirm
 
 const DoctorAppointments = () => {
   const { chamberId } = useOutletContext<DoctorOutletContext>()
@@ -45,11 +46,11 @@ const DoctorAppointments = () => {
   }))
   const requests = chamberAppointments.filter((appointment) => appointment.status === "pending").length
 
-  const changeStatus = (appointmentId: string, next: DoctorApiStatus) => {
+  const changeStatus = async (appointmentId: string, next: DoctorApiStatus) => { // CHANGED: async, waits for the answer
     if (next === "pending") return
     // CHANGED: cancel refunds a paid booking and can't be undone, so ask first
-    if (next === "cancelled" && !window.confirm("Cancel this appointment? A paid booking will be refunded and it can't be undone.")) return
-    if (next === "no-show" && !window.confirm("Mark this patient as no-show? There is no refund and it can't be undone.")) return
+    if (next === "cancelled" && !(await confirmAction("Cancel this appointment? A paid booking will be refunded and it can't be undone."))) return // CHANGED: themed dialog
+    if (next === "no-show" && !(await confirmAction("Mark this patient as no-show? There is no refund and it can't be undone."))) return // CHANGED: themed dialog
     const data: DoctorAppointmentStatusPayload = { status: next }
     dispatch(updateDoctorAppointmentStatusThunk({ id: appointmentId, data }))
   }

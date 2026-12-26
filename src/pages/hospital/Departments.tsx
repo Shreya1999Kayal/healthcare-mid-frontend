@@ -15,6 +15,7 @@ import {
   updateDepartmentStatusThunk,
 } from "../../store/slice/hospital.slice" // CHANGED
 import type { DepartmentFilter, DepartmentFormValues, HospitalDepartment } from "../../types/type/hospitalType/HospitalDepartment.type"
+import { confirmAction } from "../../services/helper/confirm.helper" // CHANGED: themed confirm
 
 const Departments = () => {
   const dispatch = useAppDispatch() // CHANGED
@@ -67,7 +68,7 @@ const Departments = () => {
 
   // CHANGED: deletes on the backend
   const deleteDepartment = async (department: HospitalDepartment) => {
-    if (!window.confirm(`Delete the ${department.name} department?`)) return
+    if (!(await confirmAction(`Delete the ${department.name} department?`))) return // CHANGED: themed dialog
 
     const response = await dispatch(deleteDepartmentThunk(department.id))
 

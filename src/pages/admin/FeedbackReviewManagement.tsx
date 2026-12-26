@@ -27,6 +27,7 @@ import {
   setTarget,
 } from "../../store/slice/adminFeedback.slice" // CHANGED
 import type { AdminFeedback } from "../../types/type/adminType/AdminManagement.type"
+import { confirmAction } from "../../services/helper/confirm.helper" // CHANGED: themed confirm
 
 // CHANGED: whole page now uses the API + Redux (mock data and useState removed)
 // Reviews are published only after the admin approves them; the admin cannot edit them
@@ -51,7 +52,7 @@ const FeedbackReviewManagement = () => {
 
   // CHANGED: after approve / reject, reload so the row leaves Pending and the counts change
   const approve = async (review: AdminFeedback) => {
-    if (!window.confirm(`Publish the review by ${review.author} for ${review.targetName}?`)) return
+    if (!(await confirmAction(`Publish the review by ${review.author} for ${review.targetName}?`, "Yes, approve", false))) return // CHANGED: themed dialog
     const result = await dispatch(moderateAdminFeedbackThunk({ id: review.id, status: "approved", adminNote: "" }))
     if (moderateAdminFeedbackThunk.fulfilled.match(result)) loadReviews()
   }
