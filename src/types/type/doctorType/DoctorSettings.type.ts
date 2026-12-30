@@ -17,7 +17,7 @@ export type DoctorSettings = {
 
 // Section 3 on the page
 // CHANGED: slotDuration and language removed, nothing used them
-export type PracticeSettings = Pick<DoctorSettings, "acceptNewPatients" | "showPhone" | "showEmail">
+export type PracticeSettings = Pick<DoctorSettings, "acceptNewPatients"> // CHANGED: showPhone and showEmail removed
 
 // Only the keys whose value is true/false (used for the switch lists)
 export type BooleanSettingKey = {

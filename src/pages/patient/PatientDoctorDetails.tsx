@@ -2,6 +2,7 @@ import { useEffect } from "react"
 import { Link, useOutletContext, useParams } from "react-router-dom"
 import { ArrowLeft, Building2, Mail, MapPin, Phone, Star, Stethoscope } from "lucide-react"
 import PatientAvatar from "../../components/patient/PatientAvatar"
+import PatientChamberTimings from "../../components/patient/PatientChamberTimings" // CHANGED
 import PatientSaveButton from "../../components/patient/PatientSaveButton" // CHANGED
 import PatientPayConfirm from "../../components/patient/PatientPayConfirm" // CHANGED
 import {
@@ -227,6 +228,9 @@ const PatientDoctorDetails = () => {
                     <span>Chamber fee: {formatPatientFee(chamber.fee)}</span>
                   </div>
                 ))}
+
+              {/* CHANGED: weekly timing, special days and leaves */}
+              {pickedChamber && <PatientChamberTimings timings={pickedChamber.timings} />}
 
               {/* date */}
               <label className="flex w-fit flex-col gap-1 text-sm font-semibold text-patient-navy">

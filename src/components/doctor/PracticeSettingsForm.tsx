@@ -10,9 +10,7 @@ const PracticeSettingsForm = ({ settings, isSaving, onSave }: PracticeSettingsFo
   // CHANGED: no fee / consultation type here (they are on Profile)
   // CHANGED: slotDuration and language removed (slot length is set per chamber in Schedule)
   const [form, setForm] = useState<PracticeSettings>({
-    acceptNewPatients: settings.acceptNewPatients,
-    showPhone: settings.showPhone,
-    showEmail: settings.showEmail,
+    acceptNewPatients: settings.acceptNewPatients, // CHANGED: showPhone and showEmail removed
   })
 
   const toggle = (key: BooleanSettingKey) => {

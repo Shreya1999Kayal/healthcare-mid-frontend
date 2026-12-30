@@ -24,6 +24,5 @@ export const slotDurationOptions: SlotDuration[] = [15, 30, 45, 60]
 // Section 3: Practice and privacy (switches only, the selects are in the form)
 export const practiceSwitches: SettingSwitch[] = [
   { key: "acceptNewPatients", label: "Accept new patients", hint: "Turn off to stop new bookings." },
-  { key: "showPhone", label: "Show phone on public profile", hint: "Patients can see your phone number." },
-  { key: "showEmail", label: "Show email on public profile", hint: "Patients can see your email." },
+  // CHANGED: showPhone and showEmail removed
 ]

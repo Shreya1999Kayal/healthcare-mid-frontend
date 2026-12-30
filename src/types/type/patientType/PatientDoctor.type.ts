@@ -30,6 +30,13 @@ export type ApiPatientDoctorReview = {
   createdAt: string
 }
 
+// CHANGED: new, timings of one chamber
+export type PatientChamberTimingsData = {
+  weekly: { days: string[]; start: string; end: string } | null
+  specialDays: { id: string; date: string; start: string; end: string; note: string }[]
+  leaves: { id: string; from: string; to: string }[]
+}
+
 export type ApiPatientDoctorChamber = {
   id: string
   chamberType: string // "hospital" | "clinic"
@@ -39,6 +46,7 @@ export type ApiPatientDoctorChamber = {
   room: string
   fee: number
   available: boolean
+  timings: PatientChamberTimingsData // CHANGED
 }
 
 // Details page

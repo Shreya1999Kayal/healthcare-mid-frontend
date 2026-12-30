@@ -87,7 +87,7 @@ const DoctorSettings = () => {
 
       {settings && (
         // CHANGED: removed the Notifications SettingsSection; appointment reminders will go in the Notifications section later
-        <SettingsSection title="Practice and privacy" description="Booking and what patients can see.">
+        <SettingsSection title="Practice" description="Control new bookings."> {/* CHANGED: privacy text removed */}
           <PracticeSettingsForm settings={settings} isSaving={isSettingsSaving} onSave={saveSettings} />
         </SettingsSection>
       )}
