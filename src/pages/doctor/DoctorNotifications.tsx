@@ -32,9 +32,15 @@ const DoctorNotifications = () => {
 
   const visibleNotifications = filterNotifications(notifications, readFilter, typeFilter)
   const unreadInList = notifications.filter((notification) => !notification.isRead).length // CHANGED: isRead
+  // CHANGED: count for each tab
+  const tabCounts = {
+    all: notifications.length,
+    unread: unreadInList,
+    read: notifications.length - unreadInList,
+  }
   const tabs = notificationReadTabs.map((tab) => ({
     ...tab,
-    count: tab.id === "unread" ? unreadInList : notifications.length,
+    count: tabCounts[tab.id], // CHANGED
   }))
 
   // CHANGED: only unread ones call the API

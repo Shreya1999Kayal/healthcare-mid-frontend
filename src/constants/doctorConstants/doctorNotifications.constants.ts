@@ -9,6 +9,7 @@ export const ALL_TYPES = "all"
 export const notificationReadTabs: DoctorTabOption<NotificationReadFilter>[] = [
   { id: "all", label: "All" },
   { id: "unread", label: "Unread" },
+  { id: "read", label: "Read" }, // CHANGED: new tab
 ]
 
 export const notificationTypeStyles: Record<DoctorNotificationType, NotificationTypeStyle> = {

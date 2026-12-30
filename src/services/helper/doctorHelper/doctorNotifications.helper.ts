@@ -8,10 +8,12 @@ export const filterNotifications = (
   readFilter: NotificationReadFilter,
   typeFilter: NotificationTypeFilter,
 ) =>
-  notifications.filter(
-    (notification) =>
-      (readFilter === "all" || !notification.isRead) && (typeFilter === ALL_TYPES || notification.type === typeFilter), // CHANGED: unread -> !isRead
-  )
+  notifications.filter((notification) => {
+    // CHANGED: each tab has its own check
+    if (readFilter === "unread" && notification.isRead) return false
+    if (readFilter === "read" && !notification.isRead) return false
+    return typeFilter === ALL_TYPES || notification.type === typeFilter
+  })
 
 // CHANGED: API -> list
 export const getDoctorNotificationsFromResponse = (response: ApiResponse) => {
