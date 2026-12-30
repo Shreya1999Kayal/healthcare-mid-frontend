@@ -2,11 +2,12 @@ import { useEffect } from "react"
 import { Link, useOutletContext, useParams } from "react-router-dom"
 import { ArrowLeft, MapPin, Navigation, Phone, Siren, Star } from "lucide-react" // CHANGED: Clock, UserRound removed
 import PatientAvatar from "../../components/patient/PatientAvatar"
+import PatientHospitalBeds from "../../components/patient/PatientHospitalBeds" // CHANGED
 import PatientHospitalDepartments from "../../components/patient/PatientHospitalDepartments" // CHANGED
 import PatientHospitalHeader from "../../components/patient/PatientHospitalHeader" // CHANGED
 import PatientHospitalOverview from "../../components/patient/PatientHospitalOverview" // CHANGED
 import { patientCardClass, patientOutlineButtonClass, patientPrimaryButtonClass } from "../../constants/patientConstants/patientDashboard.constants" // CHANGED
-import { patientBedCategoryLabel, patientHospitalTabs } from "../../constants/patientConstants/patientHospital.constants"
+import { patientHospitalTabs } from "../../constants/patientConstants/patientHospital.constants" // CHANGED: patientBedCategoryLabel removed
 import { toDateOnly } from "../../services/helper/patientHelper/patientCare.helper" // CHANGED
 import { formatPatientDate, patientPath } from "../../services/helper/patientHelper/patientDashboard.helper" // CHANGED
 import { getDirectionsLink } from "../../services/helper/common/map.helper" // CHANGED
@@ -133,40 +134,8 @@ const PatientHospitalDetails = () => {
           </div>
         ))}
 
-      {/* Beds and ICU */}
-      {activeTab === "beds" &&
-        (hospital.beds.length === 0 ? (
-          <div className={`${patientCardClass} text-center text-sm text-patient-muted`}>No bed details yet.</div>
-        ) : (
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {hospital.beds.map((item) => (
-              <div key={item.category} className={`${patientCardClass} flex flex-col gap-3`}>
-                {/* CHANGED: free / full badge, bar, price and ventilators */}
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="font-bold text-patient-navy">{patientBedCategoryLabel[item.category] ?? item.category}</h3>
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
-                      item.free > 0 ? "bg-patient-bg text-patient-primary-dark" : "bg-red-50 text-red-600"
-                    }`}
-                  >
-                    {item.free > 0 ? "Available" : "Full"}
-                  </span>
-                </div>
-                <p className="text-sm text-patient-muted">
-                  <span className="text-2xl font-bold text-patient-navy">{item.free}</span> free of {item.total}
-                </p>
-                {/* green part = free beds */}
-                <div className="h-2 overflow-hidden rounded-full bg-patient-bg-soft">
-                  <div className="h-full bg-patient-primary" style={{ width: `${(item.free / item.total) * 100}%` }} />
-                </div>
-                <p className="text-sm text-patient-muted">
-                  From {formatPatientFee(item.priceFrom)} per day
-                  {item.ventilators > 0 && ` · ${item.ventilators} ventilator(s)`}
-                </p>
-              </div>
-            ))}
-          </div>
-        ))}
+      {/* CHANGED: beds moved to its own component */}
+      {activeTab === "beds" && <PatientHospitalBeds hospital={hospital} />}
 
       {/* Doctors -> same details page as Find Doctors */}
       {activeTab === "doctors" &&

@@ -71,6 +71,19 @@ export type ApiPatientHospitalDoctor = {
   inPersonFee: number
 }
 
+// CHANGED: new, one ward with full details
+export type ApiPatientHospitalWard = {
+  id: string
+  name: string
+  category: string
+  floor: string
+  total: number
+  occupied: number
+  free: number
+  pricePerDay: number
+  ventilators: number
+}
+
 // Details page
 export type ApiPatientHospitalDetails = ApiPatientHospitalCard & {
   establishedYear: number
@@ -81,6 +94,7 @@ export type ApiPatientHospitalDetails = ApiPatientHospitalCard & {
   departmentList: ApiPatientHospitalDepartment[]
   branches: ApiPatientHospitalBranch[]
   beds: ApiPatientHospitalBed[]
+  wards: ApiPatientHospitalWard[] // CHANGED
   doctors: ApiPatientHospitalDoctor[]
 
   // CHANGED: hospital Profile details + reviews
