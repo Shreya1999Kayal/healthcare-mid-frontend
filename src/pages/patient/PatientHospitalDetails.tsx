@@ -1,12 +1,16 @@
 import { useEffect } from "react"
 import { Link, useOutletContext, useParams } from "react-router-dom"
-import { ArrowLeft, Building2, Mail, MapPin, Phone, Siren } from "lucide-react"
+import { ArrowLeft, MapPin, Navigation, Phone, Siren, Star } from "lucide-react" // CHANGED: Clock, UserRound removed
 import PatientAvatar from "../../components/patient/PatientAvatar"
-import PatientSaveButton from "../../components/patient/PatientSaveButton" // CHANGED
-import { patientCardClass, patientPrimaryButtonClass } from "../../constants/patientConstants/patientDashboard.constants"
+import PatientHospitalDepartments from "../../components/patient/PatientHospitalDepartments" // CHANGED
+import PatientHospitalHeader from "../../components/patient/PatientHospitalHeader" // CHANGED
+import PatientHospitalOverview from "../../components/patient/PatientHospitalOverview" // CHANGED
+import { patientCardClass, patientOutlineButtonClass, patientPrimaryButtonClass } from "../../constants/patientConstants/patientDashboard.constants" // CHANGED
 import { patientBedCategoryLabel, patientHospitalTabs } from "../../constants/patientConstants/patientHospital.constants"
-import { patientPath } from "../../services/helper/patientHelper/patientDashboard.helper"
-import { formatPatientFee, joinOrDash } from "../../services/helper/patientHelper/patientDoctor.helper"
+import { toDateOnly } from "../../services/helper/patientHelper/patientCare.helper" // CHANGED
+import { formatPatientDate, patientPath } from "../../services/helper/patientHelper/patientDashboard.helper" // CHANGED
+import { getDirectionsLink } from "../../services/helper/common/map.helper" // CHANGED
+import { formatPatientFee } from "../../services/helper/patientHelper/patientDoctor.helper" // CHANGED: joinOrDash removed
 import { useAppDispatch, useAppSelector } from "../../hooks/useRedux"
 import {
   clearPatientSelectedHospital,
@@ -15,7 +19,7 @@ import {
 } from "../../store/slice/patientHospital.slice"
 import type { PatientOutletContext } from "../../types/interface/patientInterface/PatientDashboard.interface"
 
-// CHANGED: new file, one verified hospital with tab pills (read only)
+// One verified hospital with tab pills (read only)
 const PatientHospitalDetails = () => {
   const { patient } = useOutletContext<PatientOutletContext>()
   const { hospitalId = "" } = useParams()
@@ -48,31 +52,22 @@ const PatientHospitalDetails = () => {
     )
   }
 
+  // CHANGED: number shown on each tab pill (overview has none)
+  const tabCounts = {
+    overview: 0,
+    departments: hospital.departmentList.length,
+    branches: hospital.branches.length,
+    beds: hospital.freeBeds,
+    doctors: hospital.doctors.length,
+    reviews: hospital.totalReviews,
+  }
+
   return (
     <div className="flex flex-col gap-6">
       {backLink}
 
-      {/* Header */}
-      <div className={`${patientCardClass} flex flex-col gap-3 md:flex-row md:items-center`}>
-        <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full bg-patient-bg text-patient-primary">
-          <Building2 size={30} />
-        </div>
-        <div className="flex-1">
-          <h1 className="text-2xl font-bold text-patient-navy">{hospital.name}</h1>
-          <p className="text-sm text-patient-primary">
-            {hospital.hospitalType} · {hospital.ownership} · Since {hospital.establishedYear}
-          </p>
-          <p className="flex items-center gap-2 text-sm text-patient-muted">
-            <MapPin size={15} /> {hospital.address}, {hospital.city} - {hospital.pincode}
-          </p>
-        </div>
-        <PatientSaveButton favoriteType="hospital" itemId={hospital.id} /> {/* CHANGED */}
-        {hospital.emergency && (
-          <span className="inline-flex items-center gap-1 rounded-full bg-red-50 px-3 py-1 text-sm font-semibold text-red-600">
-            <Siren size={14} /> 24x7 Emergency
-          </span>
-        )}
-      </div>
+      {/* CHANGED: header moved to its own component */}
+      <PatientHospitalHeader hospital={hospital} />
 
       {/* Tab pills */}
       <div className="flex flex-wrap gap-2">
@@ -88,46 +83,16 @@ const PatientHospitalDetails = () => {
             }`}
           >
             {tab.label}
+            {tabCounts[tab.value] > 0 && ` (${tabCounts[tab.value]}${tab.value === "beds" ? " free" : ""})`} {/* CHANGED */}
           </button>
         ))}
       </div>
 
-      {/* Overview */}
-      {activeTab === "overview" && (
-        <div className={`${patientCardClass} grid grid-cols-1 gap-3 text-sm text-patient-navy md:grid-cols-2`}>
-          <span className="flex items-center gap-2">
-            <Phone size={15} /> {hospital.phone}
-          </span>
-          <span className="flex items-center gap-2">
-            <Siren size={15} /> Emergency: {hospital.emergencyPhone}
-          </span>
-          <span className="flex items-center gap-2">
-            <Mail size={15} /> {hospital.email}
-          </span>
-          <span>Total beds: {hospital.totalBeds} ({hospital.freeBeds} free)</span>
-          <span>Branches: {hospital.branchCount}</span>
-          <span>Departments: {joinOrDash(hospital.departments)}</span>
-        </div>
-      )}
+      {/* CHANGED: overview moved to its own component */}
+      {activeTab === "overview" && <PatientHospitalOverview hospital={hospital} />}
 
-      {/* Departments */}
-      {activeTab === "departments" &&
-        (hospital.departmentList.length === 0 ? (
-          <div className={`${patientCardClass} text-center text-sm text-patient-muted`}>No departments yet.</div>
-        ) : (
-          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-            {hospital.departmentList.map((item) => (
-              <div key={item.id} className={`${patientCardClass} flex flex-col gap-1 text-sm text-patient-muted`}>
-                <h3 className="text-base font-bold text-patient-navy">{item.name}</h3>
-                <span>Head: {item.head}</span>
-                <span>Floor: {item.floor}</span>
-                <span>OPD: {item.opdTimings}</span>
-                {item.phone && <span>Phone: {item.phone}</span>}
-                <span>Services: {joinOrDash(item.services)}</span>
-              </div>
-            ))}
-          </div>
-        ))}
+      {/* CHANGED: departments moved to its own component */}
+      {activeTab === "departments" && <PatientHospitalDepartments hospital={hospital} patientId={patient.id} />}
 
       {/* Branches */}
       {activeTab === "branches" &&
@@ -136,17 +101,33 @@ const PatientHospitalDetails = () => {
         ) : (
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
             {hospital.branches.map((item) => (
-              <div key={item.id} className={`${patientCardClass} flex flex-col gap-1 text-sm text-patient-muted`}>
-                <h3 className="text-base font-bold text-patient-navy">
-                  {item.name} {item.isMain && <span className="text-xs text-patient-primary">(Main)</span>}
-                </h3>
-                <span>
-                  {item.address}, {item.city} - {item.pincode}
+              <div key={item.id} className={`${patientCardClass} flex flex-col gap-2 text-sm text-patient-muted`}>
+                {/* CHANGED: badges, icons and Get directions */}
+                <div className="flex flex-wrap items-center gap-2">
+                  <h3 className="text-base font-bold text-patient-navy">{item.name}</h3>
+                  {item.isMain && (
+                    <span className="rounded-full bg-patient-bg px-2 py-0.5 text-xs font-semibold text-patient-primary-dark">Main</span>
+                  )}
+                  {item.emergency && (
+                    <span className="flex items-center gap-1 rounded-full bg-red-50 px-2 py-0.5 text-xs font-semibold text-red-600">
+                      <Siren size={12} /> 24x7 Emergency
+                    </span>
+                  )}
+                </div>
+                <span className="flex items-start gap-2">
+                  <MapPin size={15} className="mt-0.5 shrink-0" /> {item.address}, {item.city} - {item.pincode}
                 </span>
-                <span>Phone: {item.phone}</span>
-                <span className={item.emergency ? "text-red-600" : ""}>
-                  Emergency: {item.emergency ? "Open 24x7" : "Not available"}
+                <span className="flex items-center gap-2">
+                  <Phone size={15} className="shrink-0" /> {item.phone}
                 </span>
+                <a
+                  href={getDirectionsLink(item.lat, item.lng, `${item.address}, ${item.city} - ${item.pincode}`)}
+                  target="_blank"
+                  rel="noreferrer"
+                  className={`${patientOutlineButtonClass} mt-auto w-fit`}
+                >
+                  <Navigation size={15} /> Get directions
+                </a>
               </div>
             ))}
           </div>
@@ -157,12 +138,31 @@ const PatientHospitalDetails = () => {
         (hospital.beds.length === 0 ? (
           <div className={`${patientCardClass} text-center text-sm text-patient-muted`}>No bed details yet.</div>
         ) : (
-          <div className="grid grid-cols-2 gap-4 md:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
             {hospital.beds.map((item) => (
-              <div key={item.category} className={`${patientCardClass} text-center`}>
-                <p className="text-sm text-patient-muted">{patientBedCategoryLabel[item.category] ?? item.category}</p>
-                <p className="text-2xl font-bold text-patient-navy">{item.free}</p>
-                <p className="text-xs text-patient-muted">free of {item.total}</p>
+              <div key={item.category} className={`${patientCardClass} flex flex-col gap-3`}>
+                {/* CHANGED: free / full badge, bar, price and ventilators */}
+                <div className="flex items-center justify-between gap-2">
+                  <h3 className="font-bold text-patient-navy">{patientBedCategoryLabel[item.category] ?? item.category}</h3>
+                  <span
+                    className={`rounded-full px-2 py-0.5 text-xs font-semibold ${
+                      item.free > 0 ? "bg-patient-bg text-patient-primary-dark" : "bg-red-50 text-red-600"
+                    }`}
+                  >
+                    {item.free > 0 ? "Available" : "Full"}
+                  </span>
+                </div>
+                <p className="text-sm text-patient-muted">
+                  <span className="text-2xl font-bold text-patient-navy">{item.free}</span> free of {item.total}
+                </p>
+                {/* green part = free beds */}
+                <div className="h-2 overflow-hidden rounded-full bg-patient-bg-soft">
+                  <div className="h-full bg-patient-primary" style={{ width: `${(item.free / item.total) * 100}%` }} />
+                </div>
+                <p className="text-sm text-patient-muted">
+                  From {formatPatientFee(item.priceFrom)} per day
+                  {item.ventilators > 0 && ` · ${item.ventilators} ventilator(s)`}
+                </p>
               </div>
             ))}
           </div>
@@ -196,6 +196,25 @@ const PatientHospitalDetails = () => {
                 >
                   View profile and slots
                 </Link>
+              </div>
+            ))}
+          </div>
+        ))}
+
+      {/* CHANGED: new tab, admin-approved reviews */}
+      {activeTab === "reviews" &&
+        (hospital.reviews.length === 0 ? (
+          <div className={`${patientCardClass} text-center text-sm text-patient-muted`}>No reviews yet.</div>
+        ) : (
+          <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+            {hospital.reviews.map((review) => (
+              <div key={review.id} className={`${patientCardClass} flex flex-col gap-2 text-sm`}>
+                <div className="flex items-center gap-2">
+                  <h3 className="font-bold text-patient-navy">{review.patientName || "Patient"}</h3>
+                  <Star size={14} className="fill-amber-400 text-amber-400" /> {review.rating}
+                  <span className="ml-auto text-xs text-patient-muted">{formatPatientDate(toDateOnly(review.createdAt))}</span>
+                </div>
+                <p className="text-patient-muted">{review.comment}</p>
               </div>
             ))}
           </div>

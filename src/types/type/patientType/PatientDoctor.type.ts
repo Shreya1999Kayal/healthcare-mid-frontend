@@ -15,8 +15,10 @@ export type ApiPatientDoctorCard = {
   consultationType: string
   cities: string[]
   chamberCount: number
-  averageRating: number // CHANGED
-  totalReviews: number // CHANGED
+  averageRating: number
+  totalReviews: number
+  email: string // CHANGED: added, "" = doctor hides it
+  phone: string // CHANGED: added, "" = doctor hides it
 }
 
 // CHANGED: new, one approved review

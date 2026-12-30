@@ -29,3 +29,14 @@ export interface PatientHospitalCardProps {
   hospital: ApiPatientHospitalCard
   patientId: string
 }
+
+// CHANGED: new, used by PatientHospitalHeader and PatientHospitalOverview
+export interface PatientHospitalSectionProps {
+  hospital: ApiPatientHospitalDetails
+}
+
+// CHANGED: new, Departments tab (patientId is for the doctor link)
+export interface PatientHospitalDepartmentsProps {
+  hospital: ApiPatientHospitalDetails
+  patientId: string
+}

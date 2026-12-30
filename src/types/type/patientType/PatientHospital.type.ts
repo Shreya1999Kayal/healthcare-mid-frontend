@@ -34,12 +34,31 @@ export type ApiPatientHospitalBranch = {
   phone: string
   emergency: boolean
   isMain: boolean
+  lat: number | null // CHANGED: map pin, null = not set
+  lng: number | null // CHANGED
 }
 
 export type ApiPatientHospitalBed = {
   category: string
   total: number
   free: number
+  priceFrom: number // CHANGED: cheapest ward per day
+  ventilators: number // CHANGED
+}
+
+// CHANGED: new
+export type ApiPatientHospitalPhoto = {
+  id: string
+  url: string
+}
+
+// CHANGED: new, one admin-approved review
+export type ApiPatientHospitalReview = {
+  id: string
+  patientName: string
+  rating: number
+  comment: string
+  createdAt: string
 }
 
 export type ApiPatientHospitalDoctor = {
@@ -63,6 +82,20 @@ export type ApiPatientHospitalDetails = ApiPatientHospitalCard & {
   branches: ApiPatientHospitalBranch[]
   beds: ApiPatientHospitalBed[]
   doctors: ApiPatientHospitalDoctor[]
+
+  // CHANGED: hospital Profile details + reviews
+  tagline: string
+  about: string
+  website: string
+  openingHours: string
+  specialities: string[]
+  facilities: string[]
+  insurance: string[]
+  accreditations: string[]
+  photos: ApiPatientHospitalPhoto[]
+  averageRating: number
+  totalReviews: number
+  reviews: ApiPatientHospitalReview[]
 }
 
 // GET /patient/hospitals data
@@ -94,4 +127,4 @@ export type PatientHospitalFilterPayload = {
   value: string
 }
 
-export type PatientHospitalTab = "overview" | "departments" | "branches" | "beds" | "doctors"
+export type PatientHospitalTab = "overview" | "departments" | "branches" | "beds" | "doctors" | "reviews" // CHANGED: reviews

@@ -27,6 +27,7 @@ export const patientHospitalTabs: { label: string; value: PatientHospitalTab }[]
   { label: "Branches", value: "branches" },
   { label: "Beds and ICU", value: "beds" },
   { label: "Doctors", value: "doctors" },
+  { label: "Reviews", value: "reviews" }, // CHANGED: new tab
 ]
 
 // Same values as BED_CATEGORIES in the backend

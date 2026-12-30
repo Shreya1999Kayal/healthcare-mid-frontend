@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom"
-import { BriefcaseMedical, IndianRupee, Languages, MapPin, Star } from "lucide-react"
+// CHANGED: added Mail and Phone icons
+import { BriefcaseMedical, IndianRupee, Languages, Mail, MapPin, Phone, Star } from "lucide-react"
 import PatientAvatar from "./PatientAvatar"
 import PatientSaveButton from "./PatientSaveButton" // CHANGED
 import { patientCardClass, patientPrimaryButtonClass } from "../../constants/patientConstants/patientDashboard.constants"
@@ -41,6 +42,18 @@ const PatientDoctorCard = ({ doctor, patientId }: PatientDoctorCardProps) => {
         <span className="flex items-center gap-2">
           <IndianRupee size={15} /> In-person {formatPatientFee(doctor.inPersonFee)}
         </span>
+
+        {/* CHANGED: shown only when the doctor turned it on in Settings */}
+        {doctor.phone && (
+          <span className="flex items-center gap-2">
+            <Phone size={15} /> {doctor.phone}
+          </span>
+        )}
+        {doctor.email && (
+          <span className="flex items-center gap-2 break-all">
+            <Mail size={15} className="shrink-0" /> {doctor.email}
+          </span>
+        )}
       </div>
 
       <Link to={`${patientPath("findDoctors", patientId)}/doctor/${doctor.id}`} className={`${patientPrimaryButtonClass} mt-auto`}>
