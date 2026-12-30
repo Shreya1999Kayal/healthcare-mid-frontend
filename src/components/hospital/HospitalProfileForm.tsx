@@ -51,7 +51,12 @@ const HospitalProfileForm = ({ profile, onSave, onCancel, onAddPhotos, onDeleteP
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
           {profile.photos.map((photo) => ( // CHANGED: profile.photos from the API
             <div key={photo.id} className="relative">
-              <img src={photo.url} alt="Hospital" className="h-28 w-full rounded-xl object-cover" />
+              <img
+                loading="lazy" // CHANGED
+                src={photo.url}
+                alt="Hospital"
+                className="h-28 w-full rounded-xl object-cover"
+              />
               <button
                 type="button"
                 onClick={() => onDeletePhoto(photo.id)} // CHANGED: deletes on the backend

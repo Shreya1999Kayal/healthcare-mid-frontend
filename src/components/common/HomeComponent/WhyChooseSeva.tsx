@@ -30,6 +30,7 @@ const WhyChooseSeva = () => {
             </div>
           ) : (
             <img
+              loading="lazy" // CHANGED
               src={IMAGE_SRC}
               alt="Seva healthcare"
               onError={() => setImageFailed(true)}

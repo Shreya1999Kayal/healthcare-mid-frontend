@@ -13,7 +13,12 @@ const CampCard = ({ camp, onViewDetails, onRegister }: CampCardProps) => {
       <div className="relative h-24 w-24 shrink-0">
         <div className="flex h-full w-full items-center justify-center overflow-hidden rounded-2xl bg-medical-bg-soft text-2xl font-extrabold text-medical-primary-dark">
           {camp.organiserPhoto ? (
-            <img src={camp.organiserPhoto} alt={camp.organiserName} className="h-full w-full object-cover" />
+            <img
+              loading="lazy" // CHANGED
+              src={camp.organiserPhoto}
+              alt={camp.organiserName}
+              className="h-full w-full object-cover"
+            />
           ) : (
             camp.organiserName.charAt(0)
           )}

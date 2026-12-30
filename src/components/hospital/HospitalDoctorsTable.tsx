@@ -26,7 +26,12 @@ const HospitalDoctorsTable = ({ doctors, busyId, onRemove }: HospitalDoctorsTabl
                 <td className="py-3">
                   <div className="flex items-center gap-3">
                     {doctor.photo ? (
-                      <img src={doctor.photo} alt={doctor.name} className="h-10 w-10 shrink-0 rounded-full object-cover" />
+                      <img
+                        loading="lazy" // CHANGED
+                        src={doctor.photo}
+                        alt={doctor.name}
+                        className="h-10 w-10 shrink-0 rounded-full object-cover"
+                      />
                     ) : (
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-hospital-bg-soft text-sm font-bold text-hospital-primary-dark">
                         {getDoctorInitials(doctor.name)}

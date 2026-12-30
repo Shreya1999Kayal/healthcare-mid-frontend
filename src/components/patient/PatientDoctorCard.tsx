@@ -14,7 +14,12 @@ const PatientDoctorCard = ({ doctor, patientId }: PatientDoctorCardProps) => {
     <div className={`${patientCardClass} flex flex-col gap-4`}>
       <div className="flex items-center gap-3">
         {doctor.photo ? (
-          <img src={doctor.photo} alt={doctor.name} className="h-14 w-14 shrink-0 rounded-full object-cover" />
+          <img
+            loading="lazy" // CHANGED
+            src={doctor.photo}
+            alt={doctor.name}
+            className="h-14 w-14 shrink-0 rounded-full object-cover"
+          />
         ) : (
           <PatientAvatar name={doctor.name} className="h-14 w-14" />
         )}

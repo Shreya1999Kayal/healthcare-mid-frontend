@@ -23,6 +23,7 @@ const BloodCard = ({ service }: BloodCardProps) => {
           </div>
         ) : (
           <img
+            loading="lazy" // CHANGED
             src={service.image}
             alt={service.title}
             onError={() => setImageFailed(true)}

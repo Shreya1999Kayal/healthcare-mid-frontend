@@ -103,7 +103,13 @@ const HospitalProfileView = ({ profile, onEdit }: HospitalProfileViewProps) => {
           <h2 className="mb-3 text-lg font-bold text-hospital-navy">Photos</h2>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             {profile.photos.map((photo) => (
-              <img key={photo.id} src={photo.url} alt="Hospital" className="h-32 w-full rounded-xl object-cover" /> // CHANGED
+              <img
+                key={photo.id}
+                loading="lazy" // CHANGED
+                src={photo.url}
+                alt="Hospital"
+                className="h-32 w-full rounded-xl object-cover"
+              /> // CHANGED
             ))}
           </div>
         </section>

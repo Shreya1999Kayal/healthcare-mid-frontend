@@ -84,7 +84,12 @@ const Favorites = () => {
               <article key={item.id} className={`${patientCardClass} flex flex-col gap-3`}>
                 <div className="flex items-center gap-3">
                   {item.photo ? (
-                    <img src={item.photo} alt={item.name} className="h-12 w-12 shrink-0 rounded-full object-cover" />
+                    <img
+                      loading="lazy" // CHANGED
+                      src={item.photo}
+                      alt={item.name}
+                      className="h-12 w-12 shrink-0 rounded-full object-cover"
+                    />
                   ) : (
                     <PatientAvatar name={item.name} className="h-12 w-12" />
                   )}

@@ -87,6 +87,7 @@ const FindCareSteps = () => {
             <div className="relative flex h-[78%] w-[78%] items-end justify-center overflow-hidden rounded-full bg-linear-to-br from-medical-bg-soft via-medical-primary to-medical-navy shadow-xl shadow-medical-navy/20">
               {!imageFailed && (
                 <img
+                  loading="lazy" // CHANGED
                   src={IMAGE_SRC}
                   alt="Doctor ready to help"
                   onError={() => setImageFailed(true)}

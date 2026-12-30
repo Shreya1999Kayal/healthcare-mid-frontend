@@ -77,7 +77,12 @@ const PatientHospitalDepartments = ({ hospital, patientId }: PatientHospitalDepa
                   {doctors.map((doctor) => (
                     <div key={doctor.id} className="flex flex-wrap items-center gap-3 rounded-xl border border-patient-border p-3">
                       {doctor.photo ? (
-                        <img src={doctor.photo} alt={doctor.name} className="h-12 w-12 rounded-full object-cover" />
+                        <img
+                          loading="lazy" // CHANGED
+                          src={doctor.photo}
+                          alt={doctor.name}
+                          className="h-12 w-12 rounded-full object-cover"
+                        />
                       ) : (
                         <PatientAvatar name={doctor.name} className="h-12 w-12" />
                       )}

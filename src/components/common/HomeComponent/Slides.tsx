@@ -27,7 +27,7 @@ const VideoSlide = ({ src, isActive }: VideoSlideProps) => {
       muted
       loop
       playsInline
-      preload="auto"
+      preload={isActive ? "auto" : "none"} // CHANGED: was "auto", hidden slides don't download
       onError={() => console.error("Video failed to load:", src)}
       className="h-full w-full object-cover"
     />

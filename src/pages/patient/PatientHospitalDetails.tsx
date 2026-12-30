@@ -178,7 +178,12 @@ const PatientHospitalDetails = () => {
               <div key={doctor.id} className={`${patientCardClass} flex flex-col gap-3`}>
                 <div className="flex items-center gap-3">
                   {doctor.photo ? (
-                    <img src={doctor.photo} alt={doctor.name} className="h-12 w-12 rounded-full object-cover" />
+                    <img
+                      loading="lazy" // CHANGED
+                      src={doctor.photo}
+                      alt={doctor.name}
+                      className="h-12 w-12 rounded-full object-cover"
+                    />
                   ) : (
                     <PatientAvatar name={doctor.name} className="h-12 w-12" />
                   )}

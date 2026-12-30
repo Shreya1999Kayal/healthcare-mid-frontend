@@ -35,6 +35,7 @@ const HospitalCard = ({ hospital }: HospitalCardProps) => {
           </div>
         ) : (
           <img
+            loading="lazy" // CHANGED
             src={hospital.image}
             alt={hospital.name}
             onError={() => setImageFailed(true)}

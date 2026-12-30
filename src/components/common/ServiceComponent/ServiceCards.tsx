@@ -79,6 +79,7 @@ const ServiceCards = () => {
             </div>
           ) : (
             <img
+              loading="lazy" // CHANGED
               src={IMAGE_SRC}
               alt="Seva healthcare team"
               onError={() => setImageFailed(true)}

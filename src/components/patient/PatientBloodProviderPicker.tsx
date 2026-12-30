@@ -195,7 +195,14 @@ const PatientBloodProviderPicker = ({ filesRef }: PatientBloodFilesProps) => {
               >
                 <div>
                   <p className="font-semibold text-patient-navy">{provider.name}</p>
-                  {provider.profilePhoto && <img src={provider.profilePhoto} alt="" className="mb-2 h-12 w-12 rounded-full object-cover" />}
+                  {provider.profilePhoto && (
+                    <img
+                      loading="lazy" // CHANGED
+                      src={provider.profilePhoto}
+                      alt=""
+                      className="mb-2 h-12 w-12 rounded-full object-cover"
+                    />
+                  )}
                   {provider.city && (
                     <p className="flex items-center gap-1 text-xs text-patient-muted">
                       <MapPin size={12} /> {provider.city}

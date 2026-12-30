@@ -115,7 +115,13 @@ const PatientHospitalOverview = ({ hospital }: PatientHospitalSectionProps) => {
           <h2 className="text-lg font-bold text-patient-navy">Photos</h2>
           <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
             {hospital.photos.slice(1).map((photo) => (
-              <img key={photo.id} src={photo.url} alt={hospital.name} className="h-32 w-full rounded-xl object-cover" />
+              <img
+                key={photo.id}
+                loading="lazy" // CHANGED
+                src={photo.url}
+                alt={hospital.name}
+                className="h-32 w-full rounded-xl object-cover"
+              />
             ))}
           </div>
         </section>
