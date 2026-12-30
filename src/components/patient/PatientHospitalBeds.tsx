@@ -1,4 +1,5 @@
-import { BedDouble, Building2, IndianRupee, Sparkles, Wind } from "lucide-react"
+import { BedDouble, Building2, Check, IndianRupee, Sparkles, Wind, X } from "lucide-react" // CHANGED: Check, X
+import { wardFacilities } from "../../constants/hospitalConstants/hospitalBed.constants" // CHANGED
 import { patientCardClass } from "../../constants/patientConstants/patientDashboard.constants"
 import { patientBedCategoryLabel } from "../../constants/patientConstants/patientHospital.constants"
 import type { PatientHospitalSectionProps } from "../../types/interface/patientInterface/PatientHospital.interface"
@@ -50,6 +51,28 @@ const PatientHospitalBeds = ({ hospital }: PatientHospitalSectionProps) => {
                   {ward.ventilators > 0 ? `${ward.ventilators} ventilator(s)` : "No ventilator"}
                 </li>
               </ul>
+
+              {/* CHANGED: what this ward has and does not have */}
+              <div className="flex flex-col gap-2 border-t border-patient-border pt-3 text-sm">
+                <p className="font-semibold text-patient-navy">Ward facilities</p>
+                {ward.facilities.length === 0 ? (
+                  <p className="text-patient-muted">Not added by the hospital yet.</p>
+                ) : (
+                  <ul className="grid grid-cols-2 gap-2">
+                    {wardFacilities.map((facility) =>
+                      ward.facilities.includes(facility) ? (
+                        <li key={facility} className="flex items-center gap-2 text-patient-navy">
+                          <Check size={16} className="shrink-0 text-patient-primary" /> {facility}
+                        </li>
+                      ) : (
+                        <li key={facility} className="flex items-center gap-2 text-gray-400 line-through">
+                          <X size={16} className="shrink-0 text-red-500" /> {facility}
+                        </li>
+                      ),
+                    )}
+                  </ul>
+                )}
+              </div>
             </div>
           ))}
         </div>

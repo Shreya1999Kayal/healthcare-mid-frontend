@@ -14,7 +14,11 @@ import type { PatientOutletContext } from "../../types/interface/patientInterfac
 import type { PatientNotificationFilter } from "../../types/type/patientType/PatientDashboard.type"
 
 // CHANGED: data from the API (Redux), no useState, no outlet notifications
-const filters: PatientNotificationFilter[] = ["all", "unread"]
+const filters: { value: PatientNotificationFilter; label: string }[] = [
+  { value: "all", label: "All" },
+  { value: "unread", label: "Unread" },
+  { value: "read", label: "Read" }, // CHANGED: new tab
+]
 
 const Notifications = () => {
   const { patient } = useOutletContext<PatientOutletContext>() // only for links
@@ -27,9 +31,11 @@ const Notifications = () => {
     dispatch(getUnreadCountThunk()) // CHANGED: so "Mark all as read" is enabled
   }, [dispatch])
 
-  const unreadInList = notifications.filter((notification) => !notification.isRead).length
-  const shownNotifications =
-    filter === "unread" ? notifications.filter((notification) => !notification.isRead) : notifications
+  // CHANGED: one list for each tab
+  const unreadList = notifications.filter((notification) => !notification.isRead)
+  const readList = notifications.filter((notification) => notification.isRead)
+  const lists = { all: notifications, unread: unreadList, read: readList }
+  const shownNotifications = lists[filter]
 
   return (
     <div className="flex flex-col gap-6">
@@ -49,18 +55,19 @@ const Notifications = () => {
       </div>
 
       <div className="flex gap-2">
-        {filters.map((value) => (
+        {/* CHANGED: label and count for each tab */}
+        {filters.map((tab) => (
           <button
-            key={value}
+            key={tab.value}
             type="button"
-            onClick={() => dispatch(setNotificationFilter(value))}
+            onClick={() => dispatch(setNotificationFilter(tab.value))}
             className={`rounded-full px-4 py-2 text-sm font-semibold ${
-              filter === value
+              filter === tab.value
                 ? "bg-patient-primary text-white"
                 : "border border-patient-border bg-white text-patient-navy hover:bg-patient-bg"
             }`}
           >
-            {value === "unread" ? `Unread (${unreadInList})` : `All (${notifications.length})`}
+            {tab.label} ({lists[tab.value].length})
           </button>
         ))}
       </div>

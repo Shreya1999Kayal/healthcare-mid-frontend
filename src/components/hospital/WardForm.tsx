@@ -6,7 +6,7 @@ import { hospitalCardClass, hospitalFieldClass } from "../../constants/hospitalC
 import { toWardForm, validateWard } from "../../services/helper/hospitalHelper/hospitalBed.helper"
 import type { WardFormProps } from "../../types/interface/hospitalInterface/HospitalBed.interface"
 import type { WardField, WardFieldName, WardFormErrors, WardFormValues } from "../../types/type/hospitalType/HospitalBed.type"
-import { emptyWardForm, wardFields } from "../../constants/hospitalConstants/hospitalBed.constants"
+import { emptyWardForm, wardFacilities, wardFields } from "../../constants/hospitalConstants/hospitalBed.constants" // CHANGED
 
 const inputClass = `${hospitalFieldClass} w-full`
 
@@ -20,6 +20,16 @@ const WardForm = ({ ward, onSave, onCancel }: WardFormProps) => {
     const value = e.target.value
     setForm((prev) => ({ ...prev, [name]: value }))
     setErrors((prev) => ({ ...prev, [name]: undefined }))
+  }
+
+  // CHANGED: tick = add, untick = remove
+  const toggleFacility = (facility: string) => {
+    setForm((prev) => ({
+      ...prev,
+      facilities: prev.facilities.includes(facility)
+        ? prev.facilities.filter((item) => item !== facility)
+        : [...prev.facilities, facility],
+    }))
   }
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
@@ -57,6 +67,19 @@ const WardForm = ({ ward, onSave, onCancel }: WardFormProps) => {
       <h2 className="text-lg font-bold text-hospital-navy md:col-span-2 xl:col-span-4">{ward ? "Edit ward" : "Add a new ward"}</h2>
 
       {wardFields.map(renderField)}
+
+      {/* CHANGED: ward facilities */}
+      <div className="flex flex-col gap-2 md:col-span-2 xl:col-span-4">
+        <p className="text-sm font-semibold text-hospital-navy">Ward facilities (tick what this ward has)</p>
+        <div className="flex flex-wrap gap-4">
+          {wardFacilities.map((facility) => (
+            <label key={facility} className="flex items-center gap-2 text-sm text-hospital-navy">
+              <input type="checkbox" checked={form.facilities.includes(facility)} onChange={() => toggleFacility(facility)} />
+              {facility}
+            </label>
+          ))}
+        </div>
+      </div>
 
       <div className="flex flex-wrap gap-3 md:col-span-2 xl:col-span-4">
         <button type="submit" className="rounded-md bg-hospital-primary px-5 py-2.5 text-sm font-semibold text-white hover:bg-hospital-primary-dark">

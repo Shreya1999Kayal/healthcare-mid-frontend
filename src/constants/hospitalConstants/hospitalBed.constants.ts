@@ -42,8 +42,23 @@ export const wardFields: WardField[] = [
   { name: "ventilators", label: "Ventilators", type: "number", placeholder: "0 if none" },
 ]
 
+// CHANGED: same list as WARD_FACILITIES in the backend
+export const wardFacilities = [
+  "AC",
+  "Attached bathroom",
+  "TV",
+  "Wi-Fi",
+  "Hot water",
+  "Meals included",
+  "Attendant bed",
+  "Locker",
+  "Nurse call bell",
+  "Oxygen supply",
+]
+
 export const emptyWardForm: WardFormValues = {
   name: "", category: "", floor: "", total: "", occupied: "0", pricePerDay: "", ventilators: "0",
+  facilities: [], // CHANGED
 }
 
 // CHANGED: mock hospitalWards removed, wards now come from the API

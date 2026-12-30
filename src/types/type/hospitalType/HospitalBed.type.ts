@@ -14,6 +14,7 @@ export type HospitalWard = {
   occupied: number
   pricePerDay: number // ₹
   ventilators: number // mainly for ICU / NICU
+  facilities: string[] // CHANGED
 }
 
 // Everything is text in the form
@@ -25,9 +26,10 @@ export type WardFormValues = {
   occupied: string
   pricePerDay: string
   ventilators: string
+  facilities: string[] // CHANGED
 }
 
-export type WardFieldName = keyof WardFormValues
+export type WardFieldName = Exclude<keyof WardFormValues, "facilities"> // CHANGED: facilities are checkboxes, not a text field
 
 export type WardFormErrors = Partial<Record<WardFieldName, string>>
 

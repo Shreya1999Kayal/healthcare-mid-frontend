@@ -54,7 +54,7 @@ export type PatientNotification = {
   createdAt: string
 }
 
-export type PatientNotificationFilter = "all" | "unread" // CHANGED: tab on the page
+export type PatientNotificationFilter = "all" | "unread" | "read" // CHANGED: + "read"
 
 export type PatientNotificationSettings = {
   appointments: boolean

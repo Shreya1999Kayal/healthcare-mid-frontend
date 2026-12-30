@@ -16,4 +16,5 @@ export const notificationTypeStyles: Record<HospitalNotificationType, Notificati
 export const hospitalNotificationFilters: { value: HospitalNotificationFilter; label: string }[] = [
   { value: "all", label: "All" },
   { value: "unread", label: "Unread" },
+  { value: "read", label: "Read" }, // CHANGED: new tab
 ]

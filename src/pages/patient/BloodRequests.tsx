@@ -6,9 +6,8 @@ import PatientBloodProviderPicker from "../../components/patient/PatientBloodPro
 import PatientBloodRequestCard from "../../components/patient/PatientBloodRequestCard" // CHANGED
 import {
   patientCardClass,
-  patientFieldClass,
   patientPrimaryButtonClass,
-} from "../../constants/patientConstants/patientDashboard.constants"
+} from "../../constants/patientConstants/patientDashboard.constants" // CHANGED: patientFieldClass removed
 import {
   PATIENT_ALL,
   PATIENT_BLOOD_POLL_MS,
@@ -61,9 +60,13 @@ const BloodRequests = () => {
   }
 
   // API already sends newest first
-  const shownRequests = requests.filter((request) =>
-    statusFilter === PATIENT_ALL || request.status === statusFilter || request.targets.some((target) => target.status === statusFilter),
-  )
+  // CHANGED: requests of one tab, used for the list and for the count
+  const getTabRequests = (status: string) =>
+    requests.filter(
+      (request) =>
+        status === PATIENT_ALL || request.status === status || request.targets.some((target) => target.status === status),
+    )
+  const shownRequests = getTabRequests(statusFilter)
 
   return (
     <div className="flex flex-col gap-6">
@@ -91,7 +94,8 @@ const BloodRequests = () => {
       {formOpen && step === 1 && <PatientBloodRequestForm filesRef={filesRef} />}
       {formOpen && step === 2 && <PatientBloodProviderPicker filesRef={filesRef} />}
 
-      <div className={`${patientCardClass} flex flex-wrap items-center gap-2`} role="tablist" aria-label="Filter blood requests">
+      {/* CHANGED: pill tabs with count, only one background class at a time */}
+      <div className="flex flex-wrap gap-2" role="tablist" aria-label="Filter blood requests">
         {patientBloodRequestTabs.map((tab) => (
           <button
             key={tab.value}
@@ -99,9 +103,13 @@ const BloodRequests = () => {
             role="tab"
             aria-selected={statusFilter === tab.value}
             onClick={() => dispatch(setBloodStatusFilter(tab.value))}
-            className={`${patientFieldClass} ${statusFilter === tab.value ? "border-patient-primary bg-patient-primary text-white" : ""}`}
+            className={`rounded-full border px-4 py-2 text-sm font-semibold ${
+              statusFilter === tab.value
+                ? "border-patient-primary bg-patient-primary text-white"
+                : "border-patient-border bg-white text-patient-navy hover:bg-patient-bg"
+            }`}
           >
-            {tab.label}
+            {tab.label} ({getTabRequests(tab.value).length})
           </button>
         ))}
       </div>

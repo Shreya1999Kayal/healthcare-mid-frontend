@@ -3,7 +3,12 @@ import type { HospitalNotification, HospitalNotificationType } from "../../../ty
 import type { HospitalNotificationFilter } from "../../../types/type/hospitalType/HospitalNotification.type"
 
 export const filterHospitalNotifications = (notifications: HospitalNotification[], filter: HospitalNotificationFilter) => {
-  const list = filter === "unread" ? notifications.filter((notification) => !notification.isRead) : notifications // CHANGED
+  // CHANGED: each tab has its own check
+  const list = notifications.filter((notification) => {
+    if (filter === "unread") return !notification.isRead
+    if (filter === "read") return notification.isRead
+    return true
+  })
 
   // CHANGED: unread emergencies go to the top, everything else keeps its order
   const pinned = list.filter((notification) => notification.type === "emergency" && !notification.isRead)

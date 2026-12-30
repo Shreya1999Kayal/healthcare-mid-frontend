@@ -82,6 +82,7 @@ export type ApiPatientHospitalWard = {
   free: number
   pricePerDay: number
   ventilators: number
+  facilities: string[] // CHANGED
 }
 
 // Details page

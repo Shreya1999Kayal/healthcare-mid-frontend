@@ -50,6 +50,7 @@ export const toWardForm = (ward: HospitalWard): WardFormValues => ({
   occupied: String(ward.occupied),
   pricePerDay: String(ward.pricePerDay),
   ventilators: String(ward.ventilators),
+  facilities: ward.facilities, // CHANGED
 })
 
 // CHANGED: form -> backend body (replaces fromWardForm, the backend gives the id)
@@ -61,6 +62,7 @@ export const toWardPayload = (form: WardFormValues): WardPayload => ({
   occupied: Number(form.occupied),
   pricePerDay: Number(form.pricePerDay),
   ventilators: Number(form.ventilators) || 0,
+  facilities: form.facilities, // CHANGED
 })
 
 export const filterWards = (wards: HospitalWard[], filter: WardFilter) =>

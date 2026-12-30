@@ -62,6 +62,19 @@ const WardCard = ({ ward, onEdit, onDelete, onChangeOccupied }: WardCardProps) =
         )}
       </ul>
 
+      {/* CHANGED: facilities of this ward */}
+      <div className="flex flex-wrap gap-2">
+        {ward.facilities.length === 0 ? (
+          <p className="text-xs text-hospital-muted">No facilities added yet.</p>
+        ) : (
+          ward.facilities.map((facility) => (
+            <span key={facility} className="rounded-full bg-hospital-bg-soft px-2 py-0.5 text-xs font-semibold text-hospital-primary-dark">
+              {facility}
+            </span>
+          ))
+        )}
+      </div>
+
       <div className="flex gap-2">
         <button
           type="button"
