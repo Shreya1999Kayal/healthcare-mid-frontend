@@ -402,7 +402,9 @@ export const getReviewSourceId = (item: {
   ? item.donorBloodTargetId ?? ""
   : item.targetType === "bloodBank"
     ? item.bloodRequestId ?? ""
-    : item.appointmentId ?? ""
+    : item.targetType === "hospital" && item.bloodRequestId
+      ? item.bloodRequestId // CHANGED: hospital that delivered blood
+      : item.appointmentId ?? ""
 
 // CHANGED: same rules as backend createFeedbackSchema
 export const validateReviewForm = (form: PatientReviewFormValues): PatientReviewFormErrors => {

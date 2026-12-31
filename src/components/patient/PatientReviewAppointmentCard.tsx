@@ -6,7 +6,7 @@ import type { PatientReviewAppointmentCardProps } from "../../types/interface/pa
 
 // one completed appointment / delivered blood request that can be reviewed
 const PatientReviewAppointmentCard = ({ appointment, onWrite }: PatientReviewAppointmentCardProps) => {
-  const isBlood = appointment.targetType === "bloodBank" // CHANGED
+  const isBlood = Boolean(appointment.bloodRequestId) // CHANGED: blood bank or hospital that delivered blood
   const isDonor = appointment.targetType === "donor"
 
   return (

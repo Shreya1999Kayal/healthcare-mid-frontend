@@ -27,7 +27,7 @@ const PatientReviewForm = ({ appointment, values, errors, isSaving, onChange, on
           {/* CHANGED: blood bank shows group + units + delivered date */}
           {appointment.targetType === "donor"
             ? `Donation on ${formatPatientDate(appointment.date)}`
-            : appointment.targetType === "bloodBank"
+            : appointment.bloodRequestId // CHANGED: blood bank or hospital that delivered blood
             ? `${appointment.group} · ${appointment.units} unit(s) · delivered on ${formatPatientDate(appointment.date)}`
             : `${appointment.targetType === "hospital" ? appointment.doctorName : appointment.specialisation} · visit on ${formatPatientDate(appointment.date)}, ${appointment.time}`}
         </p>

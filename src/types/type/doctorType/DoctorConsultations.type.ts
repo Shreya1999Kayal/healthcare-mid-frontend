@@ -23,6 +23,7 @@ export type ConsultationPatient = {
   age: number | null
   gender: string
   bloodGroup: string
+  photo: string // CHANGED: "" = no photo uploaded
 }
 
 export type ConsultationVisit = {

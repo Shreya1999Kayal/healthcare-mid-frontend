@@ -17,7 +17,8 @@ const PatientSummary = ({ detail }: PatientSummaryProps) => {
   return (
     <section className={doctorCardClass}>
       <div className="flex flex-wrap items-center gap-4">
-        <DoctorAvatar name={patient.name} image="" className="h-14 w-14" />
+        {/* CHANGED: real patient photo, the first letter shows when there is none */}
+        <DoctorAvatar name={patient.name} image={patient.photo} className="h-14 w-14" />
         <div>
           <h2 className="text-xl font-bold text-doctor-navy">{patient.name}</h2>
           <p className="text-sm text-doctor-muted">

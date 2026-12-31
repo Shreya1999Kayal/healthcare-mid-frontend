@@ -77,7 +77,7 @@ const FeedbackReviews = () => {
         <p>
           {/* CHANGED */}
           You can review a doctor (and the hospital if the visit was at one) after a completed appointment, a blood bank
-          after it delivers your blood request, and a donor after donating to your request, once each. The admin checks each review before it is published. You can
+          or hospital after it delivers your blood request, and a donor after donating to your request, once each. The admin checks each review before it is published. You can
           delete it only while it is waiting for the admin.
         </p>
       </div>
@@ -147,7 +147,7 @@ const FeedbackReviews = () => {
           <p className={`${patientCardClass} text-center text-sm text-patient-muted`}>
             {/* CHANGED */}
             {target === "hospital"
-              ? "No completed hospital visits to review."
+              ? "No hospital visits or delivered blood to review."
               : target === "bloodBank"
                 ? "No delivered blood requests to review."
                 : target === "donor"
@@ -160,7 +160,10 @@ const FeedbackReviews = () => {
               <PatientReviewAppointmentCard
                 key={`${getReviewSourceId(appointment)}-${appointment.targetType}`} // CHANGED: blood items have no appointmentId
                 appointment={appointment}
-                onWrite={(id, targetType) => dispatch(openReviewForm({ appointmentId: id, targetType: targetType }))} // CHANGED
+                // CHANGED: isBlood added
+                onWrite={(id, targetType) =>
+                  dispatch(openReviewForm({ appointmentId: id, targetType: targetType, isBlood: Boolean(appointment.bloodRequestId) }))
+                }
               />
             ))}
           </div>

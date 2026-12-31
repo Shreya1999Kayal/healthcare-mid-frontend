@@ -103,8 +103,12 @@ const patientReviewSlice = createSlice({
       state.target = action.payload
     },
     // CHANGED: payload id = appointmentId, or bloodRequestId for blood bank
-    openReviewForm: (state, action: PayloadAction<{ appointmentId: string; targetType: PatientReviewApiTarget }>) => {
-      const isBlood = action.payload.targetType === "bloodBank"
+    // CHANGED: isBlood = the item came from a delivered blood request (blood bank or hospital)
+    openReviewForm: (
+      state,
+      action: PayloadAction<{ appointmentId: string; targetType: PatientReviewApiTarget; isBlood: boolean }>,
+    ) => {
+      const isBlood = action.payload.isBlood
       const isDonor = action.payload.targetType === "donor"
       state.form = {
         ...emptyReviewFormValues,
