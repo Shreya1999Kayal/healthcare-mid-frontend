@@ -10,7 +10,8 @@ import { patientPath } from "../../services/helper/patientHelper/patientDashboar
 import { getBedCategoryLabel } from "../../services/helper/patientHelper/patientEmergency.helper"
 import { getCurrentLocation } from "../../services/helper/common/location.helper" // CHANGED
 import { getDirectionsLink, getMapPointLink, getWhatsappLink } from "../../services/helper/common/map.helper" // CHANGED
-import { useAppDispatch } from "../../hooks/useRedux" // CHANGED
+import { useAppDispatch, useAppSelector } from "../../hooks/useRedux" // CHANGED: useAppSelector, to read my requests
+import { isOpenRequest } from "../../services/helper/patientHelper/patientEmergencyRequest.helper" // CHANGED: pending or accepted
 import { openEmergencyDialog, setPatientLocation } from "../../store/slice/patientEmergencyRequest.slice" // CHANGED
 import type { PatientEmergencyCardProps } from "../../types/interface/patientInterface/PatientEmergency.interface"
 import type { EmergencyRequestType } from "../../types/type/patientType/PatientEmergencyRequest.type"
@@ -18,8 +19,18 @@ import type { EmergencyRequestType } from "../../types/type/patientType/PatientE
 // CHANGED: Call button removed -> Get directions (main) + Request ambulance + small actions
 const smallButtonClass = `${patientOutlineButtonClass} flex-1 px-2 py-1.5 text-xs disabled:cursor-not-allowed disabled:opacity-50`
 
+// CHANGED: highlighted style after the ambulance is requested (amber = waiting, green = accepted)
+const requestedButtonClass =
+  "flex flex-1 cursor-not-allowed items-center justify-center gap-2 rounded-md border-2 px-4 py-2 text-sm font-semibold"
+
 const PatientEmergencyCard = ({ hospital, patientId }: PatientEmergencyCardProps) => {
   const dispatch = useAppDispatch()
+
+  // CHANGED: my open ambulance request to THIS hospital (undefined = not requested)
+  const requests = useAppSelector((state) => state.patientEmergencyRequest.requests)
+  const ambulanceRequest = requests.find(
+    (request) => request.type === "ambulance" && request.hospitalId === hospital.id && isOpenRequest(request),
+  )
 
   const targetBranch = hospital.branches[0] // Get directions goes here
   const canRequest = hospital.branches.length > 0
@@ -118,15 +129,32 @@ const PatientEmergencyCard = ({ hospital, patientId }: PatientEmergencyCardProps
         <a href={directionsLink} target="_blank" rel="noreferrer" className={`${patientPrimaryButtonClass} flex-1`}>
           <Navigation size={16} /> Get directions
         </a>
-        <button
-          type="button"
-          onClick={() => openRequest("ambulance")}
-          disabled={!canRequest || hospital.ambulancesAvailable === 0}
-          title={hospital.ambulancesAvailable === 0 ? "No ambulance free right now" : "Request an ambulance"}
-          className={`${patientOutlineButtonClass} flex-1 disabled:cursor-not-allowed disabled:opacity-50`}
-        >
-          <Ambulance size={16} /> Request ambulance
-        </button>
+        {/* CHANGED: already requested -> highlighted and can't be clicked again */}
+        {ambulanceRequest ? (
+          <button
+            type="button"
+            disabled
+            title="You already requested an ambulance here"
+            className={`${requestedButtonClass} ${
+              ambulanceRequest.status === "accepted"
+                ? "border-green-500 bg-green-50 text-green-700"
+                : "border-amber-400 bg-amber-50 text-amber-700"
+            }`}
+          >
+            <Ambulance size={16} />
+            {ambulanceRequest.status === "accepted" ? "Ambulance accepted" : "Ambulance requested"}
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={() => openRequest("ambulance")}
+            disabled={!canRequest || hospital.ambulancesAvailable === 0}
+            title={hospital.ambulancesAvailable === 0 ? "No ambulance free right now" : "Request an ambulance"}
+            className={`${patientOutlineButtonClass} flex-1 disabled:cursor-not-allowed disabled:opacity-50`}
+          >
+            <Ambulance size={16} /> Request ambulance
+          </button>
+        )}
       </div>
 
       {/* CHANGED: small actions */}
