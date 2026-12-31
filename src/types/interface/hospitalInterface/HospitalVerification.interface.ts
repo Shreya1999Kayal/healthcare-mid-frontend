@@ -49,6 +49,7 @@ export interface HospitalState {
   branches: HospitalBranch[] // CHANGED
   departments: HospitalDepartment[] // CHANGED: departments from the API
   wards: HospitalWard[] // CHANGED: wards from the API
+  approvedBeds: number // CHANGED: hospital's total beds = limit for all wards
   ambulances: AmbulanceVehicle[] // CHANGED: ambulances from the API
   emergencyCases: EmergencyCase[] // CHANGED: emergency cases from the API
   emergencyBranchFilter: string // CHANGED: branch pill on the Emergency page ("all" or a branch id)

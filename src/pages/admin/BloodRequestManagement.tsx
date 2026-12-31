@@ -1,119 +1,169 @@
-import { useState } from "react"
+import { useEffect } from "react" // CHANGED: useState removed
 import { Clock, Droplet, PackageCheck, Siren } from "lucide-react"
 import AdminFilterBar from "../../components/admin/AdminFilterBar"
-import AdminMessage from "../../components/admin/AdminMessage"
 import AdminPageHeader from "../../components/admin/AdminPageHeader"
 import AdminStatusBadge from "../../components/admin/AdminStatusBadge"
 import AdminSummaryCard from "../../components/admin/AdminSummaryCard"
 import AdminTable from "../../components/admin/AdminTable"
+import { adminCardClass, adminFieldClass } from "../../constants/adminConstants/adminDashboard.constants"
 import {
-  ADMIN_ALL,
   adminBloodGroups,
   adminBloodRequestStatusStyles,
-  adminBloodRequests,
   adminCellClass,
-  adminDangerButtonClass,
   adminOutlineButtonClass,
+  adminPageLimits,
+  adminRequestSourceOptions,
   adminRequestTypeOptions,
   adminRowClass,
-} from "../../constants/adminConstants/adminManagement.constants"
+} from "../../constants/adminConstants/adminManagement.constants" // CHANGED: no mock adminBloodRequests
 import { formatAdminDate } from "../../services/helper/adminHelper/adminDashboard.helper"
-import { listOptions, matchesOption, matchesSearch, styleOptions } from "../../services/helper/adminHelper/adminManagement.helper"
-import type { AdminBloodRequest } from "../../types/type/adminType/AdminManagement.type"
+import { listOptions, styleOptions } from "../../services/helper/adminHelper/adminManagement.helper"
+import { useAppDispatch, useAppSelector } from "../../hooks/useRedux"
+import {
+  getAdminBloodRequestsThunk,
+  setBloodGroup,
+  setLimit,
+  setNext,
+  setPrev,
+  setSearch,
+  setSource,
+  setStatus,
+  setUrgency,
+} from "../../store/slice/adminBloodRequest.slice"
 
+// CHANGED: whole page now uses the API + Redux, view only (mock data, useState and the flag button removed)
 const BloodRequestManagement = () => {
-  // Local copy (UI only, nothing is saved)
-  const [requests, setRequests] = useState<AdminBloodRequest[]>(adminBloodRequests)
-  const [search, setSearch] = useState("")
-  const [status, setStatus] = useState(ADMIN_ALL)
-  const [bloodGroup, setBloodGroup] = useState(ADMIN_ALL)
-  const [type, setType] = useState(ADMIN_ALL)
-  const [message, setMessage] = useState("")
-
-  const shownRequests = requests.filter(
-    (request) =>
-      matchesSearch(search, [request.patient, request.hospital, request.bloodBank, request.id]) &&
-      matchesOption(status, request.status) &&
-      matchesOption(bloodGroup, request.bloodGroup) &&
-      matchesOption(type, request.emergency ? "emergency" : "normal"),
+  const dispatch = useAppDispatch()
+  const { isLoading, isError, requests, stats, filters, pagination } = useAppSelector(
+    (state) => state.adminBloodRequest,
   )
+  const { page, limit } = pagination
+  const { search, status, bloodGroup, urgency, source } = filters
 
-  const countStatus = (value: string) => requests.filter((request) => request.status === value).length
-  const emergencyCount = requests.filter((request) => request.emergency).length
-
-  const toggleFlag = (request: AdminBloodRequest) => {
-    setRequests((prev) => prev.map((item) => (item.id === request.id ? { ...item, emergency: !item.emergency } : item)))
-    setMessage(`Request for ${request.patient} ${request.emergency ? "is no longer an emergency" : "is flagged as an emergency"}.`)
-  }
+  // load again when page, limit or a filter changes
+  useEffect(() => {
+    dispatch(getAdminBloodRequestsThunk({ page, limit, search, status, bloodGroup, urgency, source }))
+  }, [dispatch, page, limit, search, status, bloodGroup, urgency, source])
 
   return (
     <div className="flex flex-col gap-6">
-      <AdminPageHeader title="Blood request management" subtitle="Every blood request between hospitals and blood banks." />
-      <AdminMessage message={message} />
+      <AdminPageHeader title="Blood request management" subtitle="Every blood request from hospitals and patients." />
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <AdminSummaryCard label="Total requests" value={requests.length} hint="All statuses" icon={Droplet} />
-        <AdminSummaryCard label="Pending" value={countStatus("pending")} hint="Bank has not replied" icon={Clock} />
-        <AdminSummaryCard label="Delivered" value={countStatus("delivered")} hint="Blood received" icon={PackageCheck} />
-        <AdminSummaryCard label="Emergency" value={emergencyCount} hint="Flagged requests" icon={Siren} />
+        <AdminSummaryCard label="Total requests" value={stats.total} hint="All statuses" icon={Droplet} />
+        <AdminSummaryCard label="Pending" value={stats.pending} hint="No provider accepted yet" icon={Clock} />
+        <AdminSummaryCard label="Delivered" value={stats.delivered} hint="Delivered or donated" icon={PackageCheck} />
+        <AdminSummaryCard label="Emergency" value={stats.emergency} hint="Marked by the requester" icon={Siren} />
       </div>
 
       <AdminFilterBar
         search={search}
-        onSearch={setSearch}
-        placeholder="Search patient, hospital, bank or ID"
+        onSearch={(value) => dispatch(setSearch(value))}
+        placeholder="Search patient, hospital, provider or ID"
         filters={[
-          { label: "All statuses", value: status, options: styleOptions(adminBloodRequestStatusStyles), onChange: setStatus },
-          { label: "All blood groups", value: bloodGroup, options: listOptions(adminBloodGroups), onChange: setBloodGroup },
-          { label: "All requests", value: type, options: adminRequestTypeOptions, onChange: setType },
+          {
+            label: "All statuses",
+            value: status,
+            options: styleOptions(adminBloodRequestStatusStyles),
+            onChange: (value) => dispatch(setStatus(value)),
+          },
+          {
+            label: "All blood groups",
+            value: bloodGroup,
+            options: listOptions(adminBloodGroups),
+            onChange: (value) => dispatch(setBloodGroup(value)),
+          },
+          {
+            label: "Any urgency",
+            value: urgency,
+            options: adminRequestTypeOptions,
+            onChange: (value) => dispatch(setUrgency(value)),
+          },
+          {
+            label: "Hospitals and patients",
+            value: source,
+            options: adminRequestSourceOptions,
+            onChange: (value) => dispatch(setSource(value)),
+          },
         ]}
       />
 
-      <AdminTable
-        headers={["Patient", "Blood", "Hospital", "Blood bank", "Requested", "Status", "Action"]}
-        isEmpty={shownRequests.length === 0}
-      >
-        {shownRequests.map((request) => {
-          // Only open requests can be flagged
-          const canFlag = request.status === "pending" || request.status === "accepted"
-
-          return (
-            <tr key={request.id} className={`${adminRowClass} ${request.emergency ? "bg-red-50/60" : ""}`}>
+      {isLoading ? (
+        <p className={`${adminCardClass} text-center text-sm text-admin-muted`}>Loading blood requests...</p>
+      ) : isError ? (
+        <p className={`${adminCardClass} text-center text-sm font-semibold text-red-600`}>{isError}</p>
+      ) : (
+        <AdminTable
+          headers={["Patient", "Blood", "Hospital", "Provider", "Requested by", "Requested on", "Status"]}
+          isEmpty={requests.length === 0}
+        >
+          {requests.map((request) => (
+            <tr key={request.id} className={adminRowClass}>
               <td className={adminCellClass}>
                 <p className="font-semibold text-admin-text">{request.patient}</p>
-                {request.emergency && (
+                {request.urgency === "emergency" && (
                   <span className="mt-1 inline-flex items-center gap-1 rounded-full bg-red-600 px-2 py-0.5 text-[11px] font-bold text-white">
                     <Siren size={12} /> Emergency
                   </span>
                 )}
+                {request.urgency === "urgent" && <p className="text-xs font-semibold text-amber-500">Urgent</p>}
               </td>
               <td className={adminCellClass}>
                 <p className="font-extrabold text-red-600">{request.bloodGroup}</p>
                 <p className="text-xs text-admin-muted">{request.units} units</p>
               </td>
               <td className={`${adminCellClass} text-admin-text`}>{request.hospital}</td>
-              <td className={`${adminCellClass} text-admin-text`}>{request.bloodBank}</td>
+              <td className={`${adminCellClass} text-admin-text`}>{request.provider}</td>
+              <td className={`${adminCellClass} text-admin-text`}>
+                {request.source === "hospital" ? "Hospital" : "Patient"}
+              </td>
               <td className={`${adminCellClass} text-admin-text`}>{formatAdminDate(request.requestedOn)}</td>
               <td className={adminCellClass}>
                 <AdminStatusBadge style={adminBloodRequestStatusStyles[request.status]} />
               </td>
-              <td className={adminCellClass}>
-                {canFlag ? (
-                  <button
-                    type="button"
-                    onClick={() => toggleFlag(request)}
-                    className={request.emergency ? adminOutlineButtonClass : adminDangerButtonClass}
-                  >
-                    {request.emergency ? "Remove flag" : "Flag emergency"}
-                  </button>
-                ) : (
-                  <span className="text-xs text-admin-muted">—</span>
-                )}
-              </td>
             </tr>
-          )
-        })}
-      </AdminTable>
+          ))}
+        </AdminTable>
+      )}
+
+      {/* CHANGED: pagination (same as DonorManagement) */}
+      <div className={`${adminCardClass} flex flex-wrap items-center justify-between gap-3`}>
+        <select
+          value={limit}
+          onChange={(e) => dispatch(setLimit(Number(e.target.value)))}
+          aria-label="Rows per page"
+          className={adminFieldClass}
+        >
+          {adminPageLimits.map((option) => (
+            <option key={option} value={option}>
+              {option} per page
+            </option>
+          ))}
+        </select>
+
+        <p className="text-sm text-admin-muted">
+          Page {page} of {pagination.totalPages || 1} · {pagination.totalItems} requests
+        </p>
+
+        <div className="flex gap-2">
+          <button
+            type="button"
+            disabled={page === 1}
+            onClick={() => dispatch(setPrev())}
+            className={`${adminOutlineButtonClass} disabled:opacity-40`}
+          >
+            Prev
+          </button>
+          <button
+            type="button"
+            disabled={page >= pagination.totalPages}
+            onClick={() => dispatch(setNext())}
+            className={`${adminOutlineButtonClass} disabled:opacity-40`}
+          >
+            Next
+          </button>
+        </div>
+      </div>
     </div>
   )
 }

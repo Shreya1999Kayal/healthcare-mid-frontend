@@ -1,19 +1,16 @@
-import { ADMIN_TODAY } from "../../../constants/adminConstants/adminDashboard.constants"
 import {
   ADMIN_ALL,
-  ADMIN_DONATION_GAP_DAYS,
   ADMIN_LOW_STOCK_UNITS,
   adminBloodGroups,
 } from "../../../constants/adminConstants/adminManagement.constants"
 import type { AdminStatusStyle } from "../../../types/type/adminType/AdminDashboard.type"
 import type {
   AdminBloodStock,
-  AdminDonorEligibility,
   AdminFilterOption,
 } from "../../../types/type/adminType/AdminManagement.type"
 // CHANGED
 import type { ApiResponse } from "../../../types/interface/auth.interface"
-import type { AdminAmbulance, AdminAppointment, AdminAppointmentStats, AdminBedAmbulanceSummary, AdminDoctorRow, AdminDoctorStats, AdminEmergencyCase, AdminEmergencyStats, AdminFeedback, AdminFeedbackStats, AdminHospital, AdminHospitalCapacity, AdminPagination, AdminUser, AdminUserStats, ApiAdminHospital } from "../../../types/type/adminType/AdminManagement.type"
+import type { AdminAmbulance, AdminAppointment, AdminAppointmentStats, AdminBedAmbulanceSummary, AdminBloodBank, AdminBloodBankStats, AdminBloodRequest, AdminBloodRequestStats, AdminCamp, AdminDoctorRow, AdminDoctorStats, AdminDonor, AdminDonorStats, AdminEmergencyCase, AdminEmergencyStats, AdminFeedback, AdminFeedbackStats, AdminHospital, AdminHospitalCapacity, AdminPagination, AdminUser, AdminUserStats, ApiAdminHospital } from "../../../types/type/adminType/AdminManagement.type"
 
 // Search box: true when the box is empty or any value contains the text
 export const matchesSearch = (search: string, values: string[]) => {
@@ -44,13 +41,6 @@ export const addDays = (iso: string, days: number) => {
   const date = new Date(iso)
   date.setUTCDate(date.getUTCDate() + days)
   return date.toISOString().slice(0, 10)
-}
-
-// Donor can donate again 90 days after the last donation
-export const getDonorEligibility = (lastDonation: string): AdminDonorEligibility => {
-  if (!lastDonation) return { eligible: true, nextDate: "" }
-  const nextDate = addDays(lastDonation, ADMIN_DONATION_GAP_DAYS)
-  return { eligible: nextDate <= ADMIN_TODAY, nextDate }
 }
 
 // Blood groups below the low-stock limit
@@ -142,6 +132,34 @@ export const getFeedbacksFromResponse = (response: ApiResponse) => {
   const data = response.data as {
     feedbacks: AdminFeedback[]
     stats: AdminFeedbackStats
+  }
+  return data
+}
+
+// CHANGED: reads the blood banks reply
+export const getBloodBanksFromResponse = (response: ApiResponse) => {
+  const data = response.data as { banks: AdminBloodBank[]; stats: AdminBloodBankStats; pagination: AdminPagination }
+  return data
+}
+
+// CHANGED: reads the camps reply
+export const getCampsFromResponse = (response: ApiResponse) => {
+  const data = response.data as { camps: AdminCamp[]; pagination: AdminPagination }
+  return data
+}
+
+// CHANGED: reads the donors reply
+export const getDonorsFromResponse = (response: ApiResponse) => {
+  const data = response.data as { donors: AdminDonor[]; stats: AdminDonorStats; pagination: AdminPagination }
+  return data
+}
+
+// CHANGED: reads the blood requests reply
+export const getBloodRequestsFromResponse = (response: ApiResponse) => {
+  const data = response.data as {
+    requests: AdminBloodRequest[]
+    stats: AdminBloodRequestStats
+    pagination: AdminPagination
   }
   return data
 }

@@ -10,7 +10,7 @@ import { emptyWardForm, wardFacilities, wardFields } from "../../constants/hospi
 
 const inputClass = `${hospitalFieldClass} w-full`
 
-const WardForm = ({ ward, onSave, onCancel }: WardFormProps) => {
+const WardForm = ({ ward, bedsLeft, onSave, onCancel }: WardFormProps) => { // CHANGED: bedsLeft
   // Starts from the ward being edited, or empty for a new one
   const [form, setForm] = useState<WardFormValues>(() => (ward ? toWardForm(ward) : emptyWardForm))
   const [errors, setErrors] = useState<WardFormErrors>({})
@@ -34,7 +34,7 @@ const WardForm = ({ ward, onSave, onCancel }: WardFormProps) => {
 
   const handleSubmit = (e: FormEvent<HTMLFormElement>) => {
     e.preventDefault()
-    const found = validateWard(form)
+    const found = validateWard(form, bedsLeft) // CHANGED
     setErrors(found)
     if (Object.keys(found).length > 0) return
     onSave(form)
@@ -57,6 +57,8 @@ const WardForm = ({ ward, onSave, onCancel }: WardFormProps) => {
         ) : (
           <input {...common} type={field.type ?? "text"} min={field.type === "number" ? 0 : undefined} placeholder={field.placeholder} />
         )}
+        {/* CHANGED: show the limit before the user submits */}
+        {field.name === "total" && <span className="mt-1 block text-xs text-hospital-muted">You can use up to {bedsLeft} beds</span>}
         {errors[field.name] && <span className="mt-1 block text-xs font-semibold text-red-600">{errors[field.name]}</span>}
       </HospitalFormField>
     )

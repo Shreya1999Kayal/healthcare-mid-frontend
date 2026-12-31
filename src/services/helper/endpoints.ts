@@ -19,6 +19,9 @@ export const endpoints = {
     appointments: "/admin/appointments", // CHANGED: GET list (view only)
     emergencyCases: "/admin/emergency-cases", // CHANGED: GET list (view only)
     bedsAmbulances: "/admin/beds-ambulances", // CHANGED: GET overview (view only)
+    bloodBanks: "/admin/blood-banks", // CHANGED: GET banks, GET /camps, PATCH /:userId/active
+    donors: "/admin/donors", // CHANGED: GET list, PATCH /:userId/active
+    bloodRequests: "/admin/blood-requests", // CHANGED: GET list (view only)
     reviews: "/admin/reviews", // CHANGED: GET list (+stats), PATCH /:id { status, adminNote }
     profile: "/admin/profile", // CHANGED: GET, PUT { name }, PUT /photo (key "photo"), DELETE /photo, PUT /password
     dashboard: "/admin/dashboard", // CHANGED: GET stats + charts

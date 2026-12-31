@@ -2,15 +2,20 @@ import { useEffect } from "react"
 import { Navigate, useNavigate, useParams } from "react-router-dom"
 import { ArrowLeft, Briefcase, IndianRupee, MapPin, Video } from "lucide-react"
 import AdminDoctorChambersTab from "../../components/admin/AdminDoctorChambersTab"
-import AdminDoctorEmptyTab from "../../components/admin/AdminDoctorEmptyTab"
 import AdminDoctorOverview from "../../components/admin/AdminDoctorOverview"
 import AdminDoctorScheduleTab from "../../components/admin/AdminDoctorScheduleTab"
+// CHANGED: real tabs instead of the fixed empty text
+import AdminDoctorAppointmentsTab from "../../components/admin/AdminDoctorAppointmentsTab"
+import AdminDoctorConsultationsTab from "../../components/admin/AdminDoctorConsultationsTab"
+import AdminDoctorFollowUpsTab from "../../components/admin/AdminDoctorFollowUpsTab"
+import AdminDoctorPatientsTab from "../../components/admin/AdminDoctorPatientsTab"
+import AdminDoctorPrescriptionsTab from "../../components/admin/AdminDoctorPrescriptionsTab"
+import AdminDoctorQueueTab from "../../components/admin/AdminDoctorQueueTab"
 import AdminPageHeader from "../../components/admin/AdminPageHeader"
 import AdminStatusBadge from "../../components/admin/AdminStatusBadge"
 import AdminSummaryCard from "../../components/admin/AdminSummaryCard"
 import { adminCardClass } from "../../constants/adminConstants/adminDashboard.constants"
 import {
-  adminDoctorEmptyText,
   adminDoctorTabs,
   adminHospitalActiveStyles,
   adminOutlineButtonClass,
@@ -45,8 +50,6 @@ const AdminDoctorDetails = () => {
   if (!adminDoctorTabs.some((item) => item.value === tab)) {
     return <Navigate to={adminPath(`doctors/${userId}/overview`)} replace />
   }
-
-  const emptyText = adminDoctorEmptyText[tab as keyof typeof adminDoctorEmptyText]
 
   return (
     <div className="flex flex-col gap-6">
@@ -98,8 +101,13 @@ const AdminDoctorDetails = () => {
             {tab === "overview" && <AdminDoctorOverview details={details} />}
             {tab === "chambers" && <AdminDoctorChambersTab />}
             {tab === "schedule" && <AdminDoctorScheduleTab userId={userId} />}
-            {/* appointments, queue, consultations, patients, prescriptions, follow-ups: no API yet */}
-            {emptyText && <AdminDoctorEmptyTab text={emptyText} />}
+            {/* CHANGED: each tab loads its own data from the API */}
+            {tab === "appointments" && <AdminDoctorAppointmentsTab userId={userId} />}
+            {tab === "queue" && <AdminDoctorQueueTab userId={userId} />}
+            {tab === "consultations" && <AdminDoctorConsultationsTab userId={userId} />}
+            {tab === "patients" && <AdminDoctorPatientsTab userId={userId} />}
+            {tab === "prescriptions" && <AdminDoctorPrescriptionsTab userId={userId} />}
+            {tab === "followUps" && <AdminDoctorFollowUpsTab userId={userId} />}
           </>
         )
       )}

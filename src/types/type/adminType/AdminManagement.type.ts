@@ -1,3 +1,4 @@
+import type { DashboardChamber, WeeklyPoint } from "../doctorType/DoctorDashboard.type" // CHANGED: doctor stats
 import type { HospitalDoctorLinkStatus } from "../hospitalType/HospitalDoctor.type" // CHANGED
 // CHANGED: hospital types reused by the admin hospital details page
 import type { BranchSaveRequest, BranchStatusRequest } from "../hospitalType/HospitalBranch.type"
@@ -136,19 +137,43 @@ export type AdminBloodGroup = "A+" | "A-" | "B+" | "B-" | "AB+" | "AB-" | "O+" |
 
 export type AdminBloodStock = Record<AdminBloodGroup, number> // units
 
+// CHANGED: same fields as the API (userId, lowGroups, isActive; status removed)
 export type AdminBloodBank = {
   id: string
+  userId: string
   name: string
   city: string
   phone: string
   linkedHospital: string
   stock: AdminBloodStock
-  status: AdminProviderStatus
+  lowGroups: AdminBloodGroup[]
+  isActive: boolean
+}
+
+// CHANGED: new, cards + low stock alerts
+export type AdminBloodBankStats = {
+  total: number
+  upcomingCamps: number
+  lowStockBanks: { id: string; name: string; groups: AdminBloodGroup[] }[]
+}
+
+// CHANGED: new, what the list thunks send
+export type AdminBloodBankListParams = {
+  page: number
+  limit: number
+  search: string
+}
+
+export type AdminCampListParams = {
+  page: number
+  limit: number
+  search: string
+  status: string
 }
 
 export type AdminBloodBankTab = "banks" | "camps"
 
-export type AdminCampStatus = "upcoming" | "completed" | "cancelled"
+export type AdminCampStatus = "today" | "upcoming" | "completed" | "cancelled" // CHANGED: + today
 
 export type AdminCamp = {
   id: string
@@ -158,24 +183,44 @@ export type AdminCamp = {
   city: string
   date: string
   registered: number
-  collected: number // units, only after the camp
+  collected: number | null // CHANGED: null = no collection saved yet
   status: AdminCampStatus
 }
 
+// CHANGED: was { eligible, nextDate }; now 3 values from the API
+export type AdminDonorEligibility = "eligible" | "waiting" | "notEligible"
+
+// CHANGED: same fields as the API (status removed)
 export type AdminDonor = {
   id: string
+  userId: string
   name: string
   bloodGroup: AdminBloodGroup
   city: string
   phone: string
   lastDonation: string // "" = never donated
   donations: number
-  status: AdminProviderStatus
+  eligibility: AdminDonorEligibility
+  nextDate: string // only for "waiting"
+  reason: string // only for "notEligible"
+  isActive: boolean
 }
 
-export type AdminDonorEligibility = {
-  eligible: boolean
-  nextDate: string // first day they can donate again ("" = never donated)
+// CHANGED: new, cards
+export type AdminDonorStats = {
+  total: number
+  eligible: number
+  suspended: number
+}
+
+// CHANGED: new, what the list thunk sends
+export type AdminDonorListParams = {
+  page: number
+  limit: number
+  search: string
+  bloodGroup: string
+  eligibility: string
+  status: string
 }
 
 // ---------- Activity ----------
@@ -205,18 +250,47 @@ export type AdminAppointmentListParams = {
   status: string
 }
 
-export type AdminBloodRequestStatus = "pending" | "accepted" | "delivered" | "rejected"
+// CHANGED: + dispatched, cancelled, closed
+export type AdminBloodRequestStatus =
+  | "pending"
+  | "accepted"
+  | "dispatched"
+  | "delivered"
+  | "rejected"
+  | "cancelled"
+  | "closed" // nobody accepted
 
+// CHANGED: + source, bloodBank -> provider, emergency -> urgency
 export type AdminBloodRequest = {
   id: string
+  source: "hospital" | "patient"
   patient: string
   hospital: string
-  bloodBank: string
+  provider: string
   bloodGroup: AdminBloodGroup
   units: number
+  urgency: "normal" | "urgent" | "emergency"
   requestedOn: string
   status: AdminBloodRequestStatus
-  emergency: boolean
+}
+
+// CHANGED: new, cards
+export type AdminBloodRequestStats = {
+  total: number
+  pending: number
+  delivered: number
+  emergency: number
+}
+
+// CHANGED: new, what the list thunk sends
+export type AdminBloodRequestListParams = {
+  page: number
+  limit: number
+  search: string
+  status: string
+  bloodGroup: string
+  urgency: string
+  source: string
 }
 
 // CHANGED: real statuses from the backend EMERGENCY_STATUS (stable/closed removed)
@@ -405,6 +479,49 @@ export type AdminDoctorDetails = {
   submittedOn: string | null
   approvedOn: string | null
   documents: AdminHospitalDocument[] // same shape as hospital documents
+  idProofType: string // CHANGED: more information on Overview
+  expertise: string[] // CHANGED
+  awards: string[] // CHANGED
+  certifications: string[] // CHANGED
+}
+
+// CHANGED: sections of one doctor. The text is also the end of the API URL
+export type AdminDoctorSectionName =
+  | "stats"
+  | "reviews"
+  | "appointments"
+  | "queue"
+  | "consultations/today"
+  | "consultations/past"
+  | "patients"
+  | "prescriptions"
+  | "follow-ups"
+
+export type AdminDoctorSectionStatus = "loading" | "done" | "error"
+
+// CHANGED: what the section thunk needs
+export type AdminDoctorSectionRequest = {
+  userId: string
+  section: AdminDoctorSectionName
+}
+
+// CHANGED: what GET /admin/doctors/:userId/stats sends
+export type AdminDoctorActivityStats = {
+  rating: number
+  reviewsCount: number
+  today: number
+  patientsTreated: number
+  earnings: number
+  appointments: {
+    total: number
+    pending: number
+    confirmed: number
+    completed: number
+    cancelled: number
+    noShow: number
+  }
+  weekly: WeeklyPoint[]
+  patientsByChamber: DashboardChamber[]
 }
 
 // CHANGED: Users page cards

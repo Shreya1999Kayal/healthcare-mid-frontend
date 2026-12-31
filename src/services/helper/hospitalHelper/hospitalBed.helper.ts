@@ -24,7 +24,8 @@ export const getWardAvailability = (ward: HospitalWard): WardAvailability => {
 
 export const isCriticalCare = (category: BedCategory) => category === "icu" || category === "nicu"
 
-export const validateWard = (form: WardFormValues): WardFormErrors => {
+// CHANGED: bedsLeft added
+export const validateWard = (form: WardFormValues, bedsLeft: number): WardFormErrors => {
   const errors: WardFormErrors = {}
   const total = Number(form.total)
   const occupied = Number(form.occupied)
@@ -34,10 +35,12 @@ export const validateWard = (form: WardFormValues): WardFormErrors => {
   if (!form.floor.trim()) errors.floor = "Floor is required"
   // CHANGED: whole numbers only, same as the backend
   if (!Number.isInteger(total) || total < 1) errors.total = "Add at least 1 bed"
+  else if (total > bedsLeft) errors.total = `Only ${bedsLeft} beds can be added` // CHANGED: hospital limit
   if (form.occupied === "" || occupied < 0) errors.occupied = "Enter occupied beds (0 or more)"
   else if (occupied > total) errors.occupied = "Occupied can't be more than total beds"
   if (form.pricePerDay === "" || Number(form.pricePerDay) < 0) errors.pricePerDay = "Enter the price per day"
   if (Number(form.ventilators) < 0) errors.ventilators = "Can't be negative"
+  else if (Number(form.ventilators) > total) errors.ventilators = "Ventilators can't be more than total beds" // CHANGED
 
   return errors
 }

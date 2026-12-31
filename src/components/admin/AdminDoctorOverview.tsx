@@ -2,6 +2,7 @@ import { adminCardClass } from "../../constants/adminConstants/adminDashboard.co
 import { formatAdminDate } from "../../services/helper/adminHelper/adminDashboard.helper"
 import type { AdminDoctorOverviewProps } from "../../types/interface/adminInterface/AdminManagement.interface"
 import type { AdminDetail } from "../../types/type/adminType/AdminVerification.type"
+import AdminDoctorActivity from "./AdminDoctorActivity" // CHANGED: rating, counts, reviews
 
 // CHANGED: new file, same layout as AdminHospitalOverview
 
@@ -27,6 +28,10 @@ const AdminDoctorOverview = ({ details }: AdminDoctorOverviewProps) => {
     { label: "Address", value: details.address },
     { label: "Consultation type", value: details.consultationType },
     { label: "Languages", value: details.languages.join(", ") },
+    { label: "Expertise", value: details.expertise.join(", ") }, // CHANGED: more information
+    { label: "Awards", value: details.awards.join(", ") }, // CHANGED
+    { label: "Certifications", value: details.certifications.join(", ") }, // CHANGED
+    { label: "ID proof type", value: details.idProofType }, // CHANGED
     { label: "Login email", value: details.accountEmail },
     { label: "Account", value: details.isActive ? "Active" : "Inactive" },
     { label: "Submitted on", value: showDate(details.submittedOn) },
@@ -45,6 +50,8 @@ const AdminDoctorOverview = ({ details }: AdminDoctorOverviewProps) => {
         )}
         <p className="flex-1 text-sm text-admin-text">{details.bio || "No bio added yet."}</p>
       </section>
+
+      <AdminDoctorActivity userId={details.userId} /> {/* CHANGED: real stats + average review */}
 
       <section className={adminCardClass}>
         <h2 className="mb-3 text-lg font-bold text-admin-text">Doctor details</h2>

@@ -1,18 +1,17 @@
 import type { AdminStatusStyle } from "../../types/type/adminType/AdminDashboard.type"
 import type { HospitalDoctorLinkStatus } from "../../types/type/hospitalType/HospitalDoctor.type" // CHANGED
+import type { DoctorPaymentStatus } from "../../types/type/doctorType/DoctorAppointments.type" // CHANGED
+import type { FollowUpStatus } from "../../types/type/doctorType/DoctorFollowUps.type" // CHANGED
+import type { QueueStatus } from "../../types/type/doctorType/DoctorQueue.type" // CHANGED
 import type {
   AdminAmbulanceStatus,
   AdminAppointment,
   AdminAppointmentStatus,
-  AdminBloodBank,
   AdminBloodBankTab,
   AdminBloodGroup,
-  AdminBloodRequest,
   AdminBloodRequestStatus,
-  AdminCamp,
   AdminCampStatus,
   AdminDoctor,
-  AdminDonor,
   AdminEmergencyStatus,
   AdminFeedbackStatus,
   AdminFilterOption,
@@ -29,7 +28,6 @@ import type {
 export const ADMIN_ALL = "all"
 
 // System values (will move to Settings later)
-export const ADMIN_DONATION_GAP_DAYS = 90
 export const ADMIN_LOW_STOCK_UNITS = 5 // below this = low stock
 
 // Table rows and small buttons on management pages
@@ -88,6 +86,7 @@ export const adminHospitalActiveStyles: Record<"active" | "inactive", AdminStatu
 export const adminPageLimits = [5, 10, 15]
 
 export const adminCampStatusStyles: Record<AdminCampStatus, AdminStatusStyle> = {
+  today: { label: "Today", className: "bg-amber-50 text-amber-700" }, // CHANGED: new
   upcoming: { label: "Upcoming", className: "bg-sky-50 text-sky-700" },
   completed: { label: "Completed", className: "bg-emerald-50 text-emerald-700" },
   cancelled: { label: "Cancelled", className: "bg-red-50 text-red-600" },
@@ -104,8 +103,11 @@ export const adminAppointmentStatusStyles: Record<AdminAppointmentStatus, AdminS
 export const adminBloodRequestStatusStyles: Record<AdminBloodRequestStatus, AdminStatusStyle> = {
   pending: { label: "Pending", className: "bg-amber-50 text-amber-700" },
   accepted: { label: "Accepted", className: "bg-sky-50 text-sky-700" },
+  dispatched: { label: "Dispatched", className: "bg-blue-50 text-blue-700" }, // CHANGED: new
   delivered: { label: "Delivered", className: "bg-emerald-50 text-emerald-700" },
   rejected: { label: "Rejected", className: "bg-red-50 text-red-600" },
+  cancelled: { label: "Cancelled", className: "bg-slate-100 text-slate-600" }, // CHANGED: new
+  closed: { label: "Closed", className: "bg-slate-100 text-slate-600" }, // CHANGED: new
 }
 
 // CHANGED: real statuses (stable/closed removed)
@@ -146,11 +148,20 @@ export const adminFeedbackTabs: { value: AdminFeedbackStatus; label: string }[] 
 export const adminEligibilityOptions: AdminFilterOption[] = [
   { value: "eligible", label: "Eligible now" },
   { value: "waiting", label: "Waiting (90-day gap)" },
+  { value: "notEligible", label: "Not eligible (age or weight)" }, // CHANGED: new
 ]
 
+// CHANGED: real urgency values (was emergency / normal only)
 export const adminRequestTypeOptions: AdminFilterOption[] = [
-  { value: "emergency", label: "Emergency only" },
-  { value: "normal", label: "Normal only" },
+  { value: "emergency", label: "Emergency" },
+  { value: "urgent", label: "Urgent" },
+  { value: "normal", label: "Normal" },
+]
+
+// CHANGED: new, who sent the request
+export const adminRequestSourceOptions: AdminFilterOption[] = [
+  { value: "hospital", label: "From hospitals" },
+  { value: "patient", label: "From patients" },
 ]
 
 // ---------- Placeholder data (today = ADMIN_TODAY = 2026-11-26), replace with the API later ----------
@@ -162,25 +173,9 @@ export const adminDoctors: AdminDoctor[] = [
   { id: "d6", name: "Dr. Sourav Pal", specialisation: "Cardiology", qualification: "MBBS, MD", hospital: "Sunrise Clinic", city: "Durgapur", phone: "9830012006", experience: 6, appointments: 64, rating: 3.2, reviews: 21, approvedOn: "2026-10-14", status: "suspended" },
 ]
 
-export const adminBloodBanks: AdminBloodBank[] = [
-  { id: "bb1", name: "City Blood Bank", city: "Kolkata", phone: "9830014004", linkedHospital: "Seva City Hospital", status: "active", stock: { "A+": 22, "A-": 3, "B+": 30, "B-": 4, "AB+": 9, "AB-": 1, "O+": 35, "O-": 2 } },
-  { id: "bb3", name: "Red Drop Blood Bank", city: "Howrah", phone: "9830014005", linkedHospital: "Riverside Hospital", status: "active", stock: { "A+": 12, "A-": 6, "B+": 18, "B-": 7, "AB+": 5, "AB-": 5, "O+": 20, "O-": 6 } },
-  { id: "bb4", name: "Hope Blood Centre", city: "Durgapur", phone: "9830014006", linkedHospital: "Sunrise Clinic", status: "suspended", stock: { "A+": 4, "A-": 0, "B+": 6, "B-": 1, "AB+": 2, "AB-": 0, "O+": 8, "O-": 0 } },
-]
+// CHANGED: adminBloodBanks + adminCamps mocks removed (Blood banks page uses the API now)
 
-export const adminCamps: AdminCamp[] = [
-  { id: "cp1", title: "Winter Blood Drive", organiser: "Rotary Club Salt Lake", bloodBank: "City Blood Bank", city: "Salt Lake", date: "2026-12-05", registered: 85, collected: 0, status: "upcoming" },
-  { id: "cp2", title: "College Donation Camp", organiser: "Howrah Youth Club", bloodBank: "Red Drop Blood Bank", city: "Howrah", date: "2026-11-15", registered: 120, collected: 96, status: "completed" },
-  { id: "cp3", title: "Office Health Day", organiser: "Tech Park Welfare", bloodBank: "City Blood Bank", city: "New Town", date: "2026-11-22", registered: 40, collected: 0, status: "cancelled" },
-]
-
-export const adminDonors: AdminDonor[] = [
-  { id: "dn1", name: "Rahul Sen", bloodGroup: "O-", city: "Kolkata", phone: "9830015001", lastDonation: "2026-07-02", donations: 6, status: "active" },
-  { id: "dn2", name: "Priya Das", bloodGroup: "A+", city: "Howrah", phone: "9830015002", lastDonation: "2026-10-20", donations: 3, status: "active" },
-  { id: "dn3", name: "Arjun Paul", bloodGroup: "B+", city: "Kolkata", phone: "9830015003", lastDonation: "", donations: 0, status: "active" },
-  { id: "dn4", name: "Meera Bose", bloodGroup: "AB-", city: "Salt Lake", phone: "9830015004", lastDonation: "2026-08-15", donations: 9, status: "active" },
-  { id: "dn5", name: "Rohit Das", bloodGroup: "O+", city: "Durgapur", phone: "9830015005", lastDonation: "2026-09-30", donations: 2, status: "suspended" },
-]
+// CHANGED: adminDonors mock removed (Donors page uses the API now)
 
 export const adminAppointments: AdminAppointment[] = [
   { id: "apt1", patient: "Rahul Sen", doctor: "Dr. Amit Roy", hospital: "Seva City Hospital", date: "2026-11-26", time: "10:30 AM", status: "confirmed", cancelledBy: "" }, // CHANGED
@@ -191,13 +186,7 @@ export const adminAppointments: AdminAppointment[] = [
   { id: "apt6", patient: "Kabir Sinha", doctor: "Dr. Nisha Verma", hospital: "Riverside Hospital", date: "2026-11-29", time: "3:30 PM", status: "confirmed", cancelledBy: "" }, // CHANGED
 ]
 
-export const adminBloodRequests: AdminBloodRequest[] = [
-  { id: "br1", patient: "Imran Khan", hospital: "Seva City Hospital", bloodBank: "City Blood Bank", bloodGroup: "O-", units: 2, requestedOn: "2026-11-26", status: "pending", emergency: true },
-  { id: "br2", patient: "Neha Roy", hospital: "Riverside Hospital", bloodBank: "Red Drop Blood Bank", bloodGroup: "A+", units: 1, requestedOn: "2026-11-25", status: "accepted", emergency: false },
-  { id: "br3", patient: "Tania Dey", hospital: "Seva City Hospital", bloodBank: "City Blood Bank", bloodGroup: "B+", units: 3, requestedOn: "2026-11-23", status: "delivered", emergency: false },
-  { id: "br4", patient: "Arjun Paul", hospital: "Sunrise Clinic", bloodBank: "Hope Blood Centre", bloodGroup: "AB-", units: 2, requestedOn: "2026-11-22", status: "rejected", emergency: false },
-  { id: "br5", patient: "Meera Bose", hospital: "Riverside Hospital", bloodBank: "Red Drop Blood Bank", bloodGroup: "O+", units: 4, requestedOn: "2026-11-26", status: "pending", emergency: false },
-]
+// CHANGED: adminBloodRequests mock removed (Blood requests page uses the API now)
 
 // CHANGED: adminEmergencyCases mock removed (admin Emergency page uses the API now)
 
@@ -238,14 +227,27 @@ export const adminDoctorTabs: { value: AdminDoctorTab; label: string }[] = [
   { value: "schedule", label: "Schedule and slots" },
 ]
 
-// CHANGED: text for tabs whose API is not built yet
-export const adminDoctorEmptyText: Partial<Record<AdminDoctorTab, string>> = {
-  appointments: "No appointments yet.",
-  queue: "No patients in the queue.",
-  consultations: "No consultations yet.",
-  patients: "No patients yet.",
-  prescriptions: "No prescriptions yet.",
-  followUps: "No follow-ups yet.",
+// CHANGED: badges on the Queue and Consultations tabs ("confirmed" = not arrived yet)
+export const adminDoctorQueueStyles: Record<QueueStatus | "confirmed", AdminStatusStyle> = {
+  waiting: { label: "Waiting", className: "bg-amber-50 text-amber-700" },
+  confirmed: { label: "Confirmed", className: "bg-admin-primary/15 text-admin-primary" },
+  "checked-in": { label: "Checked in", className: "bg-sky-50 text-sky-700" },
+  "in-consultation": { label: "In consultation", className: "bg-orange-50 text-orange-600" },
+  done: { label: "Done", className: "bg-emerald-50 text-emerald-700" },
+}
+
+// CHANGED: badges on the Follow-ups tab
+export const adminDoctorFollowUpStyles: Record<FollowUpStatus, AdminStatusStyle> = {
+  due: { label: "Due", className: "bg-amber-50 text-amber-700" },
+  reminded: { label: "Reminded", className: "bg-sky-50 text-sky-700" },
+  done: { label: "Done", className: "bg-emerald-50 text-emerald-700" },
+}
+
+// CHANGED: payment badge on the Appointments tab
+export const adminDoctorPaymentStyles: Record<DoctorPaymentStatus, AdminStatusStyle> = {
+  unpaid: { label: "Unpaid", className: "bg-slate-100 text-slate-600" },
+  paid: { label: "Paid", className: "bg-emerald-50 text-emerald-700" },
+  refunded: { label: "Refunded", className: "bg-red-50 text-red-600" },
 }
 
 // CHANGED: badge on the hospital Doctors tab

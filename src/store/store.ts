@@ -13,6 +13,9 @@ import adminAppointmentReducer from "./slice/adminAppointment.slice" // CHANGED:
 import adminEmergencyReducer from "./slice/adminEmergency.slice" // CHANGED: admin Emergency page
 import adminFeedbackReducer from "./slice/adminFeedback.slice" // CHANGED: admin Feedback and reviews page
 import adminBedAmbulanceReducer from "./slice/adminBedAmbulance.slice" // CHANGED: admin Beds and ambulances page
+import adminBloodBankReducer from "./slice/adminBloodBank.slice" // CHANGED: admin Blood banks page
+import adminDonorReducer from "./slice/adminDonor.slice" // CHANGED: admin Donors page
+import adminBloodRequestReducer from "./slice/adminBloodRequest.slice" // CHANGED: admin Blood requests page
 import adminProfileReducer from "./slice/adminProfile.slice" // CHANGED: admin Profile page
 import adminDashboardReducer from "./slice/adminDashboard.slice" // CHANGED: admin Dashboard
 import hospitalDoctorReducer from "./slice/hospitalDoctor.slice" // CHANGED: hospital's own doctors
@@ -96,6 +99,9 @@ const appReducer = combineReducers({
   adminEmergency: adminEmergencyReducer, // CHANGED
   adminFeedback: adminFeedbackReducer, // CHANGED
   adminBedAmbulance: adminBedAmbulanceReducer, // CHANGED
+  adminBloodBank: adminBloodBankReducer, // CHANGED
+  adminDonor: adminDonorReducer, // CHANGED
+  adminBloodRequest: adminBloodRequestReducer, // CHANGED
   adminProfile: adminProfileReducer, // CHANGED
   adminDashboard: adminDashboardReducer, // CHANGED
   hospitalDoctor: hospitalDoctorReducer, // CHANGED

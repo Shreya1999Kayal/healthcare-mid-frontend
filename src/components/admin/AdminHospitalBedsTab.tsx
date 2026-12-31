@@ -20,9 +20,13 @@ import { confirmAction } from "../../services/helper/confirm.helper" // CHANGED:
 // CHANGED: new file. Beds and ICU tab: same WardCard / WardForm as the hospital page, admin API
 const AdminHospitalBedsTab = ({ userId }: AdminHospitalTabProps) => {
   const dispatch = useAppDispatch()
-  const { wards, form } = useAppSelector((state) => state.adminHospitalDetails)
+  const { wards, form, details } = useAppSelector((state) => state.adminHospitalDetails) // CHANGED: details
 
   const editing = wards.find((ward) => ward.id === form.editId)
+
+  // CHANGED: same limit as the hospital page
+  const usedBeds = wards.reduce((sum, ward) => sum + ward.total, 0)
+  const bedsLeft = (details?.totalBeds ?? 0) - usedBeds + (editing?.total ?? 0)
 
   const openEdit = (ward: HospitalWard) => {
     dispatch(openEditForm(ward.id))
@@ -74,7 +78,8 @@ const AdminHospitalBedsTab = ({ userId }: AdminHospitalTabProps) => {
         )}
       </div>
 
-      {form.isOpen && <WardForm key={editing?.id ?? "new"} ward={editing} onSave={saveWard} onCancel={() => dispatch(closeForm())} />}
+      {/* CHANGED: bedsLeft */}
+      {form.isOpen && <WardForm key={editing?.id ?? "new"} ward={editing} bedsLeft={bedsLeft} onSave={saveWard} onCancel={() => dispatch(closeForm())} />}
 
       {wards.length === 0 ? (
         <p className={`${adminCardClass} text-center text-sm text-admin-muted`}>No wards yet.</p>

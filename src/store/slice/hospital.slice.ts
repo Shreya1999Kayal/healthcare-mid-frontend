@@ -76,6 +76,7 @@ const initialState: HospitalState = {
   branches: [], // CHANGED
   departments: [], // CHANGED: empty at first, filled only from the API
   wards: [], // CHANGED: empty at first, filled only from the API
+  approvedBeds: 0, // CHANGED: filled from the API
   ambulances: [], // CHANGED: empty at first, filled only from the API
   emergencyCases: [], // CHANGED: empty at first, filled only from the API
   emergencyBranchFilter: "all", // CHANGED: branch pill (kept in Redux, no useState)
@@ -629,7 +630,9 @@ const hospitalSlice = createSlice({
       })
       .addCase(getWardsThunk.fulfilled, (state, action) => {
         state.isLoading = false
-        state.wards = (action.payload.data as { wards: HospitalWard[] }).wards
+        const data = action.payload.data as { wards: HospitalWard[]; approvedBeds: number } // CHANGED
+        state.wards = data.wards
+        state.approvedBeds = data.approvedBeds // CHANGED: save the limit
       })
       .addCase(getWardsThunk.rejected, (state) => {
         state.isLoading = false

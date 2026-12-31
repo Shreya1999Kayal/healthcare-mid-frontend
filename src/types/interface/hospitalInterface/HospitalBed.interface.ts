@@ -9,6 +9,7 @@ export interface WardCardProps {
 
 export interface WardFormProps {
   ward?: HospitalWard // empty when adding a new ward
+  bedsLeft: number // CHANGED: most beds this ward can have
   onSave: (values: WardFormValues) => void
   onCancel: () => void
 }

@@ -30,9 +30,6 @@ import type { AdminApplicantRole } from "../../types/type/adminType/AdminVerific
 // Start of every admin dashboard URL
 export const ADMIN_BASE_PATH = "/adminDashboard"
 
-// Placeholder "today" that matches the sample data. Replace when data comes from the API.
-export const ADMIN_TODAY = "2026-11-26"
-
 // CHANGED: dark card, the navy shadow is invisible on dark so it uses black
 export const adminCardClass = "rounded-2xl border border-admin-border bg-admin-card p-5 shadow-sm shadow-black/30"
 

@@ -3,7 +3,7 @@ import api from "../api"
 import { endpoints } from "../../services/helper/endpoints"
 import { ADMIN_ALL } from "../../constants/adminConstants/adminManagement.constants"
 import type { ApiResponse } from "../../types/interface/auth.interface"
-import type { AdminDoctorListParams } from "../../types/type/adminType/AdminManagement.type"
+import type { AdminDoctorListParams, AdminDoctorSectionRequest } from "../../types/type/adminType/AdminManagement.type" // CHANGED
 
 // CHANGED: new file, same as adminHospitalapi.function.ts
 const getErrorResponse = (error: unknown): ApiResponse => {
@@ -83,6 +83,17 @@ export const adminDoctorScheduleFns = async ({ userId, chamberId }: { userId: st
     return response.data
   } catch (error) {
     console.log("Error in adminDoctorScheduleFns - ", error)
+    return getErrorResponse(error)
+  }
+}
+
+// CHANGED: one function for all new sections, only the end of the URL is different
+export const adminDoctorSectionFns = async ({ userId, section }: AdminDoctorSectionRequest): Promise<ApiResponse> => {
+  try {
+    const response = await api.get(`${endpoints.admin.doctors}/${userId}/${section}`)
+    return response.data
+  } catch (error) {
+    console.log("Error in adminDoctorSectionFns - ", error)
     return getErrorResponse(error)
   }
 }

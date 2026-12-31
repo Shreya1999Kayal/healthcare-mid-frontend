@@ -25,7 +25,7 @@ import { confirmAction } from "../../services/helper/confirm.helper" // CHANGED:
 
 const BedsICU = () => {
   const dispatch = useAppDispatch() // CHANGED
-  const { wards, isLoading } = useAppSelector((state) => state.hospital) // CHANGED: real wards from the API
+  const { wards, approvedBeds, isLoading } = useAppSelector((state) => state.hospital) // CHANGED: approvedBeds
 
   const [formOpen, setFormOpen] = useState(false)
   const [editing, setEditing] = useState<HospitalWard | undefined>()
@@ -40,6 +40,8 @@ const BedsICU = () => {
   const shownWards = filterWards(wards, filter)
 
   const totalBeds = wards.reduce((sum, ward) => sum + ward.total, 0)
+  const bedsLeft = approvedBeds - totalBeds // CHANGED: 350 - 250 = 100
+  const formBedsLeft = bedsLeft + (editing ? editing.total : 0) // CHANGED: when editing, give back its own beds
   const occupiedBeds = wards.reduce((sum, ward) => sum + ward.occupied, 0)
   const criticalWards = wards.filter((ward) => isCriticalCare(ward.category))
   const criticalFree = criticalWards.reduce((sum, ward) => sum + getFreeBeds(ward), 0)
@@ -114,7 +116,8 @@ const BedsICU = () => {
           <button
             type="button"
             onClick={openAdd}
-            className="flex items-center gap-2 rounded-md bg-hospital-primary px-4 py-2 text-sm font-semibold text-white hover:bg-hospital-primary-dark"
+            disabled={bedsLeft <= 0} // CHANGED: no beds left to add
+            className="flex items-center gap-2 rounded-md bg-hospital-primary px-4 py-2 text-sm font-semibold text-white hover:bg-hospital-primary-dark disabled:cursor-not-allowed disabled:opacity-40"
           >
             <Plus size={16} /> Add ward
           </button>
@@ -128,7 +131,8 @@ const BedsICU = () => {
       )}
 
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-        <HospitalSummaryCard label="Total beds" value={totalBeds} hint={`${wards.length} wards`} icon={BedDouble} />
+        {/* CHANGED: hint shows the limit */}
+        <HospitalSummaryCard label="Total beds" value={totalBeds} hint={`${wards.length} wards, ${bedsLeft} of ${approvedBeds} left to add`} icon={BedDouble} />
         <HospitalSummaryCard label="Free beds" value={totalBeds - occupiedBeds} hint="Ready for patients" icon={BedDouble} />
         <HospitalSummaryCard label="Occupancy" value={`${getOccupancy(occupiedBeds, totalBeds)}%`} hint="All wards" icon={Gauge} />
         <HospitalSummaryCard label="ICU / NICU free" value={`${criticalFree}/${criticalTotal}`} hint="Critical care beds" icon={Activity} />
@@ -152,7 +156,8 @@ const BedsICU = () => {
         </div>
       )}
 
-      {formOpen && <WardForm key={editing?.id ?? "new"} ward={editing} onSave={saveWard} onCancel={closeForm} />}
+      {/* CHANGED: bedsLeft */}
+      {formOpen && <WardForm key={editing?.id ?? "new"} ward={editing} bedsLeft={formBedsLeft} onSave={saveWard} onCancel={closeForm} />}
 
       <div className={`${hospitalCardClass} flex flex-wrap gap-2`}>
         {wardFilters.map((option) => (

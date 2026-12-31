@@ -6,9 +6,20 @@ import type {
   AdminAppointment, // CHANGED
   AdminAppointmentStats, // CHANGED
   AdminBedAmbulanceSummary, // CHANGED
+  AdminBloodBank, // CHANGED: admin Blood banks
+  AdminBloodBankStats, // CHANGED
+  AdminBloodBankTab, // CHANGED
+  AdminBloodRequest, // CHANGED: admin Blood requests
+  AdminBloodRequestStats, // CHANGED
+  AdminCamp, // CHANGED
+  AdminDoctorActivityStats, // CHANGED
   AdminDoctorDetails,
   AdminDoctorRow,
+  AdminDoctorSectionName, // CHANGED
+  AdminDoctorSectionStatus, // CHANGED
   AdminDoctorStats,
+  AdminDonor, // CHANGED: admin Donors
+  AdminDonorStats, // CHANGED
   AdminEmergencyCase, // CHANGED
   AdminEmergencyStats, // CHANGED
   AdminFeedback, // CHANGED: admin Feedback and reviews
@@ -30,6 +41,14 @@ import type { HospitalWard } from "../../type/hospitalType/HospitalBed.type" // 
 import type { AmbulanceVehicle } from "../../type/hospitalType/HospitalAmbulance.type" // CHANGED
 import type { HospitalDoctorRequest } from "../../type/hospitalType/HospitalDoctor.type" // CHANGED
 import type { AdminDetail } from "../../type/adminType/AdminVerification.type"
+// CHANGED: same types as the doctor dashboard, because the API is the same
+import type { DoctorApiAppointment } from "../../type/doctorType/DoctorAppointments.type"
+import type { ConsultationItem, PastConsultation } from "../../type/doctorType/DoctorConsultations.type"
+import type { DoctorFollowUp } from "../../type/doctorType/DoctorFollowUps.type"
+import type { DoctorPatientRow } from "../../type/doctorType/DoctorPatients.type"
+import type { DoctorPrescription } from "../../type/doctorType/DoctorPrescriptions.type"
+import type { QueueItem } from "../../type/doctorType/DoctorQueue.type"
+import type { DoctorReview } from "../../type/doctorType/DoctorReviews.type"
 
 export interface AdminPageHeaderProps {
   title: string
@@ -146,6 +165,19 @@ export interface AdminDoctorDetailsState {
   schedule: ChamberSchedule | null
   leaves: DoctorLeave[]
   specials: SpecialSchedule[]
+  // CHANGED: data of the new tabs + Overview
+  sectionStatus: Record<AdminDoctorSectionName, AdminDoctorSectionStatus>
+  sectionError: string
+  stats: AdminDoctorActivityStats | null
+  reviews: DoctorReview[]
+  appointments: DoctorApiAppointment[]
+  queue: QueueItem[]
+  avgMinutes: number
+  todayConsultations: ConsultationItem[]
+  pastConsultations: PastConsultation[]
+  patients: DoctorPatientRow[]
+  prescriptions: DoctorPrescription[]
+  followUps: DoctorFollowUp[]
 }
 
 export interface AdminDoctorOverviewProps {
@@ -155,6 +187,14 @@ export interface AdminDoctorOverviewProps {
 // CHANGED: tabs that have no API yet
 export interface AdminDoctorEmptyTabProps {
   text: string
+}
+
+// CHANGED: shows loading / error / empty / data for one section
+export interface AdminDoctorSectionProps {
+  section: AdminDoctorSectionName
+  isEmpty: boolean
+  emptyText: string
+  children: ReactNode
 }
 
 // CHANGED: Users page state (same shape as AdminDoctorState)
@@ -167,6 +207,21 @@ export interface AdminUserState {
     search: string
     role: string
     status: string
+  }
+  pagination: AdminPagination
+}
+
+// CHANGED: new, state of adminBloodBank.slice
+export interface AdminBloodBankState {
+  isLoading: boolean
+  isError: string | null
+  banks: AdminBloodBank[]
+  camps: AdminCamp[]
+  stats: AdminBloodBankStats
+  tab: AdminBloodBankTab
+  filters: {
+    search: string
+    campStatus: string // ADMIN_ALL = all
   }
   pagination: AdminPagination
 }
@@ -232,4 +287,35 @@ export interface AdminFeedbackState {
   }
   rejectId: string // review whose reject popup is open ("" = closed)
   message: string // success message on top
+}
+
+// CHANGED: new, state of adminDonor.slice
+export interface AdminDonorState {
+  isLoading: boolean
+  isError: string | null
+  donors: AdminDonor[]
+  stats: AdminDonorStats
+  filters: {
+    search: string
+    bloodGroup: string // ADMIN_ALL = all
+    eligibility: string
+    status: string
+  }
+  pagination: AdminPagination
+}
+
+// CHANGED: new, state of adminBloodRequest.slice
+export interface AdminBloodRequestState {
+  isLoading: boolean
+  isError: string | null
+  requests: AdminBloodRequest[]
+  stats: AdminBloodRequestStats
+  filters: {
+    search: string
+    status: string // ADMIN_ALL = all
+    bloodGroup: string
+    urgency: string
+    source: string
+  }
+  pagination: AdminPagination
 }
