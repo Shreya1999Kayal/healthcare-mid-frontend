@@ -5,6 +5,9 @@ import MapDebug from "./MapDebug" // DEBUG - remove later
 import { DEFAULT_MAP_CENTER, OSM_ATTRIBUTION, OSM_TILE_URL, mapPinIcons } from "./leafletSetup"
 import type { MapFitProps, MapPickProps, SevaMapProps } from "../../../types/interface/map.interface"
 
+// CHANGED: closest automatic zoom. Smaller number = more area (11 = whole town, 13 = nearby area, 16 = street)
+const MAX_AUTO_ZOOM = 13
+
 // CHANGED: new file - one map used everywhere (patient, hospital, driver, branch picker)
 
 // Moves the map so every pin is visible.
@@ -15,11 +18,12 @@ const FitToMarkers = ({ markers }: MapFitProps) => {
 
   useEffect(() => {
     if (markers.length === 1) {
-      map.setView([markers[0].lat, markers[0].lng], 14)
+      map.setView([markers[0].lat, markers[0].lng], MAX_AUTO_ZOOM) // CHANGED: was 14
     }
     if (markers.length > 1) {
       const points = markers.map((item) => [item.lat, item.lng] as [number, number])
-      map.fitBounds(L.latLngBounds(points), { padding: [40, 40] })
+      // CHANGED: maxZoom added, because pins at the same place zoomed in to the maximum
+      map.fitBounds(L.latLngBounds(points), { padding: [40, 40], maxZoom: MAX_AUTO_ZOOM })
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only when pins are added / removed
   }, [map, markerKey])

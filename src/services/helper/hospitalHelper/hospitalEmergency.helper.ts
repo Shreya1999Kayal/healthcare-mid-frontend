@@ -22,6 +22,17 @@ import type {
 
 export const isActiveEmergency = (status: EmergencyStatus) => activeEmergencyStatuses.includes(status)
 
+// CHANGED: left the hospital (admitted is not closed any more)
+export const isClosedEmergency = (status: EmergencyStatus) => status === "discharged" || status === "transferred"
+
+// CHANGED: which cases each tab shows
+const matchesEmergencyFilter = (status: EmergencyStatus, filter: EmergencyFilter) => {
+  if (filter === "active") return !isClosedEmergency(status) // stays here until discharge
+  if (filter === "admitted") return status === "admitted"
+  if (filter === "closed") return isClosedEmergency(status)
+  return true // all
+}
+
 export const getEmergencyActions = (status: EmergencyStatus) => emergencyActions[status]
 
 // Critical first; same priority keeps the list order
@@ -33,7 +44,7 @@ export const formatEmergencyTime = (at: string) => formatTripTime(at)
 
 // CHANGED: closed today = case is closed and its last timeline line is from today
 export const isClosedToday = (item: EmergencyCase) => {
-  if (isActiveEmergency(item.status)) return false
+  if (!isClosedEmergency(item.status)) return false // CHANGED
   const last = item.timeline[item.timeline.length - 1]
   return Boolean(last) && new Date(last.at).toDateString() === new Date().toDateString()
 }
@@ -146,8 +157,7 @@ export const filterEmergencyCases = (
   const text = search.trim().toLowerCase()
 
   return cases.filter((item) => {
-    const matchesFilter =
-      filter === "all" || (filter === "active" ? isActiveEmergency(item.status) : !isActiveEmergency(item.status))
+    const matchesFilter = matchesEmergencyFilter(item.status, filter) // CHANGED
     const matchesSearch = !text || item.patient.toLowerCase().includes(text) || item.complaint.toLowerCase().includes(text)
     const matchesBranch = branchFilter === ALL_BRANCHES || item.branchId === branchFilter
 

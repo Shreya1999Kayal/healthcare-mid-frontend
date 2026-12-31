@@ -45,6 +45,7 @@ export const endpoints = {
     appointments: "/hospital/appointments", // CHANGED: GET ?date&doctorId&status (read-only)
     reviews: "/hospital/reviews", // CHANGED: GET (approved only, read-only)
     reports: "/hospital/reports", // CHANGED: GET ?period=week|month|year (read-only)
+    patientRecords: "/hospital/patient-records", // CHANGED: GET ?page&limit&search&status (read-only)
     notifications: "/hospital/notifications", // CHANGED: GET ?unread, GET /unread-count, PATCH /:id/read, PATCH /read-all
     emergencyRequests: "/hospital/emergency-requests", // CHANGED: GET ?status=active, PATCH /:id/status
   },

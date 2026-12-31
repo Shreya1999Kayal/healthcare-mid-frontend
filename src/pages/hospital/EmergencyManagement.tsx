@@ -113,7 +113,8 @@ const EmergencyManagement = () => {
         <HospitalSummaryCard label="Active cases" value={activeCases.length} hint="In the ER now" icon={Siren} />
         <HospitalSummaryCard label="Critical" value={criticalCases.length} hint="Need care first" icon={TriangleAlert} />
         <HospitalSummaryCard label="Incoming" value={incomingCount} hint="Ambulances on the way" icon={Ambulance} />
-        <HospitalSummaryCard label="Closed today" value={closedCount} hint="Admitted, discharged or moved" icon={CircleCheck} />
+        {/* CHANGED: admitted is not closed any more */}
+        <HospitalSummaryCard label="Closed today" value={closedCount} hint="Discharged or moved" icon={CircleCheck} />
       </div>
 
       {criticalCases.length > 0 && (

@@ -14,6 +14,7 @@ import Appointments from "../pages/hospital/Appointments"
 import BloodManagement from "../pages/hospital/BloodManagement"
 import EmergencyManagement from "../pages/hospital/EmergencyManagement"
 import EmergencyCaseDetails from "../pages/hospital/EmergencyCaseDetails" // CHANGED: one case page
+import PatientRecords from "../pages/hospital/PatientRecords" // CHANGED
 import StaffPermissions from "../pages/hospital/StaffPermissions"
 import ReportsAnalytics from "../pages/hospital/ReportsAnalytics"
 import HospitalNotifications from "../pages/hospital/HospitalNotifications"
@@ -39,6 +40,7 @@ export const hospitalRoutes: RouteObject = {
         { path: "blood/:id", element: <BloodManagement /> },
         { path: "emergency/:id", element: <EmergencyManagement /> },
         { path: "emergency/:id/case/:caseId", element: <EmergencyCaseDetails /> }, // CHANGED
+        { path: "patient-records/:id", element: <PatientRecords /> }, // CHANGED
         { path: "staff/:id", element: <StaffPermissions /> },
         { path: "reports/:id", element: <ReportsAnalytics /> },
         { path: "reviews/:id", element: <HospitalReviews /> },

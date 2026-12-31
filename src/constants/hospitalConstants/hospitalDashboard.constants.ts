@@ -5,6 +5,7 @@ import {
   Bell,
   Building2,
   CalendarCheck,
+  ClipboardList, // CHANGED: Patient records
   Droplet,
   GitBranch,
   Layers,
@@ -51,6 +52,7 @@ export const hospitalNavLinks: HospitalNavLink[] = [
   { label: "Appointments", section: "appointments", icon: CalendarCheck },
   { label: "Blood management", section: "blood", icon: Droplet },
   { label: "Emergency", section: "emergency", icon: Siren },
+  { label: "Patient records", section: "patient-records", icon: ClipboardList }, // CHANGED
   { label: "Staff and permissions", section: "staff", icon: UserCog },
   { label: "Reports and analytics", section: "reports", icon: TrendingUp },
   { label: "Reviews", section: "reviews", icon: Star },

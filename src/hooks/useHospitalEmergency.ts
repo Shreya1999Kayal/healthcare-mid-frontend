@@ -60,7 +60,8 @@ export const useHospitalEmergency = (onDone: (message: string) => void) => {
 
     if (changeEmergencyStatusThunk.fulfilled.match(response)) {
       onDone(response.payload.message)
-      if (request.body.status === "admitted") dispatch(getWardsThunk()) // bed count changed
+      // CHANGED: discharge also changes the bed count
+      if (request.body.status === "admitted" || request.body.status === "discharged") dispatch(getWardsThunk())
       if (!isActiveEmergency(request.body.status)) dispatch(getAmbulancesThunk()) // our ambulance is free again
     } else {
       toast.error(response.payload?.message ?? "Could not change the status.")

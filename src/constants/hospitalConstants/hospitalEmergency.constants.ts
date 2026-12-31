@@ -55,7 +55,7 @@ export const emergencyActions: Record<EmergencyStatus, EmergencyAction[]> = {
   incoming: [{ label: "Mark arrived", next: "arrived" }],
   arrived: [{ label: "Start treatment", next: "in-treatment" }],
   "in-treatment": [], // CHANGED: Admit / Discharge / Transfer are in the close box on the card (they need a ward or hospital name)
-  admitted: [],
+  admitted: [{ label: "Discharge", next: "discharged" }], // CHANGED: was []
   discharged: [],
   transferred: [],
 }
@@ -64,7 +64,8 @@ export const activeEmergencyStatuses: EmergencyStatus[] = ["incoming", "arrived"
 
 export const emergencyFilters: { value: EmergencyFilter; label: string }[] = [
   { value: "active", label: "Active" },
-  { value: "closed", label: "Closed" },
+  { value: "admitted", label: "Admitted" }, // CHANGED: new
+  { value: "closed", label: "Discharged" }, // CHANGED: was "Closed"
   { value: "all", label: "All" },
 ]
 

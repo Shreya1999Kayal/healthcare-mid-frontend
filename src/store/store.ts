@@ -39,6 +39,7 @@ import hospitalSettingsReducer from "./slice/hospitalSettings.slice" // CHANGED:
 import hospitalAppointmentReducer from "./slice/hospitalAppointment.slice" // CHANGED: hospital Appointments
 import hospitalReviewReducer from "./slice/hospitalReview.slice" // CHANGED: hospital Reviews (read-only)
 import hospitalReportReducer from "./slice/hospitalReport.slice" // CHANGED: hospital Reports (read-only)
+import hospitalPatientRecordReducer from "./slice/hospitalPatientRecord.slice" // CHANGED: hospital Patient records
 import hospitalNotificationReducer from "./slice/hospitalNotification.slice" // CHANGED: hospital Notifications
 import doctorAppointmentReducer from "./slice/doctorAppointment.slice" 
 import doctorQueueReducer from "./slice/doctorQueue.slice" //  doctor Queue
@@ -125,6 +126,7 @@ const appReducer = combineReducers({
   hospitalAppointment: hospitalAppointmentReducer, // CHANGED: hospital Appointments (read-only)
   hospitalReview: hospitalReviewReducer, // CHANGED: hospital Reviews (read-only)
   hospitalReport: hospitalReportReducer, // CHANGED: hospital Reports (read-only)
+  hospitalPatientRecord: hospitalPatientRecordReducer, // CHANGED
   hospitalNotification: hospitalNotificationReducer, //  hospital Notifications list + bell count
   doctorAppointment: doctorAppointmentReducer, //  doctor Appointments list + status
   doctorQueue: doctorQueueReducer, // CHANGED: doctor Queue (today)

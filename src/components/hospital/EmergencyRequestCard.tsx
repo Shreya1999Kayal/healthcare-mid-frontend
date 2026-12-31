@@ -9,7 +9,7 @@ import {
 import { getBedCategoryLabel } from "../../services/helper/patientHelper/patientEmergency.helper"
 import { formatClock, getWhatsappLink, makeMarker } from "../../services/helper/common/map.helper"
 import { useAppDispatch, useAppSelector } from "../../hooks/useRedux"
-import { getAmbulancesThunk, getWardsThunk } from "../../store/slice/hospital.slice"
+import { getAmbulancesThunk, getEmergencyCasesThunk, getWardsThunk } from "../../store/slice/hospital.slice" // CHANGED: + cases
 import {
   changeHospitalEmergencyRequestStatusThunk,
   openAcceptDialog,
@@ -47,6 +47,7 @@ const EmergencyRequestCard = ({ request }: EmergencyRequestCardProps) => {
       toast.success(response.payload.message)
       dispatch(getAmbulancesThunk()) // ambulance free again
       dispatch(getWardsThunk()) // held bed given back
+      if (status === "completed") dispatch(getEmergencyCasesThunk()) // CHANGED: show the new card at once
     } else {
       toast.error(response.payload?.message ?? "Could not change the request.")
     }
@@ -160,7 +161,7 @@ const EmergencyRequestCard = ({ request }: EmergencyRequestCardProps) => {
         )}
         {isAccepted && (
           <button type="button" onClick={() => changeStatus("completed")} disabled={isSaving} className={`${buttonClass} bg-emerald-600 text-white`}>
-            Complete
+            Patient reached
           </button>
         )}
       </div>

@@ -7,7 +7,7 @@ export type ArrivalMode = "ambulance" | "walk-in" | "referral"
 export type EmergencyStatus = "incoming" | "arrived" | "in-treatment" | "admitted" | "discharged" | "transferred"
 
 // active = still in the ER, closed = left the ER
-export type EmergencyFilter = "active" | "closed" | "all"
+export type EmergencyFilter = "active" | "admitted" | "closed" | "all" // CHANGED: + admitted
 
 // CHANGED: one line of the case timeline
 export type EmergencyTimelineItem = {
