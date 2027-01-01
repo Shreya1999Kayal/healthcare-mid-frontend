@@ -7,7 +7,8 @@ import type { DonorDocumentKey, DonorDocuments, DonorField, DonorFieldName, Dono
 import { donorCardClass, donorOutlineButtonClass, donorPrimaryButtonClass } from "../../../constants/blood/donorConstants/donorDashboard.constants"
 import { formatDonorDate } from "../../../services/helper/blood/donorHelper/donorDashboard.helper"
 import { validateDonorVerification } from "../../../services/helper/blood/donorHelper/donorVerification.helper"
-import { donorContactFields, donorDocuments, donorPersonalFields } from "../../../constants/blood/donorConstants/donorVerification.constants"
+// CHANGED: + DONOR_FILE_MAX_SIZE, DONOR_FILE_SIZE_MESSAGE
+import { DONOR_FILE_MAX_SIZE, DONOR_FILE_SIZE_MESSAGE, donorContactFields, donorDocuments, donorPersonalFields } from "../../../constants/blood/donorConstants/donorVerification.constants"
 
 
 const DonorVerificationForm = ({ verification, onSubmit, onCancel, isSubmitting = false }: DonorVerificationFormProps) => {
@@ -29,6 +30,12 @@ const DonorVerificationForm = ({ verification, onSubmit, onCancel, isSubmitting 
   }
 
   const pickFile = (key: DonorDocumentKey, file: File) => {
+    // CHANGED: new. Why: the donor sees the size error at once, not after submitting
+    if (file.size > DONOR_FILE_MAX_SIZE) {
+      setErrors((prev) => ({ ...prev, [key]: DONOR_FILE_SIZE_MESSAGE }))
+      return
+    }
+
     setSelectedFiles((prev) => ({ ...prev, [key]: file }))
     setDocuments((prev) => ({
       ...prev,
@@ -67,7 +74,7 @@ const DonorVerificationForm = ({ verification, onSubmit, onCancel, isSubmitting 
       <section className={`${donorCardClass} flex flex-col gap-4`}>
         <div>
           <h2 className="text-lg font-bold text-blood-navy">Documents</h2>
-          <p className="text-sm text-blood-muted">PDF or image. Upload a clear copy.</p>
+          <p className="text-sm text-blood-muted">PDF or image, up to 1.4 MB each. Upload a clear copy.</p> {/* CHANGED */}
         </div>
         <div className="grid gap-4 md:grid-cols-2">
           {donorDocuments.map((config) => (

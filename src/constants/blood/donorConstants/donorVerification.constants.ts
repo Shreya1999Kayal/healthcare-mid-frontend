@@ -51,7 +51,12 @@ export const donorContactFields: DonorField<DonorFieldName>[] = [
 export const donorDocuments: DonorDocumentConfig[] = [
   { key: "identityProof", title: "Identity proof", hint: "Aadhaar, PAN or voter ID", required: true },
   { key: "bloodGroupReport", title: "Blood group report", hint: "Lab report that shows your blood group", required: true },
+  { key: "fitCertificate", title: "Fit certificate", hint: "Doctor's certificate that you are fit to donate blood", required: true }, // CHANGED: new
 ]
+
+// CHANGED: new, same limit as DONOR_FILE_SIZE in the backend
+export const DONOR_FILE_MAX_SIZE = 1400 * 1024
+export const DONOR_FILE_SIZE_MESSAGE = "File must be 1.4 MB or smaller"
 
 export const emptyDonorVerification: DonorVerificationValues = {
   fullName: "", dateOfBirth: "", gender: "", bloodGroup: "", weight: "", phone: "", email: "", city: "", pincode: "", address: "",
@@ -60,4 +65,5 @@ export const emptyDonorVerification: DonorVerificationValues = {
 export const emptyDonorDocuments: DonorDocuments = {
   identityProof: { fileName: "", uploadedOn: "" },
   bloodGroupReport: { fileName: "", uploadedOn: "" },
+  fitCertificate: { fileName: "", uploadedOn: "" }, // CHANGED: new
 }

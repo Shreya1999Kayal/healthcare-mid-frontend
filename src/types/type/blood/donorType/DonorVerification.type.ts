@@ -9,7 +9,7 @@ export type DonorVerificationStatusStyle = DonorStatusStyle & {
   description: string
 }
 
-export type DonorDocumentKey = "identityProof" | "bloodGroupReport"
+export type DonorDocumentKey = "identityProof" | "bloodGroupReport" | "fitCertificate" // CHANGED
 
 export type DonorFile = {
   fileName: string // empty when not uploaded

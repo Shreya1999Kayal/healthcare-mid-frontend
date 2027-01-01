@@ -114,6 +114,7 @@ export const adminDonorDetailLabels: Record<string, string> = {
 export const adminDonorDocumentTitles: Record<string, string> = {
   identityProof: "Identity proof",
   bloodGroupReport: "Blood group report",
+  fitCertificate: "Fit certificate", // CHANGED: new, admin can open it in the review modal
 }
 
 // CHANGED: page heading per role (was in the 4 separate page files)
@@ -136,6 +137,6 @@ export const adminVerificationPages: Record<AdminApplicantRole, { title: string;
   },
   donor: {
     title: "Donor verification",
-    subtitle: "Check donor ID proof and blood group report.",
+    subtitle: "Check donor ID proof, blood group report and fit certificate.", // CHANGED
   },
 }
