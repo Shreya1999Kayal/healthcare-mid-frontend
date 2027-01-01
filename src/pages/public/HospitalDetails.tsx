@@ -21,12 +21,14 @@ import HospitalDoctorsTable from "../../components/common/HospitalComponent/Hosp
 import HospitalReviews from "../../components/common/HospitalComponent/HospitalReviews"
 import { hospitalBloodBanks } from "../../constants/public/bloods.constants"
 import HospitalBloodStock from "../../components/common/HospitalComponent/HospitalBloodStock"
+import { useBookAppointment } from "../../hooks/useBookAppointment" // CHANGED
 
 
 
 const HospitalDetails = () => {
   const { id } = useParams()
   const [imageFailed, setImageFailed] = useState(false)
+  const bookAppointment = useBookAppointment() // CHANGED: must be above if (!hospital || !extra)
 
   const hospital = hospitalsList.find((item) => item.id === id)
   const extra = hospitalExtras.find((item) => item.hospitalId === id)
@@ -106,12 +108,14 @@ const HospitalDetails = () => {
             <p className="mt-4 text-medical-muted">{hospital.bio}</p>
 
             <div className="mt-6 flex flex-wrap gap-3">
-              <Link
-                to="/login"
-                className="rounded-full bg-linear-to-br from-medical-primary to-medical-primary-dark px-8 py-3 text-sm font-semibold text-white no-underline hover:opacity-90"
+              {/* CHANGED: Link is now a button, /login page does not exist */}
+              <button
+                type="button"
+                onClick={bookAppointment}
+                className="cursor-pointer rounded-full border-0 bg-linear-to-br from-medical-primary to-medical-primary-dark px-8 py-3 text-sm font-semibold text-white hover:opacity-90"
               >
                 Book appointment
-              </Link>
+              </button>
               <a
                 href={`tel:${hospital.phone.replace(/\s/g, "")}`}
                 className="rounded-full border border-medical-primary px-8 py-3 text-sm font-semibold text-medical-primary-dark no-underline hover:bg-medical-bg-soft"

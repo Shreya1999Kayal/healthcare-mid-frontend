@@ -4,11 +4,13 @@ import { Hospital as HospitalIcon, MapPin, Star } from "lucide-react"
 import { Link } from "react-router-dom"
 import type { HospitalCardProps } from "../../../types/interface/public/Hospital.interface"
 import { hoverGradient, primaryGradient } from "../../../constants/public/ui.constants"
+import { useBookAppointment } from "../../../hooks/useBookAppointment" // CHANGED
 
 
 
 const HospitalCard = ({ hospital }: HospitalCardProps) => {
   const [imageFailed, setImageFailed] = useState(false)
+  const bookAppointment = useBookAppointment() // CHANGED
 
   return (
     <div className="flex flex-col rounded-3xl border border-medical-border bg-linear-to-b from-medical-bg-soft/70 to-white p-4 shadow-md shadow-medical-navy/10 transition-all duration-200 hover:-translate-y-1 hover:shadow-xl hover:shadow-medical-navy/25">
@@ -78,8 +80,7 @@ const HospitalCard = ({ hospital }: HospitalCardProps) => {
           View details
         </Button>
         <Button
-          component={Link}
-          to="/Login"
+          onClick={bookAppointment} // CHANGED: was a Link to /login (page does not exist)
           variant="contained"
           size="small"
           fullWidth

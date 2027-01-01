@@ -7,6 +7,7 @@ import type { Doctor } from "../../types/type/public/Doctor.type"
 import { formatFee, getDoctorChambers, getInitials } from "../../services/helper/public/doctor.helper"
 import { hoverGradient, primaryGradient } from "../../constants/public/ui.constants"
 import DoctorChambers from "../../components/common/userDoctor/DoctorChambers"
+import { useBookAppointment } from "../../hooks/useBookAppointment" // CHANGED
 
 
 
@@ -45,6 +46,7 @@ const InfoItem = ({ icon, label, value }: { icon: React.ReactNode; label: string
 
 const DoctorDetails = () => {
   const { id } = useParams()
+  const bookAppointment = useBookAppointment() // CHANGED: must be above if (!doctor)
   const doctor = doctorsList.find((d) => d.id === id)
 
   // Wrong or old link, e.g. /doctors/999
@@ -122,8 +124,7 @@ const DoctorDetails = () => {
 
           <div className="mt-8 flex flex-wrap gap-3">
             <Button
-              component={Link}
-              to="/login"
+              onClick={bookAppointment} // CHANGED: was a Link to /login (page does not exist)
               variant="contained"
               size="large"
               disableElevation

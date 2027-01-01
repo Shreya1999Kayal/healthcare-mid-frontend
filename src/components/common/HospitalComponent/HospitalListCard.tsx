@@ -4,6 +4,7 @@ import { Hospital as HospitalIcon, MapPin, Star } from "lucide-react"
 import { Link } from "react-router-dom"
 import type { HospitalListCardProps } from "../../../types/interface/public/Hospital.interface"
 import { hoverGradient, primaryGradient } from "../../../constants/public/ui.constants"
+import { useBookAppointment } from "../../../hooks/useBookAppointment" // CHANGED
 
 
 
@@ -12,6 +13,7 @@ import { hoverGradient, primaryGradient } from "../../../constants/public/ui.con
 // with a "View more" button that opens the full details page.
 const HospitalListCard = ({ hospital }: HospitalListCardProps) => {
   const [imageFailed, setImageFailed] = useState(false)
+  const bookAppointment = useBookAppointment() // CHANGED
 
   return (
     <Card
@@ -92,8 +94,7 @@ const HospitalListCard = ({ hospital }: HospitalListCardProps) => {
           View more
         </Button>
         <Button
-          component={Link}
-          to="/login"
+          onClick={bookAppointment} // CHANGED: was a Link to /login (page does not exist)
           variant="contained"
           size="small"
           fullWidth
