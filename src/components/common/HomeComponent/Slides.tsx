@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react"
 import { Box, Button, Typography } from "@mui/material"
-import { Link } from "react-router-dom"
+import { useAppDispatch, useAppSelector } from "../../../hooks/useRedux" // CHANGED: to dispatch and check login
+import { handleAuthOpenDialog } from "../../../store/slice/auth.slice" // CHANGED: opens the login popup
 import type { SlidesProps, VideoSlideProps } from "../../../types/interface/public/Slides.interface"
 import { hoverGradient, primaryGradient } from "../../../constants/public/ui.constants"
 
@@ -36,6 +37,8 @@ const VideoSlide = ({ src, isActive }: VideoSlideProps) => {
 
 // Renders ALL slides stacked on top of each other; only the active one is visible (cross-fade)
 const Slides = ({ slides, current }: SlidesProps) => {
+  const dispatch = useAppDispatch() // CHANGED
+  const { isAuthenticate } = useAppSelector((state) => state.auth) // CHANGED
   return (
     <>
       {slides.map((slide, index) => {
@@ -72,21 +75,23 @@ const Slides = ({ slides, current }: SlidesProps) => {
                 >
                   {slide.subtitle}
                 </Typography>
-                <Button
-                  component={Link}
-                  to="/signup"
-                  variant="contained"
-                  size="large"
-                  disableElevation
-                  sx={{
-                    borderRadius: 999,
-                    px: 4,
-                    background: primaryGradient,
-                    "&:hover": { background: hoverGradient },
-                  }}
-                >
-                  Get started
-                </Button>
+                {/* CHANGED: only shown when logged out */}
+                {!isAuthenticate && (
+                  <Button
+                    onClick={() => dispatch(handleAuthOpenDialog())} // CHANGED: was a link to /signup
+                    variant="contained"
+                    size="large"
+                    disableElevation
+                    sx={{
+                      borderRadius: 999,
+                      px: 4,
+                      background: primaryGradient,
+                      "&:hover": { background: hoverGradient },
+                    }}
+                  >
+                    Get started
+                  </Button>
+                )}
               </Box>
             </div>
           </div>

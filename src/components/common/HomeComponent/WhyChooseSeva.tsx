@@ -1,7 +1,8 @@
 import { useState } from "react"
 import { Button, Typography } from "@mui/material"
 import { CircleCheck, HeartPulse } from "lucide-react"
-import { Link } from "react-router-dom"
+import { useAppDispatch, useAppSelector } from "../../../hooks/useRedux" // CHANGED: to dispatch and check login
+import { handleAuthOpenDialog } from "../../../store/slice/auth.slice" // CHANGED: opens the login popup
 import { hoverGradient, primaryGradient } from "../../../constants/public/ui.constants"
 
 const reasons = [
@@ -16,6 +17,8 @@ const reasons = [
 const IMAGE_SRC = "/images/why-seva.png"
 
 const WhyChooseSeva = () => {
+  const dispatch = useAppDispatch() // CHANGED
+  const { isAuthenticate } = useAppSelector((state) => state.auth) // CHANGED
   const [imageFailed, setImageFailed] = useState(false)
 
   return (
@@ -64,21 +67,23 @@ const WhyChooseSeva = () => {
             ))}
           </ul>
 
-          <Button
-            component={Link}
-            to="/signup"
-            variant="contained"
-            size="large"
-            disableElevation
-            sx={{
-              borderRadius: 999,
-              px: 4,
-              background: primaryGradient,
-              "&:hover": { background: hoverGradient },
-            }}
-          >
-            Get started
-          </Button>
+          {/* CHANGED: only shown when logged out */}
+          {!isAuthenticate && (
+            <Button
+              onClick={() => dispatch(handleAuthOpenDialog())} // CHANGED: was a link to /signup
+              variant="contained"
+              size="large"
+              disableElevation
+              sx={{
+                borderRadius: 999,
+                px: 4,
+                background: primaryGradient,
+                "&:hover": { background: hoverGradient },
+              }}
+            >
+              Get started
+            </Button>
+          )}
         </div>
       </div>
     </section>
